@@ -1,4 +1,4 @@
-"""GrowBot walk trainer env: the body's rhythm (seed) plus a small learned correction (residual-v1).
+"""bot00 walk trainer env: the body's rhythm (seed) plus a small learned correction (residual-v1).
 
 Reads one body folder (default body/stock): body.json (wiring), body.xml (sim body), seeds.json (rhythms).
 Every number the phone computes is done here the same way as the live walk (train/ref/forward-walk.js):
@@ -207,7 +207,7 @@ class LiveWalk:
 
 # ---------------------------------------------------------------- the sim
 
-class GrowBotEnv(gym.Env):
+class Bot00Env(gym.Env):
     """task: walk_fwd | walk_back | spin_cw | spin_ccw.  profile: 'train' | 'bench' | a dict like TRAIN.
     dr=False puts every knob at the middle of its range with no noise.
     config: rhythm (seed dict), res_deg (1..12, default 4), trims ([0, 0]), fixed ({knob: value}),
@@ -524,7 +524,7 @@ def selftest(body=STOCK, verbose=True, rows=None):
             lo, hi = prof[k]
             envs = []
             for v in (lo, hi):
-                e = GrowBotEnv('walk_fwd', body=b, profile=pname, dr=False, seed=0, config={'fixed': {k: v}})
+                e = Bot00Env('walk_fwd', body=b, profile=pname, dr=False, seed=0, config={'fixed': {k: v}})
                 e.reset(seed=0)
                 envs.append(e)
             if k in MODEL_KNOBS:
@@ -538,7 +538,7 @@ def selftest(body=STOCK, verbose=True, rows=None):
     for k, hi in (('gyro_noise', 0.16), ('acc_noise', 1.0), ('imu_tilt_rad', 0.24), ('drop_prob', 1.0)):
         runs = []
         for v in (0.0, hi):
-            e = GrowBotEnv('walk_fwd', body=b, profile='train', dr=True, seed=5,
+            e = Bot00Env('walk_fwd', body=b, profile='train', dr=True, seed=5,
                            config={'fixed': {k: v, 'surface': 'original'}, 'actual_hz': 25})
             o, _ = e.reset(seed=5)
             for _ in range(25):
@@ -551,14 +551,14 @@ def selftest(body=STOCK, verbose=True, rows=None):
     # floor stress test and slow phones
     sol = []
     for v in ('original', 'compliant'):
-        e = GrowBotEnv('walk_fwd', body=b, profile='train', dr=False, seed=0, config={'fixed': {'surface': v}})
+        e = Bot00Env('walk_fwd', body=b, profile='train', dr=False, seed=0, config={'fixed': {'surface': v}})
         e.reset(seed=0)
         sol.append(e.m.geom_solref.copy())
     ok = not np.array_equal(sol[0], sol[1])
     out.append(('train', 'surface', 'geom_solref', ok))
     rates = set()
     for sd in range(12):
-        e = GrowBotEnv('walk_fwd', body=b, profile='train', dr=True, seed=sd)
+        e = Bot00Env('walk_fwd', body=b, profile='train', dr=True, seed=sd)
         e.reset(seed=sd)
         rates.add(e.actual_hz)
     ok2 = len(rates) > 1
@@ -572,7 +572,7 @@ def selftest(body=STOCK, verbose=True, rows=None):
     # trims: same inputs every tick (physics unchanged) and the servo moved by exactly the trims
     ref, trim_ok = None, True
     for trims in ([0, 0], [5, -7], [-12, 10]):
-        e = GrowBotEnv('walk_fwd', body=b, profile='bench', dr=True, seed=7, config={'trims': trims})
+        e = Bot00Env('walk_fwd', body=b, profile='bench', dr=True, seed=7, config={'trims': trims})
         o, _ = e.reset(seed=7)
         obs, srv = [o], []
         for k in range(60):

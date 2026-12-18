@@ -1,4 +1,4 @@
-# hello_legs.py  --  GrowBot body check + servo-center for gluing.
+# hello_legs.py  --  bot00 body check + servo-center for gluing.
 # Copy to your Pico as  main.py , then power it on (battery; USB unplugged).
 # You also need  PicoRobotics.py  on the Pico (it comes with the kit).
 #

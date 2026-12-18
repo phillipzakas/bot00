@@ -2,7 +2,7 @@
 
 `node sim/check.mjs --py <kit venv> --live residual-v1.js`: 42 PASS, 0 FAIL. Here the browser means the page's own
 `sim.mjs` on the vendored MuJoCo 4.0.1 WASM build, run in Node 24 on an Apple arm64 Mac. Python means `gb.py`'s
-`episodes()` (the function `gb.py eval` averages) on native MuJoCo 4.0.1. `--live` was growbot.dev's
+`episodes()` (the function `gb.py eval` averages) on native MuJoCo 4.0.1. `--live` was bot.container23.com's
 `vercel-app/residual-v1.js` at phone-body origin/main f01ab1b2.
 
 ## Distance in 10 s and falls: the first 50 bench-floor episodes of `gb.py eval`

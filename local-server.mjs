@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * GrowBot localhost runner (zero dependencies, Node 18+).
+ * bot00 localhost runner (zero dependencies, Node 18+).
  *
- * Serves GrowBot's static app on http://localhost:8080, stubs /api/* routes so
- * the page boots without GrowBot's cloud backend, and reverse-proxies
+ * Serves bot00's static app on http://localhost:8080, stubs /api/* routes so
+ * the page boots without bot00's cloud backend, and reverse-proxies
  * /local-llm/v1/* to your local OpenAI-compatible server (Ollama, LM Studio,
  * llama.cpp, vLLM) with streaming intact.
  *
@@ -30,8 +30,8 @@ const HOST = process.env.HOST || '127.0.0.1';
 const UPSTREAM_LLM = (process.env.UPSTREAM_LLM || 'http://127.0.0.1:11434').replace(/\/+$/, '');
 const WHISPER_URL = (process.env.WHISPER_URL || '').trim();
 
-// The app/ folder next to this file (GROWBOT_APP_DIR overrides)
-const APP_DIR = path.resolve(process.env.GROWBOT_APP_DIR || path.join(__dirname, 'app'));
+// The app/ folder next to this file (BOT00_APP_DIR overrides)
+const APP_DIR = path.resolve(process.env.BOT00_APP_DIR || path.join(__dirname, 'app'));
 
 // Host names this page may be opened under. A wildcard bind address is not a name a browser uses.
 const HOST_NAMES = ['localhost', '127.0.0.1', '[::1]'];
@@ -265,7 +265,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log('');
-  console.log('GrowBot localhost server running');
+  console.log('bot00 localhost server running');
   console.log(`  App dir:      ${APP_DIR}`);
   console.log(`  Open in PC:   http://localhost:${PORT}`);
   console.log(`  DIY LLM URL:  http://localhost:${PORT}/local-llm/v1`);
@@ -273,6 +273,6 @@ server.listen(PORT, HOST, () => {
   console.log(`  Local STT:    ${WHISPER_URL || 'not set (type to chat, or set WHISPER_URL)'}`);
   console.log('');
   if (!fs.existsSync(path.join(APP_DIR, 'v3', 'next.html'))) {
-    console.warn('  WARNING: v3/next.html not found in APP_DIR. Set GROWBOT_APP_DIR to your app folder.');
+    console.warn('  WARNING: v3/next.html not found in APP_DIR. Set BOT00_APP_DIR to your app folder.');
   }
 });

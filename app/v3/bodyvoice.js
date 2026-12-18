@@ -37,7 +37,7 @@
     return s+":"+(sideOf(notes)<0?"f":"r"); }                                           // the shape a person can hear: note count, up/down pattern, first sweep
   /* each robot's own way of moving: 5 numbers seeded once from its tag (a string hash, then a 32-bit LCG; every
      product stays under 2^53, so it is exact in plain ES5 doubles) */
-  function seedStyle(seed){ var h=7, s=String(seed||"growbot"), i;
+  function seedStyle(seed){ var h=7, s=String(seed||"bot00"), i;
     for(i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%4294967296;
     for(i=0;i<4;i++) h=(h*1664525+1013904223)%4294967296;
     function rnd(){ h=(h*1664525+1013904223)%4294967296; return h/4294967296; }

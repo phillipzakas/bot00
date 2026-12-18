@@ -152,7 +152,7 @@ export function transitionSample(kind, x, y, t, PW, PH, into) {
     const drop = Math.round(k * k * PH);
     if (y - drop >= 0 && k < 1) { out.next = false; out.sy = y - drop; } else out.next = true;
   } else if (kind === 'iris') {
-    // a dream bubble opens from GrowBot's eyes, with a dithered rim
+    // a dream bubble opens from bot00's eyes, with a dithered rim
     const cx = PW / 2;
     const cy = Math.round(PH * 0.2);
     const far = Math.sqrt(Math.max(cx, PW - cx) ** 2 + Math.max(cy, PH - cy) ** 2);
@@ -1355,7 +1355,7 @@ export class DreamStage {
 //                                           ripples in from the storybook's last one.
 // The painting fits the phone: an aspect is picked so each sentence gets about one screen of it (1 line → about 9:16
 // on a phone, 2 → 1:1), on FLUX.2 Klein 4B (speed first, Brit 11-29), on the tester's own OpenRouter key
-// (gb_dream_orkey from /tester/dream.html, else the key their GrowBot already uses, pb_byok).
+// (gb_dream_orkey from /tester/dream.html, else the key their bot00 already uses, pb_byok).
 // HOUSE PICTURES (dream pictures for everyone, charged to the balance; Brit 11-30): with no own key, and only when the
 // page hands over its device token (opts.dev: a paid lane, the Settings row on, see v3/next.html _dsDev), one request
 // asks the house: x-pb-device, no x-openrouter-key, no imageModel (the server pins the model and charges the picture).

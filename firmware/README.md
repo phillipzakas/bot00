@@ -1,20 +1,20 @@
 # Chip software (Pico 2 W)
 
-What runs on the robot's chip. These are the files [growbot.dev/build](https://growbot.dev/build) installs, copied on 2026-11-12.
+What runs on the robot's chip. These are the files [bot.container23.com/build](https://bot.container23.com/build) installs, copied on 2026-11-12.
 
 | file | what it does |
 |---|---|
-| `relay_chip.py` | The program. Goes on the Pico as `main.py`. Joins Wi-Fi, dials the GrowBot relay, prints a pairing code, plays the moves the app sends, and heals its own link (heartbeat, re-dial, watchdog). |
+| `relay_chip.py` | The program. Goes on the Pico as `main.py`. Joins Wi-Fi, dials the bot00 relay, prints a pairing code, plays the moves the app sends, and heals its own link (heartbeat, re-dial, watchdog). |
 | `PicoRobotics.py` | The servo driver. Finds a carrier board with a servo chip (Kitronik 5329, generic PCA9685) or drives GP0 and GP1 directly (Waveshare Pico Servo Driver, bare Pico). Kitronik Simply Robotics 5348: set `GPIO_PINS = {1: 15, 3: 13}`. |
 | `act_engine.py` | Glides between keyframes at 50 Hz. No MicroPython imports, so it runs on normal Python too. |
 | `secrets.example.py` | Template for your Wi-Fi. Copy it to `secrets.py`. |
-| `wifi_store.py`, `wifi_recovery.py`, `wifi-recovery.html` | Travel Wi-Fi. The robot remembers up to 8 networks. If it can't join any after a power-on, it opens its own protected setup network (`GrowBot-Setup-xxxxxx`) so your phone can give it a new one. Optional, and only on MicroPython 1.28.0. |
+| `wifi_store.py`, `wifi_recovery.py`, `wifi-recovery.html` | Travel Wi-Fi. The robot remembers up to 8 networks. If it can't join any after a power-on, it opens its own protected setup network (`bot00-Setup-xxxxxx`) so your phone can give it a new one. Optional, and only on MicroPython 1.28.0. |
 | `hello_legs.py` | Servo check with no Wi-Fi. Copy it as `main.py`: it wiggles each leg, then holds both at 90. |
 | `micropython-pico2w.uf2` | MicroPython 1.28.0 for the Pico 2 W. |
 
 ## Install
 
-Easiest: step 02 of [growbot.dev/build](https://growbot.dev/build), in Chrome or Edge on a computer. It installs all of this over USB and saves your Wi-Fi.
+Easiest: step 02 of [bot.container23.com/build](https://bot.container23.com/build), in Chrome or Edge on a computer. It installs all of this over USB and saves your Wi-Fi.
 
 By hand:
 
@@ -35,7 +35,7 @@ Installed by hand, the robot uses the Wi-Fi in `secrets.py` and has no setup net
 
 ## Changing it
 
-Motors are touched in two places only: `board.servoWrite(port, deg)` and `board.release(port)`, with port 1 = left and port 3 = right. Swap those for your hardware and the rest stays the same. The wire protocol is at [growbot.dev/body-docs.html](https://growbot.dev/body-docs.html), and [PORTING.md](../PORTING.md) covers other robots.
+Motors are touched in two places only: `board.servoWrite(port, deg)` and `board.release(port)`, with port 1 = left and port 3 = right. Swap those for your hardware and the rest stays the same. The wire protocol is at [bot.container23.com/body-docs.html](https://bot.container23.com/body-docs.html), and [PORTING.md](../PORTING.md) covers other robots.
 
 At power-on the chip runs a short movement check on both outputs. On a wheeled build, keep the wheels off the ground.
 

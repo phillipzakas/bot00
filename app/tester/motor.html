@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="color-scheme" content="dark">
-<title>Motor / Calibrate — GrowBot tester</title><style>
+<title>Motor / Calibrate — bot00 tester</title><style>
 :root{color-scheme:dark;--bg:#05070d;--panel:#0e1622;--line:rgba(120,160,200,.25);--text:#e8f6ff;--mut:#7f93ab;--teal:#37e0c8;--blue:#5ab0ff;--red:#8c1d2f;--amber:#e0a93b}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui;touch-action:none;-webkit-user-select:none}
 .wrap{display:block;height:100%;padding:8px;box-sizing:border-box;overflow:auto}.wrap>*+*{margin-top:7px}
@@ -53,11 +53,11 @@ small{color:#566;font-size:10px}
    <div class=hint><b>Run these 2 steps if something looks off.</b></div>
 
    <div class=step>Step 1 · which leg</div>
-   <div class=hint>LEFT and RIGHT are the robot's sides, so LEFT is on your right when you face its screen. Tap each button: only that leg should move, and it should swing down toward the screen, the way GrowBot stands up.</div>
+   <div class=hint>LEFT and RIGHT are the robot's sides, so LEFT is on your right when you face its screen. Tap each button: only that leg should move, and it should swing down toward the screen, the way bot00 stands up.</div>
    <div class=r><button id=mvL>move LEFT</button><button id=mvR>move RIGHT</button></div>
    <div class=hint id=legfix>Other leg moved? Switch off and swap the two servo plugs (build guide step 04, part 4D). Correct leg, but it went up and away from the screen? Check that servo is fitted with its shaft pointing outward (step 04, part 4B). Both are wiring fixes, so there is nothing to set here. On an ESP32 build, swap the two pins in GPIO_PINS instead of the plugs (ESP32 guide step 05).</div>
    <div id=oldsigns style=display:none>
-     <div class=hint>This phone still has leg directions saved by the old sweep test (<b id=oldsignsv></b>). GrowBot and Move now use the stock leg directions by default. Older walk pages, the Custom agent tab and stockdir=0 links can still use these saved directions. Reset them for those paths only if this robot follows the stock build. Trims stay as they are.</div>
+     <div class=hint>This phone still has leg directions saved by the old sweep test (<b id=oldsignsv></b>). bot00 and Move now use the stock leg directions by default. Older walk pages, the Custom agent tab and stockdir=0 links can still use these saved directions. Reset them for those paths only if this robot follows the stock build. Trims stay as they are.</div>
      <div class=r><button id=clearsigns>use the stock leg directions</button></div>
    </div>
    <details class=adv id=wiringhelp>

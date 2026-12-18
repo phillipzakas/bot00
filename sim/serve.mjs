@@ -2,8 +2,8 @@
 //   node sim/serve.mjs [PORT] [ROOT] [APPROOT]      then open http://localhost:8790/sim/
 // Serves the kit folder (the page loads ../body, ../train, ../policies, ../app) to this computer only. ROOT serves
 // another folder instead, for example one made by sim/site.mjs. APPROOT (optional) answers every path ROOT does not
-// have: a copy of growbot.dev's vercel-app, so the page and the GrowBot app share one origin, as on growbot.dev, and
-// Send to GrowBot shows (ROOT = the folder holding walk/, from sim/site.mjs).
+// have: a copy of bot.container23.com's vercel-app, so the page and the bot00 app share one origin, as on bot.container23.com, and
+// Send to bot00 shows (ROOT = the folder holding walk/, from sim/site.mjs).
 // Opening sim/index.html as a file does not work: browsers block modules and fetch on file:// pages.
 
 import { createServer } from 'node:http';

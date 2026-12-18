@@ -784,10 +784,10 @@ FaceTrack.prototype.stats = function () {
 };
 
 /* ---- the detector. Same CDN, same model, same options as the tested page. ---- */
-/* 0923 SELF-HOSTED (Brit: "at scale, 100s of growbots, we don't lose face tracking"). The same
+/* 0923 SELF-HOSTED (Brit: "at scale, 100s of bot00s, we don't lose face tracking"). The same
  * @mediapipe/tasks-vision 0.10.18 files, byte-identical to npm's signed tarball (sha512 integrity
- * NRIlyqhGUz1J...), and the same BlazeFace short-range float16 v1 model, served from growbot.dev
- * under versioned immutable paths. No third-party origin: if growbot.dev is up, so is the detector. */
+ * NRIlyqhGUz1J...), and the same BlazeFace short-range float16 v1 model, served from bot.container23.com
+ * under versioned immutable paths. No third-party origin: if bot.container23.com is up, so is the detector. */
 export var DETECTOR_BASE = '/vendor/mediapipe/tasks-vision-0.10.18';
 export var DETECTOR_MODEL = '/vendor/mediapipe/models/blaze_face_short_range-float16-1.tflite';
 export function faceDetector(canvas) {

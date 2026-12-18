@@ -70,7 +70,7 @@ def make(i, task, body, rhythm, res_deg):
         cfg = {'res_deg': res_deg}
         if rhythm:
             cfg['rhythm'] = rhythm
-        return E.GrowBotEnv(task, body=body, profile='train', dr=True, seed=9520000 + i * 10000, config=cfg)
+        return E.Bot00Env(task, body=body, profile='train', dr=True, seed=9520000 + i * 10000, config=cfg)
     return f
 
 
@@ -117,7 +117,7 @@ def main():
     if a.rhythm:
         with open(a.rhythm, 'rb') as f:
             given = E.canon.loads(f.read().decode('utf-8'))['contract']['seed']
-    rhythm = E.GrowBotEnv(a.task, body=body, config={'rhythm': given} if given else None).rhythm
+    rhythm = E.Bot00Env(a.task, body=body, config={'rhythm': given} if given else None).rhythm
     res_deg = int(a.res_deg) if float(a.res_deg).is_integer() else a.res_deg
     os.makedirs(a.out, exist_ok=True)
     start_method = 'spawn' if os.name == 'nt' else 'forkserver'
@@ -151,7 +151,7 @@ def main():
     with open(os.path.join(a.out, 'train.json'), 'w') as f:
         json.dump(info, f, indent=1)
     # the walk file must act like the trained network (float64 file vs float32 torch)
-    e = E.GrowBotEnv(a.task, body=body, profile='bench', dr=True, seed=4141, config={'actual_hz': 25, 'rhythm': rhythm, 'res_deg': res_deg})
+    e = E.Bot00Env(a.task, body=body, profile='bench', dr=True, seed=4141, config={'actual_hz': 25, 'rhythm': rhythm, 'res_deg': res_deg})
     pol, o, worst = E.JsonPolicy(walk), e.reset(seed=4141)[0], 0.0
     for _ in range(250):
         x = model.predict(o, deterministic=True)[0]

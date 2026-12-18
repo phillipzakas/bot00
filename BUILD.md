@@ -1,8 +1,8 @@
 # Build the body (about 30 minutes, no soldering)
 
-The full guide, with photos, a USB installer and a checklist, is at [growbot.dev/build](https://growbot.dev/build). Use that if you can. This page is the same build in short, for doing it by hand. Parts are in [BOM.md](BOM.md).
+The full guide, with photos, a USB installer and a checklist, is at [bot.container23.com/build](https://bot.container23.com/build). Use that if you can. This page is the same build in short, for doing it by hand. Parts are in [BOM.md](BOM.md).
 
-Using an ESP32 instead of a Pico? Follow [growbot.dev/build-esp32](https://growbot.dev/build-esp32). The steps below are for the Pico 2 W.
+Using an ESP32 instead of a Pico? Follow [bot.container23.com/build-esp32](https://bot.container23.com/build-esp32). The steps below are for the Pico 2 W.
 
 ## 1. Wire the servos
 
@@ -12,13 +12,13 @@ Using an ESP32 instead of a Pico? Follow [growbot.dev/build-esp32](https://growb
 - Left servo into socket 0, right servo into socket 1. Match the wires to the labels: brown to G, red to V, yellow or orange to S.
 - Battery holder red to + (VIN) and black to GND, in the board's screw terminal. Never on the Pico's own pins.
 
-The Kitronik Robotics Board 5329 works too, with different sockets. See "want to use another board?" on [growbot.dev/build](https://growbot.dev/build).
+The Kitronik Robotics Board 5329 works too, with different sockets. See "want to use another board?" on [bot.container23.com/build](https://bot.container23.com/build).
 
 The servos run off the battery pack. USB alone won't move them.
 
 ## 2. Put the chip software on
 
-Easiest: step 02 of [growbot.dev/build](https://growbot.dev/build), in Chrome or Edge on a computer. It installs everything over USB and saves your Wi-Fi.
+Easiest: step 02 of [bot.container23.com/build](https://bot.container23.com/build), in Chrome or Edge on a computer. It installs everything over USB and saves your Wi-Fi.
 
 By hand, with the files in [`firmware/`](firmware/):
 
@@ -72,11 +72,11 @@ in software, invert one of them in your firmware so the rule above still holds.
 ## 4. Give it a brain
 
 1. Mount the phone with foam tape or an elastic band: screen facing out, camera at the top, away from the batteries.
-2. On that phone, open `growbot.dev/v3/next.html?id=<your code>&mode=legs` and bookmark it. Step 09 of [growbot.dev/build](https://growbot.dev/build) gives you a QR code that does this and brings your leg trim along.
+2. On that phone, open `bot.container23.com/v3/next.html?id=<your code>&mode=legs` and bookmark it. Step 09 of [bot.container23.com/build](https://bot.container23.com/build) gives you a QR code that does this and brings your leg trim along.
 3. Legs look uneven? Straighten them with step 07 (trim) of the build guide.
 
-Want your own model or your own code as the brain? See [`agent-harness/`](agent-harness/) and [growbot.dev/agent-docs.html](https://growbot.dev/agent-docs.html).
+Want your own model or your own code as the brain? See [`agent-harness/`](agent-harness/) and [bot.container23.com/agent-docs.html](https://bot.container23.com/agent-docs.html).
 
 ---
 
-*Building a different robot (wheels, more motors, another board)? Start with [PORTING.md](PORTING.md) and [growbot.dev/body-docs.html](https://growbot.dev/body-docs.html). Ports are the PRs I most want to see.*
+*Building a different robot (wheels, more motors, another board)? Start with [PORTING.md](PORTING.md) and [bot.container23.com/body-docs.html](https://bot.container23.com/body-docs.html). Ports are the PRs I most want to see.*

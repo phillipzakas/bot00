@@ -111,7 +111,7 @@ Go to **https://bot.container23.com**, type your `ACCESS_KEY` once, and the app 
 
 ## 7. Flash the robot
 
-The installer at growbot.dev/build sets up firmware that talks to *their* relay, so flash by hand instead. See [firmware/README.md](firmware/README.md). In `firmware/secrets.py`:
+The installer at bot.container23.com/build sets up firmware that talks to *their* relay, so flash by hand instead. See [firmware/README.md](firmware/README.md). In `firmware/secrets.py`:
 
 ```python
 WIFI_SSID = "your-wifi"
@@ -147,11 +147,11 @@ Works:
 Not yet:
 
 - **Fish.audio voices.** Answers "not available".
-- **Credits, redeem codes, moving a creature between phones, the community gait gallery, "watch" links.** These were GrowBot's own hosted services. On your server every phone you let in simply uses your key.
+- **Credits, redeem codes, moving a creature between phones, the community gait gallery, "watch" links.** These were the original project's hosted services. On your server every phone you let in simply uses your key.
 
 ## Notes
 
 - **Keep `.env` private.** It holds your keys and isn't in git.
 - **Your keys are only as safe as `ACCESS_KEY`.** Anyone who has it can spend your model credits, so share it carefully.
 - **The chip doesn't check the server's certificate.** MicroPython doesn't. Its link is still encrypted, and `RELAY_KEY` keeps other robots out.
-- **Licence and name.** The code is PolyForm Noncommercial: fine to run and change for yourself, not to sell. "GrowBot" and its logo are the original author's trademarks, so rename and re-skin before showing it to the public.
+- **Licence and name.** The code is PolyForm Noncommercial: fine to run and change for yourself, not to sell. The original project's name and logo are its author's trademarks. bot00 uses its own name and logo.

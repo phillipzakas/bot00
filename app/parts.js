@@ -2,7 +2,7 @@
    The human version is CONTRACT-PARTS.md beside this file. Pinned by test/harness/partstest.js.
 
    WHY ONE FILE. The same record has to give the same prompt line, the same reply check and the same wire
-   frames on a Pico GrowBot (the arm lane, firmware/arm/arm_body.py), on the Pi kits and on the public
+   frames on a Pico bot00 (the arm lane, firmware/arm/arm_body.py), on the Pi kits and on the public
    agent-harness. Three hand copies of these rules would drift, so this file is the rules, copied
    byte-identical (md5) wherever they run.
 
@@ -493,11 +493,11 @@
       rows.push('    ' + row + '},');
     }
     var head = mode === 'setup' ? [
-      '# arm_config.py for the parts lane (gb-parts/1), made by growbot.dev/bodies. SETUP: read by arm_body.py at',
+      '# arm_config.py for the parts lane (gb-parts/1), made by bot.container23.com/bodies. SETUP: read by arm_body.py at',
       '# power-on. Every part starts at 90 (its middle), moves slowly inside 40 to 140 and lets go after 5 s',
       '# still. Attach each horn after the robot has centred its servo, so the part sits mid-travel.'
     ] : [
-      '# arm_config.py for the parts lane (gb-parts/1), made by growbot.dev/bodies. LOCKED: read by arm_body.py at',
+      '# arm_config.py for the parts lane (gb-parts/1), made by bot.container23.com/bodies. LOCKED: read by arm_body.py at',
       '# power-on. Each part\'s min and max are the two ends you measured, so the robot itself never goes past',
       '# them, whatever any page sends. rest is the rest you tested.'
     ];
@@ -509,7 +509,7 @@
       'SLEW_DPS = ' + slew + '   # top speed of every part, degrees per second',
       'IDLE_S = ' + SETUP.idle_s + '    # holding still this long with no new command, every part goes limp',
       'LEASE_S = ' + SETUP.lease_s + '    # no word from any page this long, every part goes limp',
-      'POSES = {}      # no built-in poses: GrowBot moves parts between their measured ends, never by offsets',
+      'POSES = {}      # no built-in poses: bot00 moves parts between their measured ends, never by offsets',
       ''
     ]).join('\n');
     return { ok: true, text: text, why: '' };

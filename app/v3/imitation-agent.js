@@ -5,7 +5,7 @@
   function asks(text){
     var t=String(text||'').toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim();
     if(/\b(?:no|not|never|don't|do not|stop|cancel|quit|without|avoid)\b/.test(t))return false;
-    return /^(?:(?:hey[, ]+)?(?:growbot[, ]+)?)?(?:(?:(?:can|could|would|will) you|i(?:'d| would) like you to|i want you to) (?:please )?|please )?(?:copy|imitate|echo|repeat|hum back)(?: (?:me|back))? (?:this|that|my|the|a) (?:hum|humming|tune|melody|song|sound|rhythm)(?:[.!?])?$/.test(t);
+    return /^(?:(?:hey[, ]+)?(?:(?:bot00|bot ?zero ?zero|bot ?0 ?0)[, ]+)?)?(?:(?:(?:can|could|would|will) you|i(?:'d| would) like you to|i want you to) (?:please )?|please )?(?:copy|imitate|echo|repeat|hum back)(?: (?:me|back))? (?:this|that|my|the|a) (?:hum|humming|tune|melody|song|sound|rhythm)(?:[.!?])?$/.test(t);
   }
   function create(o){
     var core=o.core,now=o.now||Date.now,gen=0,arm=null,offer=null,lastAt=-Infinity,lastSig='',sigAt=-Infinity;

@@ -90,7 +90,7 @@ def enroll_usb(store, body_id, rotate=False, random_bytes=None):
     secret = _setup_password(random_bytes or os.urandom)
     value = {"version": 2, "body_id": body_id, "secret": secret}
     store._replace(ENROLLMENT, json.dumps(value))
-    return {"ssid": "GrowBot-Setup-" + body_id[-6:], "address": "http://" + AP_ADDRESS,
+    return {"ssid": "bot00-Setup-" + body_id[-6:], "address": "http://" + AP_ADDRESS,
             "setup_key": secret, "body_id": body_id}
 
 
@@ -282,7 +282,7 @@ class Recovery:
             self.wlan.disconnect()
             self.wlan.active(False)
             self.ap.active(False)
-            self.ap.config(ssid="GrowBot-Setup-" + self.body_id[-6:], security=self.security, password=self.enrollment["secret"])
+            self.ap.config(ssid="bot00-Setup-" + self.body_id[-6:], security=self.security, password=self.enrollment["secret"])
             if self.ap.config("security") != self.security:
                 raise WiFiError("AP_SECURITY")
             self.ap.ifconfig((AP_ADDRESS, "255.255.255.0", AP_ADDRESS, AP_ADDRESS))

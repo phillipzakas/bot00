@@ -3,7 +3,7 @@
 `python train/gb.py qr` turns a rhythm-only walk (no trained correction) into a link and QR code:
 
 ```
-https://growbot.dev/tester/mywalk.html#seed=PAYLOAD
+https://bot.container23.com/tester/mywalk.html#seed=PAYLOAD
 ```
 
 This file says exactly what PAYLOAD holds and what the page builds from it. A walk with a trained correction has no link: the builder picks or pastes the file instead.
@@ -33,14 +33,14 @@ Example, the stock rhythm on the stock body:
 
 ```
 {"body_sha":"b7f7b6e7d8621d67","duty":0.5,"stance":55,"stride":14,"tempo":1.80969723562966}
-https://growbot.dev/tester/mywalk.html#seed=eyJib2R5X3NoYSI6ImI3ZjdiNmU3ZDg2MjFkNjciLCJkdXR5IjowLjUsInN0YW5jZSI6NTUsInN0cmlkZSI6MTQsInRlbXBvIjoxLjgwOTY5NzIzNTYyOTY2fQ
+https://bot.container23.com/tester/mywalk.html#seed=eyJib2R5X3NoYSI6ImI3ZjdiNmU3ZDg2MjFkNjciLCJkdXR5IjowLjUsInN0YW5jZSI6NTUsInN0cmlkZSI6MTQsInRlbXBvIjoxLjgwOTY5NzIzNTYyOTY2fQ
 ```
 
 Example, the stock rhythm on the body `python train/gb.py body new heavy-phone --phone-g 260` makes (body hash `2c8f0be910748276a2e9dd0c05d7e2ca0f8d773d4a09d97303b999861dece8ed`):
 
 ```
 {"body_sha":"2c8f0be910748276","duty":0.5,"name":"heavy-phone","stance":55,"stride":14,"tempo":1.80969723562966}
-https://growbot.dev/tester/mywalk.html#seed=eyJib2R5X3NoYSI6IjJjOGYwYmU5MTA3NDgyNzYiLCJkdXR5IjowLjUsIm5hbWUiOiJoZWF2eS1waG9uZSIsInN0YW5jZSI6NTUsInN0cmlkZSI6MTQsInRlbXBvIjoxLjgwOTY5NzIzNTYyOTY2fQ
+https://bot.container23.com/tester/mywalk.html#seed=eyJib2R5X3NoYSI6IjJjOGYwYmU5MTA3NDgyNzYiLCJkdXR5IjowLjUsIm5hbWUiOiJoZWF2eS1waG9uZSIsInN0YW5jZSI6NTUsInN0cmlkZSI6MTQsInRlbXBvIjoxLjgwOTY5NzIzNTYyOTY2fQ
 ```
 
 ## Reading (the page)
@@ -79,4 +79,4 @@ Back in the kit, `node train/parity.mjs walk FILE --body body/NAME` and `gb.py e
    - custom with a name: `Trained for <name> (custom body)`, for example `Trained for heavy-phone (custom body)`
    - custom without a name: `Trained for a custom body (<the 16 hex>)`
 
-   Before "Use this walk in my GrowBot" saves a custom-body walk, the page asks for one more tap: `Only enable if this phone is mounted on <name>` (without a name: `the custom body <the 16 hex>`).
+   Before "Use this walk in my bot00" saves a custom-body walk, the page asks for one more tap: `Only enable if this phone is mounted on <name>` (without a name: `the custom body <the 16 hex>`).

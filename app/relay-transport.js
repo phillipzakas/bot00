@@ -1,4 +1,4 @@
-// relay-transport.js — the ONE source of truth for the GrowBot relay wire protocol.
+// relay-transport.js — the ONE source of truth for the bot00 relay wire protocol.
 // Imported by every browser surface that drives a body (walk page, sandbox testers,
 // the creature app). Do NOT re-implement the envelopes anywhere else — import this.
 // Keep these shapes identical to relay_chip.py (the on-Pico client).

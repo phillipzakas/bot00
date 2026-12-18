@@ -7,8 +7,8 @@
    2. A click on an artoftheproblem.com/cart/VARIANT:QTY link (and gbAdTag(u) for links the app builds in JS) appends
       utm_source/medium/campaign/content + attributes[src], [ref], [src_first], [ph_did]. attributes[pb_did] and every
       other existing parameter stay as they are. Re-tagging the same link gives the same link (no double parameters).
-   3. A click on a link that takes the visitor to the other site (store page to growbot.dev; growbot.dev/start or the
-      store growbot-preview page from growbot.dev) carries the credited src (when the link has none or an internal one)
+   3. A click on a link that takes the visitor to the other site (store page to bot.container23.com; bot.container23.com/start or the
+      store growbot-preview page from bot.container23.com) carries the credited src (when the link has none or an internal one)
       and the Google click ids, because the other site cannot read this site's storage.
    4. Where PostHog is already on the page, it registers src as a super property. It never loads PostHog.
    Which landing gets the credit: this tab's own named source (a post's ?src= or a Google click) first, because that is
@@ -24,7 +24,7 @@
       UTM=["utm_source","utm_medium","utm_campaign","utm_content","utm_term"],
       OURS={"utm_source":1,"utm_medium":1,"utm_campaign":1,"utm_content":1,"gclid":1,"gbraid":1,"wbraid":1,
             "attributes[src]":1,"attributes[ref]":1,"attributes[src_first]":1,"attributes[ph_did]":1},
-      SITE=/(^|\.)growbot\.dev$|^growbot-marketing-preview\.vercel\.app$/,
+      SITE=/(^|\.)bot\.container23\.com$|^growbot-marketing-preview\.vercel\.app$/,
       STORE=/^(www\.)?artoftheproblem\.com$/,
       mem={first:null,last:null,named:null},
       has=Object.prototype.hasOwnProperty;
@@ -94,7 +94,7 @@
     var k=credit(),c=k.c,s=c.src||"",lo=s.toLowerCase(),o={},i;
     o.utm_source=s&&!INTERNAL[lo]?(lo.split(/[-_]/)[0]||lo):paid(c)?"google":c.ref?c.ref:s?lo:"direct";
     o.utm_medium=paid(c)?"paid":"organic";
-    o.utm_campaign="growbot";
+    o.utm_campaign="bot00";
     if(s){o.utm_content=s;o.src=s;}
     if(c.ref)o.ref=c.ref;
     if(k.f.src&&k.f.src!==s)o.src_first=k.f.src;
@@ -126,7 +126,7 @@
     if(p.charAt(0)!=="/")p="/"+p;
     return STORE.test(hn)&&/^\/cart\/\d+:\d+/.test(p);
   }
-  function hop(a){   // a link to the other site: store page to growbot.dev, or growbot.dev to /start (redirects to the store) or the store page
+  function hop(a){   // a link to the other site: store page to bot.container23.com, or bot.container23.com to /start (redirects to the store) or the store page
     var hn=String(a.hostname||"").toLowerCase(),p=String(a.pathname||""),me=here();
     if(p.charAt(0)!=="/")p="/"+p;
     if(SITE.test(hn))return STORE.test(me)||(SITE.test(me)&&/^\/start(\/|\.html|$)/.test(p));

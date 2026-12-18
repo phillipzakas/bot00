@@ -84,7 +84,7 @@ function soulSameCreature(raw, stored) {
   return !!theirs && theirs === mine;
 }
 
-/* 0928 BIG MEMORY (Brit, card expanded-soul: "Yes, build it" + "let's make it default for all growbots").
+/* 0928 BIG MEMORY (Brit, card expanded-soul: "Yes, build it" + "let's make it default for all bot00s").
    0929 ALWAYS ON (Brit: "i don't think we need toggle there let's just have it on always"): there is no
    switch. HOW MUCH A CREATURE KEEPS, in one place: every cap on who it is (identity, rules, bright moments,
    diary) is read through soulLimits(), and every list a write ADDS to is trimmed through soulRoll().
@@ -432,7 +432,7 @@ function normalizeSoul(s) {
    Wi-Fi) that only a full browser restart cleared. The browser ends the other holder's lock, that
    holder's request rejects, it drops ownership at once (saveSoul adopts, never overwrites, from then
    on) and it is told through onSoulWriterLost so it can say so. */
-var SOUL_LOCK_NAME = "growbot:pb2_soul:writer";
+var SOUL_LOCK_NAME = "bot00:pb2_soul:writer";
 var SOUL_TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
 var _soulWriterOwned = false, _soulWriterPending = null;
 var _soulWriterUnlock = null, _soulWriterEpoch = 0;

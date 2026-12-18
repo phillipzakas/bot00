@@ -47,7 +47,6 @@
       '<textarea id="gbFbTx" aria-label="your message" maxlength="1500" placeholder="what happened, or what you wish existed"></textarea>' +
       '<div id="gbFbRow"><button id="gbFbGo">send</button><button id="gbFbNo">close</button></div>' +
       '<p id="gbFbSt"></p>' +
-      '<p style="margin:10px 0 0;font-size:11px;color:#8fa3bd">or email <a href="mailto:info@growbot.dev" style="color:#aebfd6">info@growbot.dev</a> directly, we read this fast but that reaches a human right away</p>' +
       '</div>';   /* 0731: this widget is on nearly every page (v3/v2/meet/agent), so it's the ONE place to add a direct-email line and fix "no way to reach support" everywhere at once. The [ ? ] send is async (read on /dash.html later) — someone stuck NOW needs the immediate option too. */
     document.body.appendChild(ov);
     ov.addEventListener("click", function(e){ if (e.target === ov) close(); });

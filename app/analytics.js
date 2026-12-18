@@ -1,4 +1,4 @@
-/* GrowBot — anonymous-BY-CONSTRUCTION analytics client.  (spec: 01_analytics_logging_spec)
+/* bot00 — anonymous-BY-CONSTRUCTION analytics client.  (spec: 01_analytics_logging_spec)
  *
  * THE RULE: there is nothing personal in here to leak, because the schema cannot hold it.
  * We send a random per-TAB session id, a handful of yes/no funnel milestones, coarse device

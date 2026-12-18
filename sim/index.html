@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Walk sim · GrowBot</title><style>
+<title>Walk sim · bot00</title><style>
 /* 1202 WEB SIM (train your own walk, phase 5). One static page: the official MuJoCo WASM build and three.js, both
    vendored in sim/vendor. It loads the kit's own body.xml, body.json, policies and policy-residual.mjs and checks each
-   by hash, so it cannot grow its own wiring. No training here. Look: growbot.dev/members (its tokens, the Departure
+   by hash, so it cannot grow its own wiring. No training here. Look: bot.container23.com/members (its tokens, the Departure
    Mono pixel font for titles, section heads and buttons, square surfaces). The font is the site's own /fonts file; a
    local run without it falls back to monospace. */
 @font-face{font-family:'Departure Mono';src:url(/fonts/departure-mono.woff2) format('woff2');font-display:swap}
@@ -101,12 +101,12 @@ if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) locati
 <script src="vendor/qrcode-generator-1.4.4/qrcode.js"></script>
 </head><body>
 <div class=wrap>
- <div class=head><div class=creature aria-hidden=true></div><h1 class=ttl>GrowBot walk sim</h1></div>
- <div class="hint lede">See how GrowBot moves in simulation and compare it to reality. In robotics, a "policy" is the motion brain (a rhythm or neural network) that controls how his legs move. Watch his current policies, then build your own walk using simple or advanced methods.</div>
+ <div class=head><div class=creature aria-hidden=true></div><h1 class=ttl>bot00 walk sim</h1></div>
+ <div class="hint lede">See how bot00 moves in simulation and compare it to reality. In robotics, a "policy" is the motion brain (a rhythm or neural network) that controls how his legs move. Watch his current policies, then build your own walk using simple or advanced methods.</div>
  <div id=load class=say aria-live=polite></div>
 
  <div class="row tabs needs" role=group aria-label="part of the page">
-  <button id=tabmotions class=tab aria-pressed=true>Current GrowBot motions</button>
+  <button id=tabmotions class=tab aria-pressed=true>Current bot00 motions</button>
   <button id=tabbuild class=tab aria-pressed=false>Build your own walk</button>
  </div>
 
@@ -161,7 +161,7 @@ if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) locati
   <h2>Train or load a walk</h2>
   <div class=hint>Want to go past sliders? Copy the instructions below into any AI helper (ChatGPT, Gemini, Claude Code, Codex, or Cursor), or read the instructions to run it yourself.</div>
   <button id=copyai class=wide>Copy instructions for your AI helper</button>
-  <textarea id=aitext rows=5 readonly hidden aria-label="instructions for your AI helper">Read AGENTS.md in github.com/britcruise9/GrowBot and help me train a new GrowBot walk. If you have terminal access on my computer (like Claude Code, Codex, or Cursor), clone the repo and run the steps for me. If you are a normal chat window (like ChatGPT or Gemini), act as my guide and walk me through running each command on my computer one step at a time.</textarea>
+  <textarea id=aitext rows=5 readonly hidden aria-label="instructions for your AI helper">Read AGENTS.md in github.com/britcruise9/GrowBot and help me train a new bot00 walk. If you have terminal access on my computer (like Claude Code, Codex, or Cursor), clone the repo and run the steps for me. If you are a normal chat window (like ChatGPT or Gemini), act as my guide and walk me through running each command on my computer one step at a time.</textarea>
   <div id=copyaimsg class=say aria-live=polite></div>
   <div class=hint><a href="https://github.com/britcruise9/GrowBot#change-the-walk" target="_blank" rel="noopener">Read the instructions</a></div>
   <div class="hint alt">Already have a my-walk.json file or link?</div>
@@ -174,8 +174,8 @@ if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) locati
  <div class="sec needs build-only">
   <h2>Save and try it on your robot</h2>
   <div id=sendbox hidden>
-   <div class=hint>On the robot's own phone? Send your walk straight to the GrowBot app. It stays on this phone.</div>
-   <button id=send class="wide go">Send to GrowBot</button>
+   <div class=hint>On the robot's own phone? Send your walk straight to the bot00 app. It stays on this phone.</div>
+   <button id=send class="wide go">Send to bot00</button>
    <div id=sendnow class=hint></div>
    <div id=sendmsg class=say aria-live=polite></div>
    <button id=unsend class=wide hidden>Reset to stock walk</button>
@@ -187,7 +187,7 @@ if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) locati
    <button id=copy class=wide>Copy the link</button>
    <div id=copymsg class=say aria-live=polite></div>
    <ol>
-    <li>Close the GrowBot tab on the robot's phone.</li>
+    <li>Close the bot00 tab on the robot's phone.</li>
     <li>Scan the code with that phone, or send it the link.</li>
     <li>Connect, do the leg check, then run it 3 times beside the stock walk.</li>
    </ol>

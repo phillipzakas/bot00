@@ -9,11 +9,11 @@
 //   4. walk       the page's my-walk.json equals gb.py tune's file for the same knobs (all but train.how)
 //   5. link       the page's Try my walk link equals gb.py qr's, and reads back (train/seed-link.mjs) into the walk
 //   6. refuse     the page refuses exactly the walks train/parity.mjs walk refuses, plus those breaking the live Try my
-//                 walk page's limits (with --live: the live page's own validate, from growbot.dev's residual-v1.js)
+//                 walk page's limits (with --live: the live page's own validate, from bot.container23.com's residual-v1.js)
 //   7. ticks      rhythm-only walks: the servo command the servo takes on every tick equals env.py's (exact)
 //   8. distance   rhythm-only walks, 50 bench episodes (gb.py eval): browser vs Python, the table and its gate
-//   9. send       Send to GrowBot writes what Try my walk's "Use this walk in my GrowBot" writes, and v3/next.html's
-//                 rule reads it back (with --live only: growbot.dev's own residual-v1.js)
+//   9. send       Send to bot00 writes what Try my walk's "Use this walk in my bot00" writes, and v3/next.html's
+//                 rule reads it back (with --live only: bot.container23.com's own residual-v1.js)
 // --quick skips 7 and 8. GB_NODE: the node command for parity.mjs (default: this node).
 
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -174,10 +174,10 @@ async function main() {
   line(agree === corpus.length, 'refuse: on all ' + corpus.length + ' files the page accepts exactly what both parity.mjs walk and the live page accept' +
     (liveValidate ? ' (live: ' + path.basename(LIVE_JS) + ' validate)' : ' (live: by its limits; pass --live for its own validate)'));
 
-  // 9. send: Send to GrowBot writes what tester/mywalk.html's "Use this walk in my GrowBot" writes for a stock walk, and
+  // 9. send: Send to bot00 writes what tester/mywalk.html's "Use this walk in my bot00" writes for a stock walk, and
   // v3/next.html's own rule (_cwSaved: no marker, so the stock key; then validate, and the body must be the key's)
   // reads it back. Needs the live runtime: without --live this is a SKIP, never a PASS.
-  if (!LIVE_JS) console.log('SKIP send: pass --live <growbot.dev residual-v1.js> to check Send to GrowBot');
+  if (!LIVE_JS) console.log('SKIP send: pass --live <bot.container23.com residual-v1.js> to check Send to bot00');
   else {
     const R = createRequire(import.meta.url)(path.resolve(LIVE_JS));
     const KEY = 'gb_custom_policy_v1:' + B.sha256 + ':walk_fwd';
@@ -205,13 +205,13 @@ async function main() {
       const res = sendToApp(R, st, new Uint8Array(t.bytes)), id = JSON.parse(t.bytes.toString('utf8')).id;
       const ok = res.ok && res.key === KEY && st.getItem(KEY) === t.bytes.toString('utf8') && st.getItem(other) === null &&
         st.getItem(APP_MARKER) === null && st.getItem('gb_walk_id') === 'abc' && st.length === 2 && nextReads(st) === id &&
-        appSaved(R, st).text === 'Your GrowBot uses ' + id + '. Trained for ' + R.STOCK.name + '. Saved on this phone only.';
+        appSaved(R, st).text === 'Your bot00 uses ' + id + '. Trained for ' + R.STOCK.name + '. Saved on this phone only.';
       resetApp(R, st);
       const back = st.length === 1 && st.getItem('gb_walk_id') === 'abc' && nextReads(st) === null && appSaved(R, st).any === false;
       if (ok && back) good++;
       else line(false, 'send ' + t.name + ': ' + JSON.stringify({ res: res.ok ? res.key : res, keys: Array.from(st.m.keys()) }));
     }
-    line(good === sends.length, 'send: on ' + sends.length + ' walks Send to GrowBot writes only ' + KEY.slice(0, 28) + '...:walk_fwd = the file\'s text, ' +
+    line(good === sends.length, 'send: on ' + sends.length + ' walks Send to bot00 writes only ' + KEY.slice(0, 28) + '...:walk_fwd = the file\'s text, ' +
       'clears other bodies\' keys and ' + APP_MARKER + ', leaves other storage alone; next.html\'s rule reads the walk back; Reset leaves the stock walk');
     const custom = JSON.parse(walkText(w0)); custom.body.sha256 = 'c'.repeat(64);
     const st1 = new Store(false), r1 = sendToApp(R, st1, new Uint8Array(Buffer.from(walkText(custom))));

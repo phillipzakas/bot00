@@ -1,6 +1,6 @@
-// sim/sim.mjs: the GrowBot bench floor in the browser (and in Node, for sim/parity.mjs).
+// sim/sim.mjs: the bot00 bench floor in the browser (and in Node, for sim/parity.mjs).
 //
-// A twin of train/env.py GrowBotEnv for the 'bench' profile, the floor gb.py eval scores on. It does not draw its
+// A twin of train/env.py Bot00Env for the 'bench' profile, the floor gb.py eval scores on. It does not draw its
 // own random episodes: it replays the ones env.py drew (sim/episodes.json, written by sim/make_episodes.py), so a
 // walk meets the same bodies, floors, delays and lost packets here as in gb.py eval. For watching only, it can also lay
 // env.py's carpet stand-in over that floor (CARPET below); Score and the parity gate never use it.

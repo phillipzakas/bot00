@@ -1,4 +1,4 @@
-# GrowBot relay client — the Pico dials OUT to the relay as a WebSocket client.
+# bot00 relay client — the Pico dials OUT to the relay as a WebSocket client.
 # Runs as main.py on boot (battery, untethered) OR via `mpremote run`.
 # Speaks BOTH body lanes over the relay, reusing the motor driver + act_engine
 # (so gestures glide exactly like the LAN firmware).
@@ -56,7 +56,7 @@ PATH = "/d/" + DEVID + "?k=" + "".join(c if (c.isalpha() or c.isdigit() or c in 
 
 print("\n========================================")
 print("  PAIRING CODE:  " + DEVID)
-print("  Enter this code in the GrowBot app.")
+print("  Enter this code in the bot00 app.")
 print("========================================\n")
 
 try:
@@ -544,7 +544,7 @@ def _prepare_recovery():
             fresh = _scan_cache is not None and time.ticks_diff(time.ticks_ms(), _scan_cache[0]) < 10000
             seen = _scan_cache[1] if fresh else _scan_now()   # the in-sight check's scan, when it just ran
             ranked = sorted((seen or {}).items(), key=lambda kv: -kv[1])
-            _recovery.nearby = [n for n, _ in ranked if not n.startswith("GrowBot-Setup-")][:15]
+            _recovery.nearby = [n for n, _ in ranked if not n.startswith("bot00-Setup-")][:15]
         except Exception as e:
             print("nearby scan err:", e)
     _recovery.retry = lambda ms: ensure_wifi(ms, scan_allowed=False, only=_in_sight())

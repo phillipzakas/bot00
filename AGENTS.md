@@ -1,10 +1,10 @@
-# AGENTS.md: change how a GrowBot walks
+# AGENTS.md: change how a bot00 walks
 
-> **Human reading this?** Paste this into any AI helper (Claude Code, Codex, Cursor, ChatGPT, or Gemini): "Read AGENTS.md in github.com/britcruise9/GrowBot and help me train a new GrowBot walk. If you have terminal access on my computer, clone the repo and run the steps for me. If you are a normal chat window, act as my guide and walk me through running each command on my computer one step at a time."
+> **Human reading this?** Paste this into any AI helper (Claude Code, Codex, Cursor, ChatGPT, or Gemini): "Read AGENTS.md in github.com/britcruise9/GrowBot and help me train a new bot00 walk. If you have terminal access on my computer, clone the repo and run the steps for me. If you are a normal chat window, act as my guide and walk me through running each command on my computer one step at a time."
 >
 > **Note for chat AIs without terminal access:** guide the human through each step below one command at a time instead of trying to run commands yourself.
 
-You are an AI agent helping a builder change their GrowBot's walk. Work through the steps in order. Each step says what must be true before you go on.
+You are an AI agent helping a builder change their bot00's walk. Work through the steps in order. Each step says what must be true before you go on.
 
 Everything runs on the builder's computer, from the root of this repo. Nothing is uploaded. The result is one file, `my-walk.json`, which the builder tries on their robot.
 
@@ -96,20 +96,20 @@ If `seed` says no rhythm goes forward, stop and tell the builder the sim body ma
 
 Run `python train/gb.py qr my-walk.json`. If it prints a NOTE that the Try my walk page is not live, tell the builder the walk cannot be tried on the robot yet and keep the file. Otherwise give the builder `my-walk.json` (or the file that won in step 5) and these steps:
 
-1. Close the GrowBot tab on the robot's phone.
-2. Open https://growbot.dev/tester/mywalk.html, connect and do the one-tap leg check.
+1. Close the bot00 tab on the robot's phone.
+2. Open https://bot.container23.com/tester/mywalk.html, connect and do the one-tap leg check.
 3. Load the walk one of three ways: pick the file (send it to the phone by email or chat to yourself), paste its text (rhythm-only files are under 1 KB), or open the link from `gb.py qr` (rhythm-only walks; the format is in `train/SEED-LINK.md`).
 4. The page shows "Trained for <body name>"; for a changed body, "Trained for <name> (custom body)" (`gb.py qr` prints the line on `the page shows`). Run it on the usual floor, 3 runs of 5 seconds, beside the stock walk.
 
-For a stock-body walk, https://growbot.dev/walk is the other way: pick `my-walk.json` there to watch it in 3D, score it beside the stock walk and, on the robot's own phone, send it straight to the GrowBot app with Send to GrowBot.
+For a stock-body walk, https://bot.container23.com/walk is the other way: pick `my-walk.json` there to watch it in 3D, score it beside the stock walk and, on the robot's own phone, send it straight to the bot00 app with Send to bot00.
 
-Nothing is uploaded, and a test run saves nothing. Keeping the walk is opt-in: after a run that ends upright, the builder may tap "Use this walk in my GrowBot", which saves it on that phone only. For a changed body the page first asks "Only enable if this phone is mounted on <name>". "Reset to stock walk" on the same page undoes it. Sim does not know the floor: carpet and rugs can tip a walk that never falls in sim.
+Nothing is uploaded, and a test run saves nothing. Keeping the walk is opt-in: after a run that ends upright, the builder may tap "Use this walk in my bot00", which saves it on that phone only. For a changed body the page first asks "Only enable if this phone is mounted on <name>". "Reset to stock walk" on the same page undoes it. Sim does not know the floor: carpet and rugs can tip a walk that never falls in sim.
 
 ## What you may change
 
 - The rhythm: the `tune` knobs and the `seed` search lists.
 - `train --res-deg` from 1 to 12: how many degrees the learned correction may add (the live walk uses 4).
-- Reward weights in `GrowBotEnv.step` and the `TRAIN` ranges in `train/env.py`. Leave `BENCH` alone: check and eval measure with it.
+- Reward weights in `Bot00Env.step` and the `TRAIN` ranges in `train/env.py`. Leave `BENCH` alone: check and eval measure with it.
 - Numbers in `body.xml` of a body made with `body new`.
 
 ## What you must not change

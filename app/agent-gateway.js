@@ -145,7 +145,7 @@ export function loadBodyTruth(url){
 // NAMED gestures from body truth. No raw servo verb on purpose — "rich, specific verbs
 // = the flexibility; clamped-not-raw params = the safety" (agent_kernel.js, 2026-06-30).
 export function buildVerbMenu(bodyTruth, kernel){
-  const K = kernel || (typeof globalThis !== 'undefined' && globalThis.GrowBotUnifiedAgent);
+  const K = kernel || (typeof globalThis !== 'undefined' && globalThis.Bot00UnifiedAgent);
   if(!K) throw new Error('agent kernel not loaded (include /v3/agent_kernel.js first)');
   const bt = K.createBodyTruth('legs');
   bt.verbs = bt.verbs.filter(v => v.name.indexOf('mimic') < 0);   // phone-sensor games — not part of the external contract
@@ -169,7 +169,7 @@ export function buildVerbMenu(bodyTruth, kernel){
 export function agentPrompt(menu, bodyTruth){
   const gest = Object.keys((bodyTruth && bodyTruth.gestures) || {}).join('|') || 'wiggle';
   return (
-'You drive a small two-legged desk robot (GrowBot) by replying with exactly ONE verb call per turn.\n\n' +
+'You drive a small two-legged desk robot (bot00) by replying with exactly ONE verb call per turn.\n\n' +
 'BODY: ' + ((bodyTruth && bodyTruth.name) || 'two-leg walker') + '. Two paddle legs that swing from the hips. It can walk, turn, gesture, and speak aloud through its phone. No arms, no wheels, no odometry.\n\n' +
 'VERBS (the complete menu; anything else is rejected):\n' +
 '  speak(text="...")                 say it aloud (max 180 chars)\n' +
@@ -193,7 +193,7 @@ export function agentPrompt(menu, bodyTruth){
 export class SafeBody {
   constructor(deviceId, opts = {}){
     this.id = String(deviceId || 'bench');
-    this.K = opts.kernel || (typeof globalThis !== 'undefined' && globalThis.GrowBotUnifiedAgent);
+    this.K = opts.kernel || (typeof globalThis !== 'undefined' && globalThis.Bot00UnifiedAgent);
     if(!this.K) throw new Error('agent kernel not loaded');
     this.bt = opts.bodyTruth;
     if(!this.bt) throw new Error('SafeBody needs bodyTruth (loadBodyTruth first)');
@@ -528,17 +528,17 @@ export class SafeBody {
     const verb = yawBias ? 'turn' : 'forward';
     const M = { kind: 'walk', verb: verb, loopIv: null, resolve: null };
     this._motion = M; this.onState();   // owned from the start: a stop verb or a newer verb during the load cancels it too
-    let pj = this._pj, GrowBotWalker;
+    let pj = this._pj, Bot00Walker;
     try {
       const mod = await import('./growbot_policy.js');
-      GrowBotWalker = mod.GrowBotWalker;
+      Bot00Walker = mod.Bot00Walker;
       if(!pj){ const r = await fetch(this.policyUrl, { cache: 'no-store' }); if(!r.ok) throw new Error('policy ' + r.status); pj = this._pj = await r.json(); }
     } catch (e) { if(this._motion === M) this._motion = null; return { ok: false, verb: verb, error: 'gait load failed (' + e.message + ')' }; }
     if((this._stopGen | 0) !== gen){ if(this._motion === M) this._motion = null; return { ok: false, verb: verb, error: 'cancelled, STOP during gait load' }; }
     if(this._motion !== M) return { ok: false, verb: verb, error: 'cancelled, stopped or replaced during gait load' };
     const cal = Object.assign({}, (this.bt.walk && this.bt.walk.cal) || {}, readCal());
     cal.turn = clampN((+cal.turn || 0) + yawBias * 12, -20, 20);   // arc-turn = the Policy remote's turn bias
-    const w = new GrowBotWalker(pj, cal);
+    const w = new Bot00Walker(pj, cal);
     const hz = (this.bt.walk && this.bt.walk.rate_hz) || 30;
     const endT = Date.now() + ms;
     const S0 = this.sensors(); const base = { a: S0.ori.a, b: S0.ori.b, g: S0.ori.g };   // policy input reference only, never the tip check

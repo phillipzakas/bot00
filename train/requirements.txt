@@ -1,4 +1,4 @@
-# GrowBot walk trainer. Works on Python 3.11 and 3.12 (mujoco 4.0.1 needs 3.11 or newer;
+# bot00 walk trainer. Works on Python 3.11 and 3.12 (mujoco 4.0.1 needs 3.11 or newer;
 # numpy 2.0.2 has no Python 3.13 build). Make the venv one of these two ways (AGENTS.md step 1):
 #   uv venv --seed --python 3.11 .venv     (--seed puts pip in the venv)
 #   python3.11 -m venv .venv

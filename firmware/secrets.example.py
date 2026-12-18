@@ -1,6 +1,6 @@
 # Template for secrets.py — your robot's Wi-Fi, used by relay_chip.py (main.py).
 # Copy this file to  secrets.py , fill in your real network, then flash it next
-# to the other files. The browser flasher on growbot.dev/build writes this for
+# to the other files. The browser flasher on bot.container23.com/build writes this for
 # you — only fill this in by hand if you're using Thonny or mpremote.
 #
 #   mpremote cp secrets.py :secrets.py

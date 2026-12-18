@@ -463,7 +463,7 @@ var RECALL_STOP = ("the and for are but not you your yours me my mine our that t
   "its im ive id ill youre youve youll thats whats wheres hows whos theres heres hes shes theyre isnt arent wasnt werent cant " +
   "wont dont doesnt didnt havent hasnt couldnt wouldnt shouldnt does did yes yeah okay please remember remind recall know " +
   "think thing things really very much more some any all one now today good want let lets see look get got say said tell going " +
-  "come time well also again still back little something anything everything hey hello growbot him her his she he we us " +
+  "come time well also again still back little something anything everything hey hello bot00 him her his she he we us " +
   "name named call called " +
   /* ASTRA review 1005 (recall precision 0/42 on real chat): a cue word is never also the content match, and the
      chat-shaped cues (again, before, what was) are gone; "forget" is a deletion request, not a memory question. */

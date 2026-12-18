@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Arm controls · GrowBot tester</title><style>
+<title>Arm controls · bot00 tester</title><style>
 /* 1026 ARM PAGE. A manual remote for a servo arm on a stock Pico robot that carries arm_body.py (body-docs.html,
    "Add an arm"). Linked from /tester and body-docs only, never from the app: the brain cannot move an arm yet.
    Same tokens as motor.html. No flex gap anywhere (iOS 12 has none): rows use owl margins, the pose grid uses grid-gap. */
@@ -51,7 +51,7 @@ details.sec summary{font-size:12.5px;color:var(--mut);font-weight:600;cursor:poi
  <div class=top><span class=dot id=dot></span><span class=ttl>Arm controls</span><span class=tag>EXPERIMENTAL</span></div>
  <div class=row><input id=code placeholder="pairing code, like gb-a3f9c1" autocomplete=off autocapitalize=off spellcheck=false aria-label="pairing code"><button id=go>connect</button></div>
  <div id=st aria-live=polite>enter your robot's pairing code</div>
- <div class=hint>For a robot with a servo arm and arm_body.py on its Pico (<a href="/body-docs.html#add-an-arm">add an arm</a>). GrowBot does not move the arm with today's arm_body.py, so this page is the only way (a new arm file that keeps parts holding is being tested). Close GrowBot while you use it: GrowBot sends a stop when it starts most leg moves and when you stop it, and a stop lets the arm go.</div>
+ <div class=hint>For a robot with a servo arm and arm_body.py on its Pico (<a href="/body-docs.html#add-an-arm">add an arm</a>). bot00 does not move the arm with today's arm_body.py, so this page is the only way (a new arm file that keeps parts holding is being tested). Close bot00 while you use it: bot00 sends a stop when it starts most leg moves and when you stop it, and a stop lets the arm go.</div>
 
  <div class=sec>
    <h3>joints</h3>
@@ -284,7 +284,7 @@ function onAck(m){
   if(what==='ask'){
     if(!m.ok) say(ERR[m.error]||('the robot said no: '+(m.error||'unknown')),true);
     else if(took(m)) say('arm found: '+robot.n+' joints ('+robot.names.join(', ')+')');
-    else say('the robot answered, but not like an arm this page knows. Copy arm_body.py from growbot.dev again.',true);
+    else say('the robot answered, but not like an arm this page knows. Copy arm_body.py from bot.container23.com again.',true);
     return; }
   if(robot&&typeof m.arm==='string'){ seen=row(m.arm,robot.n)||seen; paintAim(); }
   if(!m.ok){ say(ERR[m.error]||('the robot said no: '+(m.error||'unknown')),true); return; }

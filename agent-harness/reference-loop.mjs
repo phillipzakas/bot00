@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =============================================================================
-   reference-loop.mjs — minimal GrowBot agent harness. One loop, one model.
+   reference-loop.mjs — minimal bot00 agent harness. One loop, one model.
 
    The whole contract in three lines:
      the agent emits verbs  →  body_truth defines the verbs  →  the actuator executes them
@@ -314,7 +314,7 @@ if (TICKS > 0) {                        // non-interactive smoke test: N ticks, 
   process.exit(0);
 }
 
-console.log("GrowBot reference loop — type to talk · /dream forces sleep · /quit leaves · quiet beats every 20s" + (MOCK ? "  [MOCK MODEL]" : `  [${MODEL}]`));
+console.log("bot00 reference loop — type to talk · /dream forces sleep · /quit leaves · quiet beats every 20s" + (MOCK ? "  [MOCK MODEL]" : `  [${MODEL}]`));
 await tick(BOOT, false);
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 rl.on("line", async line => {

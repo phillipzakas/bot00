@@ -1,4 +1,4 @@
-"""gb.py: one command for the GrowBot walk kit. Run it from the repo root, inside the kit's venv.
+"""gb.py: one command for the bot00 walk kit. Run it from the repo root, inside the kit's venv.
 
   python train/gb.py check                  every line must say PASS before anything else
   python train/gb.py tune --tempo 0.8 --stride 0.8 --stance 1.0 [--duty 1.0]
@@ -65,7 +65,7 @@ LIVE_FORWARD = os.path.join(ROOT, 'policies', 'forward.json')
 LIVE_FORWARD_SHA = '1ad9c42e06a064f1169b4a779c7d94e24ace4adbc64d73da68740dc1e27d5685'
 DEFAULT_OUT = os.path.join(ROOT, 'my-walk.json')
 TRAINED_OUT = os.path.join(ROOT, 'my-walk-trained.json')
-TESTER_URL = 'https://growbot.dev/tester/mywalk.html'
+TESTER_URL = 'https://bot.container23.com/tester/mywalk.html'
 TESTER_LIVE = True    # the page is live and loads custom-body links (checked 12-02)
 LEGACY_ROLES = ('backward', 'escape-spin')   # index.json rows with body_sha256 null: legacy-80, from older bodies
 SEED_SHA_HEX = 16     # #seed= links carry this many hex digits of the body hash (train/SEED-LINK.md)
@@ -311,7 +311,7 @@ def episodes(body, walk, n, profile='bench', rhythm=None):
     cfg = {'rhythm': seed, 'res_deg': res}
     if profile == 'bench':
         cfg['actual_hz'] = 25
-    e = E.GrowBotEnv('walk_fwd', body=body, profile=profile, dr=True, seed=0, config=cfg)
+    e = E.Bot00Env('walk_fwd', body=body, profile=profile, dr=True, seed=0, config=cfg)
     return [E.run_episode(e, pol, seed=s) for s in bench_seeds(n)]
 
 
@@ -538,7 +538,7 @@ def rest_frame(b):
     """The sim's IMU at rest reads like the phone: +g up, screen-up = +Z, battery end down = +X up, and
     body.json's phone mount and phone_to_body map a phone reading back to the same body vector."""
     w = b['wiring']
-    e = E.GrowBotEnv('walk_fwd', body=b, profile='bench', dr=False, seed=0, config={'actual_hz': 25})
+    e = E.Bot00Env('walk_fwd', body=b, profile='bench', dr=False, seed=0, config={'actual_hz': 25})
     e.reset(seed=0)
     g, a = (np.array(v) for v in e.sensed[0])
     mag = float(np.linalg.norm(a))
@@ -1372,7 +1372,7 @@ def write_ticks(path, walk, raw_sha, body, trims, seeds=(11, 22, 33, 44), ticks=
         out.write(json.dumps({'format': 'growbot-simticks/1', 'policy_sha256': raw_sha, 'body_sha256': body['sha256'],
                               'trims': trims}) + '\n')
         for ep, sd in enumerate(seeds):
-            e = E.GrowBotEnv('walk_fwd', body=body, profile='train', dr=True, seed=sd,
+            e = E.Bot00Env('walk_fwd', body=body, profile='train', dr=True, seed=sd,
                              config={'rhythm': walk['contract']['seed'], 'res_deg': walk['contract']['res_deg'], 'trims': trims})
             o, _ = e.reset(seed=sd)
             for k in range(ticks):
@@ -1786,7 +1786,7 @@ def body_done(folder):
 # ---------------------------------------------------------------- command line
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='gb.py', description='GrowBot walk kit. See AGENTS.md.')
+    ap = argparse.ArgumentParser(prog='gb.py', description='bot00 walk kit. See AGENTS.md.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('check', help='offline checks; every line must say PASS')
     p = sub.add_parser('tune', help='a new rhythm from multipliers on the stock rhythm, no training')

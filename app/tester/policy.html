@@ -1,7 +1,7 @@
 <!DOCTYPE html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="color-scheme" content="dark">
-<title>Policy Remote · GrowBot tester</title><style>
+<title>Policy Remote · bot00 tester</title><style>
 :root{color-scheme:dark;--bg:#05070d;--panel:#0e1622;--line:rgba(120,160,200,.25);--text:#e8f6ff;--mut:#7f93ab;--teal:#37e0c8;--blue:#5ab0ff;--red:#ff6b81}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui;touch-action:none;-webkit-user-select:none}
 .wrap{display:flex;flex-direction:column;height:100%;padding:8px;box-sizing:border-box;gap:6px;overflow:auto}
@@ -90,7 +90,7 @@ small{color:#566;font-size:10px}
  <div id=forwardhelp class=hint>Forward is toward the phone screen. For the stock two-leg body with SWAP off. If the legs look off, fix them in the Calibrate tab first. Hold still for the sensors, then run.</div>
  <div id=forwardstatus class=hint>Gyro: waiting | Gravity: waiting | Sign: measuring | Age: no readings</div>
  <div id=ladder>
-  <div class=hint id=motionhelp>GrowBot is powered by neural networks for motion, known as <b>policies</b>. This tab runs one.</div>
+  <div class=hint id=motionhelp>bot00 is powered by neural networks for motion, known as <b>policies</b>. This tab runs one.</div>
   <div class="rung live" id=ladr>
    <div class=hd><span class=num id=ladn>→</span><span class=tt id=ladtitle>Try the screen-forward walk</span></div>
    <div class=why id=ladwhy>First try forward, toward the screen. The existing walk is backward. Spin is third. Each run lasts five seconds after settling.</div>
@@ -103,7 +103,7 @@ small{color:#566;font-size:10px}
  </div>
  <!-- 10-14 (Brit: "missing our new gentle spin, let's add both"): the creature's own R3 normal spin, both ways. Shown in SIMPLE and EXPERT. -->
  <div id=gentlespin class=gs>
-  <div class=hint><b>Gentle spin</b>: the spin GrowBot uses. Stock two-leg body, SWAP off. Hold still for the sensors, then pick a way. It runs five seconds.</div>
+  <div class=hint><b>Gentle spin</b>: the spin bot00 uses. Stock two-leg body, SWAP off. Hold still for the sensors, then pick a way. It runs five seconds.</div>
   <div class=r><button id=gsright>↻ gentle spin right</button><button id=gsleft>↺ gentle spin left</button><button id=gsstop>STOP</button></div>
   <div class=res id=gsres></div>
  </div>
@@ -175,7 +175,7 @@ window.addEventListener('error', function(ev){
 </script>
 <script type="module">
 import '/trim-store.js';
-import { GrowBotWalker } from '/growbot_policy.js';
+import { Bot00Walker } from '/growbot_policy.js';
 import { Walker } from '/growbot_runner.js';
 import { RelayBody } from '/relay-transport.js';
 import {choice as forwardChoice,collector as forwardCollector} from '/forward-choice.mjs?v=1001';
@@ -214,7 +214,7 @@ function policyChoiceUI(){
  $('forwardstatus').style.display=benchForward?'':'none';
  $('forwardhelp').style.display=benchForward?'':'none'; $('ladzero').hidden=!benchSpin;
  $('gn').disabled=benchForward;
- $('motionhelp').textContent=benchForward&&basicForward?'This test follows a fixed leg rhythm without neural or gyro corrections.':'GrowBot uses neural networks for motion, known as policies. This tab runs one.';
+ $('motionhelp').textContent=benchForward&&basicForward?'This test follows a fixed leg rhythm without neural or gyro corrections.':'bot00 uses neural networks for motion, known as policies. This tab runs one.';
  $('ladwhy').textContent=benchForward?(basicForward?'Five-second compatibility test. Hold still on the floor until gravity is ready. Use STOP if unstable.':'Toward the screen. Stock two-leg body, SWAP off. Hold still for sensors, then run.'):benchSpin?'Place flat, screen up. Choose a direction, RE-ZERO while still, then run.':'The existing walk travels away from the screen on the stock body. If the legs look off, fix them in the Calibrate tab.';
  document.querySelectorAll('#quickpolicies button').forEach(function(b){b.classList.toggle('on',b.dataset.policy===polRef);});
  if(SIMPLE){$('spinhelp').style.display=benchSpin?'':'none';$('spindir').style.display=benchSpin?'flex':'none';}
@@ -332,7 +332,7 @@ function applyPolicy(pj, name, ref){
   clearTimeout(autoTimer);clearTimeout(restTimer);setMode('idle');if(body)body.stop();
   // obs_spec present (flat channels OR schema segments) -> generic runner; else classic obs16.
   const hasSpec = !!(pj.obs_spec && (Array.isArray(pj.obs_spec.channels) || Array.isArray(pj.obs_spec.segments)));
-  try{ walker = hasSpec ? new Walker(pj, cal) : new GrowBotWalker(pj, cal); }
+  try{ walker = hasSpec ? new Walker(pj, cal) : new Bot00Walker(pj, cal); }
   catch(err){ walker=null; steerable=false; $('st').textContent='policy rejected: '+err.message; trace('policy rejected: '+err.message,'err'); return false; }   /* 0821b: returns FALSE, it does not throw — so callers must CHECK. The file path used to wrap this in try/catch and, because a swallowed reject looks like success, closed the picker on a policy that never loaded. Worse than a visible failure: _localPolicy stayed false and polRef still pointed at the PREVIOUS gallery policy, so pressing GO would fetch and walk THAT one while the picker had closed as if the file were live. Silent substitution, the same class as the START re-fetch trap. */
   benchSpin=ref==='gallery:46181387'; spinZeroReady=false; spinRun=null;
   $('spinhelp').hidden=!benchSpin; $('spindir').style.display=benchSpin?'flex':'none'; $('walkn').textContent=benchSpin?'RUN SPIN':'RUN WALK';
@@ -445,10 +445,10 @@ function calEcho(){
     console.table(CAL_KEYS.concat(['SWAP']).map(k=>({key:k,
       stored:(k==='SWAP'?(swap?1:0):(raw[k]===undefined?'(default)':raw[k])),
       inUse:(k==='SWAP'?(swap?'applied at wire':'—'):eff[k])})));
-    console.assert(!swap,'[growbot] SWAP=ON: turn/yaw are MIRRORED relative to this tab’s servo map');
-    console.assert(!ignored.length,'[growbot] gb_walk_cal keys ignored by policy tab: '+ignored.join(','));
-    console.assert(!drift.length,'[growbot] policy-tab cal drifted from walker.cal: '+drift.join(','));
-    console.assert(!imuDropped,'[growbot] IMU_SIGN is NOT applied: policy frame='+(walker&&walker.frame)+' overrides it (growbot_runner.js forces [1,1,1] when a frame transform is active)');
+    console.assert(!swap,'[bot00] SWAP=ON: turn/yaw are MIRRORED relative to this tab’s servo map');
+    console.assert(!ignored.length,'[bot00] gb_walk_cal keys ignored by policy tab: '+ignored.join(','));
+    console.assert(!drift.length,'[bot00] policy-tab cal drifted from walker.cal: '+drift.join(','));
+    console.assert(!imuDropped,'[bot00] IMU_SIGN is NOT applied: policy frame='+(walker&&walker.frame)+' overrides it (growbot_runner.js forces [1,1,1] when a frame transform is active)');
   }catch(e){}
 }
 window.addEventListener('storage',e=>{ if(e.key==='gb_walk_cal') pullCal(); });   // Manual tab is a sibling iframe: re-echo the moment it saves
@@ -607,7 +607,7 @@ $('walkn').onclick=()=>{
     $('st').textContent='spinning '+spinDir+' '+secs+'s · flat reference';
     trace('spin bench start: '+spinDir+' ('+(ccw?'CCW':'CW')+' from above), '+secs+'s, manual flat zero · wire '+wd.wire+' · SWAP '+(rawCal.SWAP?'ON':'off')+' · signs L'+sgn(wd.signs[0])+' R'+sgn(wd.signs[1])+(wd.phoneSigns.length===2&&(wd.phoneSigns[0]!==wd.signs[0]||wd.phoneSigns[1]!==wd.signs[1])?' (stored L'+sgn(wd.phoneSigns[0])+' R'+sgn(wd.phoneSigns[1])+', saved)':'')+' · trim '+sgn(wd.trim[0])+'/'+sgn(wd.trim[1])+' · gain '+cal.gain+' · IMU '+wd.imu.map(sgn).join(',')+' · gyro '+wd.gyro,'mv');
     if(sel.wire==='legacy_swap') trace('SWAP is on, so this spin runs the old wiring: the corrected one is only tested with SWAP off','err');
-    try{ console.info('[growbot] spin_start '+JSON.stringify(Object.assign({dir:spinDir,swap:rawCal.SWAP?1:0},wd,{secs:secs,gain:cal.gain}))); }catch(e){}
+    try{ console.info('[bot00] spin_start '+JSON.stringify(Object.assign({dir:spinDir,swap:rawCal.SWAP?1:0},wd,{secs:secs,gain:cal.gain}))); }catch(e){}
     autoTimer=setTimeout(()=>{setMode('idle');if(body)body.stop();$('st').textContent='done — '+secs+'s spin';},secs*1000);
     return;
   }

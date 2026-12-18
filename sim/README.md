@@ -13,8 +13,8 @@ It cannot grow its own wiring: it loads the kit's own files and checks each one 
 | `body/stock/seeds.json` | the body id |
 | `policies/index.json` and the policy files | each file's sha256 in `index.json`; the forward walk must be the live file (1ad9c42e) |
 | `train/policy-residual.mjs` | the served runtime (1c60acef), the same pin as `train/parity.mjs` |
-| `app/forward-walk.js`, `app/normal-spin.js`, `app/optional-gyro-bench/runner.mjs` and `baseline-runner.mjs` | pinned in `app.mjs` (the bytes growbot.dev serves on 12-01); only the spins and the no-gyro walk need them |
-| `app/growbot_runner.js`, `app/growbot_policy.js`, `app/spin-wire.js`, `app/v3/body.json` | pinned in `app.mjs` (growbot.dev's bytes on 12-01); only the backward walk and the escape spins need them |
+| `app/forward-walk.js`, `app/normal-spin.js`, `app/optional-gyro-bench/runner.mjs` and `baseline-runner.mjs` | pinned in `app.mjs` (the bytes bot.container23.com serves on 12-01); only the spins and the no-gyro walk need them |
+| `app/growbot_runner.js`, `app/growbot_policy.js`, `app/spin-wire.js`, `app/v3/body.json` | pinned in `app.mjs` (bot.container23.com's bytes on 12-01); only the backward walk and the escape spins need them |
 | `sim/episodes.json` | `python sim/make_episodes.py --check` |
 
 The classic scripts (`forward-walk.js`, `normal-spin.js`) run the very bytes that were checked. The modules
@@ -32,10 +32,10 @@ Any static server works if it serves `.mjs` as JavaScript and the kit folder as 
 
 ## What it does
 
-- **Two parts.** "Current GrowBot motions" shows the built-in moves. "Build your own walk" holds the knobs, Score, Load
+- **Two parts.** "Current bot00 motions" shows the built-in moves. "Build your own walk" holds the knobs, Score, Load
   and Save, and shows your walk with the stock walk drawn beside it, see-through. `#build` at the end of the address
   opens that part. One Start / Stop button runs a 10 s watch; Start always begins it again from the start.
-- **Watch.** All of GrowBot's built-in moves, each on its own served runtime: the stock (forward) walk, the forward
+- **Watch.** All of bot00's built-in moves, each on its own served runtime: the stock (forward) walk, the forward
   walk on a phone with no gyro, spin right and spin left, the backward walk, and the escape spin right and left.
   Watch shows one bench episode: the one with the lowest floor friction (0.42), so "Smooth (low friction)" is just that.
 - **Floor.** Smooth is the bench floor itself. Carpet is `env.py`'s own stand-in for carpet on its rough floor (the
@@ -47,7 +47,7 @@ Any static server works if it serves `.mjs` as JavaScript and the kit folder as 
   26.4 cm.
   The backward walk and the escape spins are the older legacy-80 moves. The sim hands them what a phone would report
   (rotation rate, gravity and orientation angles, worked out from `body.json`'s phone wiring) and runs them through
-  growbot.dev's own `growbot_runner.js` and `spin-wire.js`, as `v3/next.html` does, with the stock kit's calibration
+  bot.container23.com's own `growbot_runner.js` and `spin-wire.js`, as `v3/next.html` does, with the stock kit's calibration
   from `v3/body.json`. **The backward walk has never been benched on this body**: it was trained on an older 65.8 mm
   body and its wiring is unconfirmed (`policies/index.json`), so the page says so when it is chosen. The escape spin's wiring
   was rewired and bench-checked 09-30, on a robot starting from lying flat; the sim starts it standing (the page says so). Neither is part of the parity gate. Editing, the knobs, scoring and training stay
@@ -64,9 +64,9 @@ Any static server works if it serves `.mjs` as JavaScript and the kit folder as 
   knobs start, push time included.
 - **Save.** `my-walk.json` (the file `gb.py tune` writes, with `train.how` "web sim"), and for a rhythm-only walk the
   Try my walk link and its QR code (what `gb.py qr` prints).
-- **Send to GrowBot** (only where the page shares an origin with the GrowBot app, as on growbot.dev/walk). On the
+- **Send to bot00** (only where the page shares an origin with the bot00 app, as on bot.container23.com/walk). On the
   robot's own phone it puts the walk straight into the app, with no file or link: it writes what Try my walk's "Use
-  this walk in my GrowBot" writes (`tester/mywalk.html` save()), and `v3/next.html`'s MYWALK runs it on
+  this walk in my bot00" writes (`tester/mywalk.html` save()), and `v3/next.html`'s MYWALK runs it on
   its next forward walk. The page finds the app by `HEAD /v3/next.html` and then loads the app's own runtime,
   `/residual-v1.js?v=1129` (the URL next.html and Try my walk load); the button shows only when that runtime is the
   stock body's and its `validate` accepts the walk. It writes one key and clears the others:
@@ -78,7 +78,7 @@ Any static server works if it serves `.mjs` as JavaScript and the kit folder as 
   "Reset to stock walk" removes all of those, as on Try my walk, and the status line uses Try my walk's words. One
   difference: Try my walk offers "Use this walk" only after a 5 s run on the robot ended upright; Send has no robot
   run before it (the app's own walk guards still hold on every walk).
-  To try it on this computer, serve the site copy and a copy of growbot.dev's `vercel-app` on one port:
+  To try it on this computer, serve the site copy and a copy of bot.container23.com's `vercel-app` on one port:
   `node sim/serve.mjs 8794 SITE APP` (SITE holds `walk/` from `sim/site.mjs`, APP is the `vercel-app` folder, for
   example from `git archive`), then open http://localhost:8794/walk/sim/#build and, after a send,
   http://localhost:8794/v3/next.html.
@@ -113,6 +113,6 @@ of the page's own, not numpy's. Its row is close too, but it is not part of the 
 - `sim.mjs`: the sim (a twin of `env.py`'s bench floor). `walk.mjs`: walk files, links and the file rules.
   `view.mjs`: the 3D view.
 - `episodes.json`, `make_episodes.py`: the episodes. `check.mjs`: the gate. `serve.mjs`: the local server.
-- `site.mjs`: copies exactly the files the page loads into one folder and checks every hash (how growbot.dev/walk is
+- `site.mjs`: copies exactly the files the page loads into one folder and checks every hash (how bot.container23.com/walk is
   built).
 - `vendor/`: MuJoCo 4.0.1, three.js r170, qrcode-generator 1.4.4, with licences and pins (`vendor/README.md`).

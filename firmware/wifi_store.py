@@ -1,4 +1,4 @@
-"""GrowBot Wi-Fi configuration and ephemeral USB helper, protocol GB_WIFI1.
+"""bot00 Wi-Fi configuration and ephemeral USB helper, protocol GB_WIFI1.
 
 Hardware validation is declared in this file (USB_HARDWARE_VALIDATED), never patched in transit.
 No import of main.py, no code-file writes, no secret-bearing response or error.
@@ -36,8 +36,8 @@ JOIN_TRIES = 4
 # -3 (wrong password) are never saved.
 JOIN_BAD_MS = 3000
 JOIN_BOUNCE_MS = 1000
-BEGIN = "# BEGIN GROWBOT WIFI V1"
-END = "# END GROWBOT WIFI V1"
+BEGIN = "# BEGIN BOT00 WIFI V1"
+END = "# END BOT00 WIFI V1"
 
 
 class WiFiError(Exception):

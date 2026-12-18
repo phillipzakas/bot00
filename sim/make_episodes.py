@@ -65,8 +65,8 @@ class _RngRec:
         return getattr(self._g, n)
 
 
-class RecEnv(E.GrowBotEnv):
-    """GrowBotEnv that writes down what reset() drew. Physics and draws are untouched."""
+class RecEnv(E.Bot00Env):
+    """Bot00Env that writes down what reset() drew. Physics and draws are untouched."""
     def reset(self, seed=None, options=None):
         self._q0 = None
         out = super().reset(seed=seed, options=options)
@@ -170,8 +170,8 @@ class _PopLog(list):
         return v
 
 
-class RefEnv(E.GrowBotEnv):
-    """GrowBotEnv that logs each episode's popped commands (RefEnv.logs), and with NUDGE != 0 multiplies every
+class RefEnv(E.Bot00Env):
+    """Bot00Env that logs each episode's popped commands (RefEnv.logs), and with NUDGE != 0 multiplies every
     friction by (1 + NUDGE): how far chaos alone moves an episode. Physics and draws are otherwise untouched."""
     NUDGE = 0.0
     logs = []
@@ -192,18 +192,18 @@ class RefEnv(E.GrowBotEnv):
 def reference(out, walks, n, nudge=0.0):
     body = E.load_body(E.STOCK)
     res = {'format': 'growbot-sim-reference/1', 'mujoco': E.mujoco.__version__, 'n': n, 'nudge': nudge, 'walks': {}, 'models': []}
-    env = E.GrowBotEnv('walk_fwd', body=body, profile='bench', dr=True, seed=0,
+    env = E.Bot00Env('walk_fwd', body=body, profile='bench', dr=True, seed=0,
                        config={'rhythm': body['seeds']['forward'], 'res_deg': 1, 'actual_hz': 25})
     for s in gb.bench_seeds(3):   # the compiled model of the first 3 episodes, for sim/check.mjs to compare
         env.reset(seed=s)
         res['models'].append({f: [float(v) for v in getattr(env.m, f).reshape(-1)] for f in MODEL_FIELDS})
-    real = E.GrowBotEnv
+    real = E.Bot00Env
     RefEnv.NUDGE = nudge
-    E.GrowBotEnv = RefEnv   # gb.episodes builds E.GrowBotEnv
+    E.Bot00Env = RefEnv   # gb.episodes builds E.Bot00Env
     try:
         _walks(res, body, walks, n)
     finally:
-        E.GrowBotEnv = real
+        E.Bot00Env = real
     with open(out, 'w') as f:
         json.dump(res, f)
 
@@ -216,7 +216,7 @@ def _walks(res, body, walks, n):
         else:
             walk, _ = gb.read_walk(w)
             rows = gb.episodes(body, walk, n, 'bench')
-        logs = RefEnv.logs[1:] if len(RefEnv.logs) == n + 1 else RefEnv.logs   # GrowBotEnv() itself does not reset
+        logs = RefEnv.logs[1:] if len(RefEnv.logs) == n + 1 else RefEnv.logs   # Bot00Env() itself does not reset
         if len(logs) != n:
             raise SystemExit('expected %d command logs, got %d' % (n, len(logs)))
         for r, lg in zip(rows, logs):

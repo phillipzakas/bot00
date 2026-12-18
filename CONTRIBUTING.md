@@ -1,6 +1,6 @@
-# Contributing to GrowBot
+# Contributing to bot00
 
-Thanks for wanting to help build GrowBot. This project runs on a small amount of trust and a few simple rules, so reviews stay fast and the codebase stays clean.
+Thanks for wanting to help build bot00. This project runs on a small amount of trust and a few simple rules, so reviews stay fast and the codebase stays clean.
 
 ## The short version
 
@@ -15,7 +15,7 @@ Thanks for wanting to help build GrowBot. This project runs on a small amount of
 
 Read this before you open a pull request. It is short.
 
-GrowBot is free and noncommercial for everyone: the code is under PolyForm Noncommercial 1.0.0,
+bot00 is free and noncommercial for everyone: the code is under PolyForm Noncommercial 1.0.0,
 the hardware and docs under CC BY-NC 4.0. Commercial licences are sold separately, and that is
 what pays for the project.
 
@@ -60,4 +60,4 @@ Plenty can still be merged, and we will work it out.
 - Do not bundle several unrelated changes into one PR.
 - Do not open a giant rewrite without talking first.
 
-If you are not sure about something, open an issue or ask in the [GrowBot Discord](https://discord.gg/wCnAVaH4zR). That is always welcome.
+If you are not sure about something, open an issue or ask in the [bot00 Discord](https://discord.gg/wCnAVaH4zR). That is always welcome.

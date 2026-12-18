@@ -3,7 +3,7 @@
 //
 //   node sim/site.mjs OUTDIR [--live-root DIR]
 //
-// The page is then OUTDIR/sim/index.html (on growbot.dev: vercel-app/walk/ gives https://growbot.dev/walk/sim/).
+// The page is then OUTDIR/sim/index.html (on bot.container23.com: vercel-app/walk/ gives https://bot.container23.com/walk/sim/).
 // --live-root DIR: the site's own root (vercel-app). Also fails when a runtime the sim pins differs from the one the
 // site serves at its own path (for example a newer /normal-spin.js): then the sim needs updating before it ships.
 // The list of files comes from the page itself: FILES and EXTRA in sim/app.mjs, policies/index.json, vendor/pins.json.
@@ -27,7 +27,7 @@ const line = (ok, s) => { console.log((ok ? 'PASS ' : 'FAIL ') + s); if (!ok) fa
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const read = (p) => readFileSync(path.join(KIT, p));
 
-// Where each runtime the page pins lives on growbot.dev (vercel-app), for --live-root.
+// Where each runtime the page pins lives on bot.container23.com (vercel-app), for --live-root.
 const LIVE_PATH = {
   'train/policy-residual.mjs': 'policy-residual.mjs',
   'app/forward-walk.js': 'forward-walk.js', 'app/normal-spin.js': 'normal-spin.js',

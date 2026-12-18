@@ -1,6 +1,6 @@
 # Third-party files (bot00)
 
-Libraries and models the app loads from its own server. growbot.dev serves these but the
+Libraries and models the app loads from its own server. The original site serves these but the
 upstream repo does not include them, so bot00 carries copies. Each keeps its own licence.
 
 | what | version | licence | source | served at |

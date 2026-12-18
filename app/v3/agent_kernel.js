@@ -1,5 +1,5 @@
 /* ============================================================================
-   GrowBot unified agent kernel helpers.
+   bot00 unified agent kernel helpers.
 
    This file is intentionally small and dependency-free. It captures the pieces
    that should stay true whether the body is a phone speaker, a simulated body,
@@ -9,7 +9,7 @@
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.GrowBotUnifiedAgent = factory();
+  else root.Bot00UnifiedAgent = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
@@ -88,7 +88,7 @@
     return {
       version: 1,
       kind: kind,
-      id: "growbot-" + kind,
+      id: "bot00-" + kind,
       verbs: verbs,
       notes: {
         phone: "Motion verbs are intentionally spoken intent. They do not change the next frame unless a human cooperates.",

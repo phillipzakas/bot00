@@ -10,7 +10,7 @@
 
 import { canonicalBytes, canonicalSha256 } from '../train/canon.mjs';
 
-export var TESTER_URL = 'https://growbot.dev/tester/mywalk.html';   // gb.py TESTER_URL
+export var TESTER_URL = 'https://bot.container23.com/tester/mywalk.html';   // gb.py TESTER_URL
 export var LIVE_FORWARD_SHA = '1ad9c42e06a064f1169b4a779c7d94e24ace4adbc64d73da68740dc1e27d5685';   // parity.mjs
 var LIVE_FORWARD_ID = 'growbot-seed-first4-0930-walk_fwd';
 var DOOR = { hz: [0.3, 3], reach: 80, duty: [0.3, 0.7], res: [1, 12] };   // gb.py DOOR, parity.mjs DOOR
@@ -182,9 +182,9 @@ export function checkWalk(p, sha, B) {
   return out;
 }
 
-// ---------------------------------------------------------------- Send to GrowBot (app storage)
-// What tester/mywalk.html's "Use this walk in my GrowBot" (its save(), STATE.md) writes, so v3/next.html's MYWALK
-// (_cwSaved, _cwEngine) runs the walk on its next forward walk. R is growbot.dev's own residual-v1 runtime
+// ---------------------------------------------------------------- Send to bot00 (app storage)
+// What tester/mywalk.html's "Use this walk in my bot00" (its save(), STATE.md) writes, so v3/next.html's MYWALK
+// (_cwSaved, _cwEngine) runs the walk on its next forward walk. R is bot.container23.com's own residual-v1 runtime
 // (window.GBResidualV1 from /residual-v1.js): its validate, storageKey and KEY_PREFIX are used as they are, never
 // copied. store is localStorage (or anything with getItem, setItem, removeItem, key and length).
 // The web sim has only the stock body, so a send writes the stock key and removes the custom-body marker, as save()
@@ -221,8 +221,8 @@ export function resetApp(R, store) {
 export function appSaved(R, store) {
   var keys = appWalkKeys(R, store), raw = null, m = null, sha = R.STOCK.sha256, text = null, r;
   try { raw = store.getItem(APP_MARKER); } catch (e) { raw = null; }
-  var stock = { any: keys.length > 0 || raw !== null, text: 'Your GrowBot uses the stock walk.' };
-  var bad = { any: true, text: 'The saved walk could not be read, so your GrowBot uses the stock walk.' };
+  var stock = { any: keys.length > 0 || raw !== null, text: 'Your bot00 uses the stock walk.' };
+  var bad = { any: true, text: 'The saved walk could not be read, so your bot00 uses the stock walk.' };
   if (raw !== null) {
     try { m = JSON.parse(raw); } catch (e) { m = null; }
     if (!m || typeof m !== 'object' || typeof m.sha !== 'string' || !/^(?:[0-9a-f]{16}|[0-9a-f]{64})$/.test(m.sha)) return bad;
@@ -232,5 +232,5 @@ export function appSaved(R, store) {
   if (text === null) return m ? bad : stock;
   r = R.validate(text);
   if (!r.ok || r.body.sha !== sha) return bad;
-  return { any: true, text: 'Your GrowBot uses ' + r.walk.id + '. ' + R.label(r.body) + '. Saved on this phone only.', id: r.walk.id };
+  return { any: true, text: 'Your bot00 uses ' + r.walk.id + '. ' + R.label(r.body) + '. Saved on this phone only.', id: r.walk.id };
 }

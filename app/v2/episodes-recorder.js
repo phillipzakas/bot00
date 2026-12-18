@@ -1,4 +1,4 @@
-// GrowBot episodes recorder — self-contained browser module for the archive lane.
+// bot00 episodes recorder — self-contained browser module for the archive lane.
 //
 // PRIVACY: recording honors the same pb2_journal opt-out as the diary. Free-text human
 // speech is either redacted by the caller's redactQ or dropped entirely (fail-closed).

@@ -1,11 +1,11 @@
-# GrowBot on a robot mower (Pico 2 W)
+# bot00 on a robot mower (Pico 2 W)
 
-For D4egon's Husqvarna Automower 310 conversion, and anyone else putting GrowBot
+For D4egon's Husqvarna Automower 310 conversion, and anyone else putting bot00
 on a big wheeled base.
 
 You already have the hard part done: a Pico 2 W driving a wheel motor forward and
 back, off the mower's own battery, charging on the dock. This kit is the software
-layer that turns that into an actual GrowBot, plus the things that will bite you
+layer that turns that into an actual bot00, plus the things that will bite you
 on a machine this size.
 
 ## Why not just use the ESP32 wheels kit
@@ -45,7 +45,7 @@ far more headroom than a mower drivetrain needs. Avoid the DRV8871 here: the
 voltage is fine at 45 V but its internal limit is about 3.6 A peak, which is likely
 undersized for wheel motors under load in wet grass.
 
-**2. The stock firmware lurches on every boot.** GrowBot's firmware runs a few seconds of
+**2. The stock firmware lurches on every boot.** bot00's firmware runs a few seconds of
 "boot calibration" movement check on cold boot, so you can fit legs on straight.
 Look at what that actually is on wheels (`relay_chip.py`, `boot_calibration`):
 the right wheel runs one way then the other, twice, then the left wheel does the
@@ -69,7 +69,7 @@ window (`BOOT_LOCKOUT_MS`, default 15 s) and swallows it.
 
 Add a bulk capacitor (470 uF or more, rated well above 18 V) across the motor
 supply. A hard reversal on a shared rail browns out the Pico and reboots it
-mid-move, and GrowBot's relay firmware treats a reboot as a link failure.
+mid-move, and bot00's relay firmware treats a reboot as a link failure.
 
 Those four pins are free on a Pico 2 W and each motor sits on its own PWM slice.
 Avoid GP23, GP24, GP25, GP29 (WiFi) and GP0, GP1 (UART plus the bare-Pico servo
@@ -77,7 +77,7 @@ path).
 
 ## Install
 
-1. Flash the normal GrowBot Pico build from **https://growbot.dev/build** (the
+1. Flash the normal bot00 Pico build from **https://bot.container23.com/build** (the
    one-click flasher). That gives you `secrets.py`, `act_engine.py` and
    `relay_chip.py` as `main.py`, which is the brain link plus the protocol.
 2. Copy this driver over the servo one:
@@ -87,7 +87,7 @@ mpremote cp PicoRobotics.py :PicoRobotics.py && mpremote reset
 ```
 
 3. Power on. It prints a **pairing code** on the serial console. Type that into
-   the GrowBot app. The chip dials out to the relay, so it works from anywhere
+   the bot00 app. The chip dials out to the relay, so it works from anywhere
    with WiFi, and you never need port forwarding.
 
 ## First power-up, in this order
@@ -97,12 +97,12 @@ Do not skip this. It is a machine that can drive into a pond.
 1. **Wheels off the ground.** Mower up on blocks or a crate.
 2. Power on and wait out the 15 s boot lockout. Nothing should move at all. If a
    wheel twitches during that window, stop and check `BOOT_LOCKOUT_MS`.
-3. Pair it: enter your pairing code in the [tester](https://growbot.dev/tester/).
+3. Pair it: enter your pairing code in the [tester](https://bot.container23.com/tester/).
    Then under Calibrate, slide Direct pose Left a little below 90 and Right a
    little above 90. **Both wheels should roll forward**, because the stock
    calibration mirrors the left side, like the legs. If one turns backward, flip
    that side's entry in `INVERT` at the top of the file. If both do, flip both.
-4. Open [wheels mode](https://growbot.dev/v3/next.html?wheels=1) and pair it (see
+4. Open [wheels mode](https://bot.container23.com/v3/next.html?wheels=1) and pair it (see
    What works, below). Drive a little, stop, then close the app mid-drive. **The
    wheels must stop every time.**
 5. Only then put it on the grass, somewhere flat and fenced, with the mower's own
@@ -142,15 +142,15 @@ watchdog. Keep the mower's own STOP button reachable.
 ## What works
 
 Working today: teleop, gestures and routines, chat, voice, the senses, the whole
-personality. It is a real GrowBot that happens to be a lawnmower.
+personality. It is a real bot00 that happens to be a lawnmower.
 
-**Use wheels mode for driving.** Open `growbot.dev/v3/next.html?wheels=1`, tap
+**Use wheels mode for driving.** Open `bot.container23.com/v3/next.html?wheels=1`, tap
 brain, then Settings, then Pair on the body row, and enter your pairing code.
 Bookmark the page after pairing. In wheels mode the brain drives instead of
 walking: a steady speed per side, then 90,90 to stop. It drives forward or pivots,
 with no reverse. Declare a band of `[50,130]` in your body settings and keep
 `MAX_DUTY` as your real ceiling. Details:
-[growbot.dev/body-docs.html](https://growbot.dev/body-docs.html).
+[bot.container23.com/body-docs.html](https://bot.container23.com/body-docs.html).
 
 Without wheels mode, the walk lane streams mirrored leg angles (`l = 90 - x`,
 `r = 90 + x`). Two servos read that as a gait. Two wheels read it as "spin one way,

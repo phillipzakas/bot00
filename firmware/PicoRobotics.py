@@ -1,5 +1,5 @@
 """
-PicoRobotics.py  --  GrowBot auto-detecting servo driver.
+PicoRobotics.py  --  bot00 auto-detecting servo driver.
 
 Drop this on the Pico as  PicoRobotics.py . The programs on top all call:
     board = KitronikPicoRobotics()

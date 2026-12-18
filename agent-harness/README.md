@@ -1,15 +1,15 @@
-# GrowBot agent harness — builder kit
+# bot00 agent harness — builder kit
 
 > **Just want the creature in the app to use YOUR model (ollama, LM Studio, vLLM)?**
 > You do not need this repo at all. That is a setting inside the app — his 🔧 BYOK pane →
 > 🖥 DIY: YOUR OWN SERVER — and the full guide including the two gotchas that catch everyone is at
-> [growbot.dev/local-brain.html](https://growbot.dev/local-brain.html). The pico is only the body;
+> [bot.container23.com/local-brain.html](https://bot.container23.com/local-brain.html). The pico is only the body;
 > it never talks to your LLM, and neither does this harness change that.
 > **This repo is for the other thing:** running a creature from a terminal with no browser and no
 > phone, with your own code in the loop. It boots a fresh creature from seed — it cannot load one
 > you have grown in the app.
 
-The mind-side of [GrowBot](https://growbot.dev) — a phone-as-brain digital creature with a hardware path — packaged so you can run it, read it, and port it to your own rig. This is the field-hardened harness design distilled to its smallest honest form: the specs are the product of a live system with real users, and every "do this, not that" in them was paid for.
+The mind-side of [bot00](https://bot.container23.com) — a phone-as-brain digital creature with a hardware path — packaged so you can run it, read it, and port it to your own rig. This is the field-hardened harness design distilled to its smallest honest form: the specs are the product of a live system with real users, and every "do this, not that" in them was paid for.
 
 **Who this is for:** builders who want an LLM-driven creature/agent with durable identity, real memory discipline, and a clean body abstraction — on a phone, a robot, or anything with actuators.
 
@@ -72,10 +72,10 @@ State persists in `memory.json` between runs — the creature you talk to tomorr
 
 Replace one function — `actuate()` in the reference loop — with your transport, and write a `body_truth` for your rig (SPEC-BODY-TRUTH §6 first: channel table, boot-limp, per-device calibration layered on top, and the power-budget math if you're past ~4 servos). One honest caveat before you wire it up: the phone actuator is open-loop (spoken intent, cooperative human); motors close the loop. The interface survives the swap; the control problem doesn't — re-validate behavior once your verbs actually change what the sensors see.
 
-Out of scope here, by design: the sensing side (the mirror spec: sensor channels → felt magnitudes, "senses are felt, not reported"), the reflex tier, the energy economy, onboarding, the loadable-personality ("soul") format and its gallery, and the relay/firmware protocol for the shipped 2-leg body. That one is at [growbot.dev/body-docs.html](https://growbot.dev/body-docs.html), and [growbot.dev/agent-docs.html](https://growbot.dev/agent-docs.html) shows how your own agent drives a real GrowBot through the app. The kit is the mind and the body contract; ask if you need the rest.
+Out of scope here, by design: the sensing side (the mirror spec: sensor channels → felt magnitudes, "senses are felt, not reported"), the reflex tier, the energy economy, onboarding, the loadable-personality ("soul") format and its gallery, and the relay/firmware protocol for the shipped 2-leg body. That one is at [bot.container23.com/body-docs.html](https://bot.container23.com/body-docs.html), and [bot.container23.com/agent-docs.html](https://bot.container23.com/agent-docs.html) shows how your own agent drives a real bot00 through the app. The kit is the mind and the body contract; ask if you need the rest.
 
 ## Contact & license
 
-Questions, ports, or a body you want the creature to drive: the [GrowBot Discord](https://discord.gg/wCnAVaH4zR) · **info@growbot.dev** · [growbot.dev](https://growbot.dev)
+Questions, ports, or a body you want the creature to drive: the original project's [Discord](https://discord.gg/wCnAVaH4zR) · [bot.container23.com](https://bot.container23.com)
 
 Code: PolyForm Noncommercial 1.0.0 · Docs: CC BY-NC 4.0 — see [LICENSE.md](LICENSE.md).

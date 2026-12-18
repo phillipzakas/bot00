@@ -1,5 +1,5 @@
 // sim/app.mjs: the web sim page. Loads the kit's own files (paths below, relative to this folder), checks each one
-// by its hash. Two parts: Current GrowBot motions (watch the live moves) and Build your own walk (tune the rhythm
+// by its hash. Two parts: Current bot00 motions (watch the live moves) and Build your own walk (tune the rhythm
 // with three knobs, score it and save it). The floor picker lays a carpet over the bench floor, for watching only.
 // Nothing is uploaded: every file is read from this site, and Save and the link happen in this browser.
 
@@ -20,7 +20,7 @@ var EXTRA = {
   'app/normal-spin.js': '231172d4208ec859e8861ad281390e6af6faa8f82422fec1c8aac7964a91acb0',
   'app/optional-gyro-bench/runner.mjs': 'b6d099c6138fbe734dbfddd1d020888bc4d8003f0df7d5e55a79a3d3d0daef14',
   'app/optional-gyro-bench/baseline-runner.mjs': RUNTIME_SHA,
-  // the older moves (backward walk, escape spin): growbot.dev's legacy runner, its spin wiring and the stock phone cal
+  // the older moves (backward walk, escape spin): bot.container23.com's legacy runner, its spin wiring and the stock phone cal
   'app/growbot_runner.js': 'bb4936cb0555fdd3686251a45ef9c4832822e9981c4563325bfa1be84074534c',
   'app/growbot_policy.js': '9d3600a4c6aee6a59dfcc697b315fec633959b39a849ab77aaf92290c23bdc32',
   'app/spin-wire.js': '90a18a8000795b74bcc1dc1491e9fbe4b40c06ddc2a533426f503ada7a860903',
@@ -35,7 +35,7 @@ var knobs = { tempo: 1, stride: 1, stance: 1, duty: 1 };
 var watch = null, scoring = false, stockRows = [], view = null;
 var mode = 'motions';  // 'motions' | 'build' (#build in the address opens Build your own walk)
 var watchEp = 0;       // the try Watch shows: the bench try with the lowest floor friction (set in boot)
-var app = null;        // growbot.dev's residual-v1 runtime, when the GrowBot app shares this page's storage (findApp)
+var app = null;        // bot.container23.com's residual-v1 runtime, when the bot00 app shares this page's storage (findApp)
 var store = null; try { store = window.localStorage; } catch (e) { store = null; }
 
 // ---------------------------------------------------------------- loading and checking the kit's files
@@ -136,7 +136,7 @@ function loadExtras() {
 
 // ---------------------------------------------------------------- moves
 
-var ESCAPE_NOTE = 'A hard turn GrowBot uses to get unstuck. On the robot it was tried starting from lying flat; here it starts standing.';
+var ESCAPE_NOTE = 'A hard turn bot00 uses to get unstuck. On the robot it was tried starting from lying flat; here it starts standing.';
 var MOVES = {
   mine: { label: 'Your walk', walk: true },
   forward: { label: 'Forward walk', walk: true, role: 'forward' },
@@ -148,7 +148,7 @@ var MOVES = {
   'escape-left': { label: 'Escape spin left', role: 'escape-spin', legacy: true, ccw: true, note: ESCAPE_NOTE }
 };
 
-// ---------------------------------------------------------------- the older moves, as growbot.dev runs them
+// ---------------------------------------------------------------- the older moves, as bot.container23.com runs them
 // Both run growbot_runner.js's Walker on the phone's raw readings (sim.mjs phoneOf), exactly as v3/next.html feeds it:
 // backward walk = runGait for gait "official" (screen-backward), escape spin = runSpinPolicy (spin-v4-0911). Servo
 // numbers are rounded as relay-transport.js pose() rounds them. Trims are 0 and no leg swap, as everywhere in the sim.
@@ -474,8 +474,8 @@ function copyAi() {
   });
 }
 
-// ---------------------------------------------------------------- Send to GrowBot
-// Only where the GrowBot app shares this page's storage: this origin serves the app (/v3/next.html) and its
+// ---------------------------------------------------------------- Send to bot00
+// Only where the bot00 app shares this page's storage: this origin serves the app (/v3/next.html) and its
 // residual-v1 runtime (/residual-v1.js, the URL next.html and Try my walk load), for this page's body. Anywhere else
 // (a localhost preview without the app, file://, another site) the button never shows; the file and link stay.
 var APP_PAGE = '/v3/next.html', APP_RUNTIME = '/residual-v1.js?v=1129';
@@ -512,7 +512,7 @@ function paintSend() {
 function sendWalk() {
   if (!canSend()) return;
   var r = sendToApp(app, store, mine.bytes);
-  if (r.ok) say('sendmsg', 'Sent. Your GrowBot will use this walk the next time it walks forward.', '');
+  if (r.ok) say('sendmsg', 'Sent. Your bot00 will use this walk the next time it walks forward.', '');
   else if (r.why === 'storage') say('sendmsg', 'This browser could not save the walk. Check that it allows site storage and is not in private browsing.', 'bad');
   else say('sendmsg', 'This walk could not be saved.', 'bad');
   paintSend();
@@ -520,7 +520,7 @@ function sendWalk() {
 function unsend() {
   if (!app) return;
   resetApp(app, store);
-  say('sendmsg', 'Your GrowBot uses the stock walk again.', '');
+  say('sendmsg', 'Your bot00 uses the stock walk again.', '');
   paintSend();
 }
 

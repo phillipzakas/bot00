@@ -1,4 +1,4 @@
-/* 1008 GrowBot expressions: deterministic pose recipes and the same warm synth family as singing.
+/* 1008 bot00 expressions: deterministic pose recipes and the same warm synth family as singing.
    No transport, sensor claims, persistent settings or automatic motion live in this module. */
 (function(root){
   "use strict";

@@ -1,5 +1,5 @@
 """
-PicoRobotics.py  --  GrowBot DC-MOTOR / WHEELS driver for the RASPBERRY PI PICO 2 W,
+PicoRobotics.py  --  bot00 DC-MOTOR / WHEELS driver for the RASPBERRY PI PICO 2 W,
 tuned for a BIG body (robot mower conversion). Drop-in replacement, one file.
 
 This is a PICO port of the ESP32 wheels kit. Three things in that file are fatal on
@@ -12,7 +12,7 @@ a Pico 2 W, so do not just copy the ESP32 one across:
   3. pin 25            -> on a Pico W / Pico 2 W, GP23/24/25/29 are wired to the
                           CYW43 WiFi chip. Driving GP25 kills WiFi.
 
-Flash the normal GrowBot Pico build first (growbot.dev/build, the one-click
+Flash the normal bot00 Pico build first (bot.container23.com/build, the one-click
 flasher), then copy THIS file over PicoRobotics.py:
 
     mpremote cp PicoRobotics.py :PicoRobotics.py
@@ -104,7 +104,7 @@ BOOT_LOCKOUT_MS   = 15000   # ignore + brake for this long after power-up. This 
 # instead. So we require yaw to keep CROSSING ZERO (GAIT_CROSS_MIN), which a
 # held turn never does.
 #
-# Result: when GrowBot decides to walk, the mower rolls forward with a slight
+# Result: when bot00 decides to walk, the mower rolls forward with a slight
 # waddle, at a speed proportional to how hard she is trying.
 #
 # ⚠️ OFF BY DEFAULT, AND HERE IS THE HONEST REASON. The firmware gives this driver

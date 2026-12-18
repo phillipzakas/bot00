@@ -1,6 +1,6 @@
-# GrowBot Bill of Materials
+# bot00 Bill of Materials
 
-The parts for the standard build: a Pico, two servo legs, AA batteries and a phone for a brain. No soldering. Have a GrowBot kit? You already have all of this, so go straight to [growbot.dev/build](https://growbot.dev/build).
+The parts for the standard build: a Pico, two servo legs, AA batteries and a phone for a brain. No soldering. Have a bot00 kit? You already have all of this, so go straight to [bot.container23.com/build](https://bot.container23.com/build).
 
 The build guide links the exact parts we tested. Prices vary a lot by country, so they are not listed here.
 
@@ -21,12 +21,12 @@ Tools: a small Phillips screwdriver for the servo screws, and a tiny flat-head f
 
 ## Parts hard to find where you live?
 
-- **No Pico, or Pico costs more than an ESP32.** Use an ESP32: [growbot.dev/build-esp32](https://growbot.dev/build-esp32) is the ESP32 build guide, and [PORTING.md](PORTING.md) covers any other Wi-Fi board.
+- **No Pico, or Pico costs more than an ESP32.** Use an ESP32: [bot.container23.com/build-esp32](https://bot.container23.com/build-esp32) is the ESP32 build guide, and [PORTING.md](PORTING.md) covers any other Wi-Fi board.
 
 ## Also needed
 
-- **A phone.** Most phones from the last 6 or 7 years work. Check yours at [growbot.dev/check](https://growbot.dev/check).
-- **3D printed body.** STLs in [`hardware/print/`](hardware/print/), plain PLA, no supports. No printer? Use the [cutout template](hardware/cutout-template.html), or order the body printed from the link on [growbot.dev/build](https://growbot.dev/build).
+- **A phone.** Most phones from the last 6 or 7 years work. Check yours at [bot.container23.com/check](https://bot.container23.com/check).
+- **3D printed body.** STLs in [`hardware/print/`](hardware/print/), plain PLA, no supports. No printer? Use the [cutout template](hardware/cutout-template.html), or order the body printed from the link on [bot.container23.com/build](https://bot.container23.com/build).
 
 ## Power notes
 
