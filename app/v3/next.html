@@ -202,6 +202,8 @@
 <script src="/v3/prompts.js?v=1130-ownmoves" onerror="window.__loadErr=(window.__loadErr||'')+'prompts.js '"></script>
 <script src="/v3/expression.js?v=1015-open"></script>
 <script src="/v3/welcome-cue.js?v=1120b"></script>
+<script src="/v3/eyes.js?v=1217a"></script>
+<script src="/v3/droid.js?v=1217a"></script>
 <script src="/v3/visual-memory.js?v=1005-mem"></script>
 <script src="/v3/visual-memory-ui.js?v=1005-mem"></script>
 <script src="/v3/soul.js?v=0624c" onerror="window.__loadErr=(window.__loadErr||'')+'soul.js '"></script>
@@ -1364,6 +1366,9 @@ function blip(kind){ if(MUTED){ try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]); }cat
   if(_soundBench()&&typeof GBExpression!=="undefined"&&GBExpression.soundName(kind))return _expressionSound(kind);
   try{ speakingUntil=Math.max(speakingUntil,Date.now()+700); }catch(e){}   /* 0904 PART B, THE SELF-TRIGGER LOOP, fixed at SOURCE. blip is 2-4 swept oscillator notes at 200-1400Hz straight to the speakers — a PITCHED TONE by any measure — and it was the one self-sound that never extended the ear guard (playSing already does, :478 "her own song must not trigger her own ear"). With a `tone` reflex that omission closes a loop: tone fires -> act "beep"/"trill" calls blip -> the mic hears a pitched tone -> tone fires again. The notes span at most ~310ms (n<=4, 70ms apart, last stops +100ms); 700ms covers the tail and the room. K3 asked for a separate audioOutUntil; speakingUntil IS that window and every ear consumer already respects it, so a second timer would be a second thing to forget. */   // 0807: muted keeps the HAPTIC (a buzz is not a noise) and drops the sound
   try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]);   // every little droid sound gives a matching shiver
+  if(window.GBDroid){ if(GBDroid.busy()) return;   /* bot00: a droid phrase is already playing (shake, drop, mood...) */
+    var _dn={chirp:"tap",trill:"tap",whistle:"whistle",warble:"chatter",blip:"tap",alarm:"alarm",squeal:"wow",droop:"sad",fanfare:"happy",purr:"purr",hum:"purr",beep:"tap",sing:"trill",word:"question"}[kind]||"tap";
+    GBDroid.play(_dn); return; }
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state!=="running") actx.resume();                                              // iOS: a suspended ctx plays nothing, silently (audit)
   var base={chirp:880,trill:990,whistle:1200,warble:700,blip:760,alarm:300,squeal:1400,droop:320,fanfare:520,purr:200,hum:240,beep:680,sing:760,word:520}[kind]||760;
@@ -1379,6 +1384,18 @@ function blip(kind){ if(MUTED){ try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]); }cat
 }catch(e){} }
 
 /* Named synth sounds share volume and the existing ear guard; the sung-note floor stays in singNote. */
+/* bot00 DROID wiring (droid.js): its sounds use this page's audio output, volume and mute, and its own beeps hold the ear closed */
+if(window.GBDroid) GBDroid.init({
+  ctx:function(){ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); return actx; },
+  out:function(){ return (typeof _gbOut==="function"&&_gbOut())||null; },
+  muted:function(){ return !!MUTED; },
+  guard:function(ms){ try{ speakingUntil=Math.max(speakingUntil,Date.now()+ms); }catch(e){} },
+  eyes:function(n){ if(window.GBEyes) GBEyes.fx(n); },
+  caption:function(t){ try{ $("say").textContent=t||""; }catch(e){} },
+  awake:function(){ return !window._wakeGateUp&&!paused; },
+  speaking:function(){ return typeof _speechBusy==="function"&&_speechBusy(); },
+  active:function(){ return !!((typeof vadOn!=="undefined"&&vadOn)||(typeof recording!=="undefined"&&recording)); }
+});
 var _expressionAudio=null, _expressionInputGen=0;
 var SOUND_COMPOSE_DEFAULT=false; // 1027: sound can be tested without enabling body expressions.
 function _soundLabel(input){if(typeof input==="string")return input.slice(0,32);return input&&typeof input==="object"?"composed":"";}
@@ -1548,6 +1565,24 @@ var vtEngine="robot", vtUri=null, vtFish={key:"",voice:"",model:"s2.1-pro-free"}
 function fishClean(s,voice){ s=String(s||"").replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g,""); if(voice){ var m=s.match(/(?:^|[^0-9a-fA-F])([0-9a-fA-F]{32})(?![0-9a-fA-F])/); if(m) s=m[1]; } return s; }
 try{ var _vt=JSON.parse(localStorage.getItem("pb2_voicetest")||"null"); if(_vt){ vtEngine=(_vt.engine==="device"||_vt.engine==="fish")?_vt.engine:"robot"; vtUri=_vt.uri||null; if(_vt.fish){ vtFish.key=fishClean(_vt.fish.key); vtFish.voice=fishClean(_vt.fish.voice,1); vtFish.model=String(_vt.fish.model||"s2.1-pro-free"); } } }catch(e){}
 function vtSave(){ try{ localStorage.setItem("pb2_voicetest",JSON.stringify({engine:vtEngine,uri:vtUri,fish:vtFish})); }catch(e){} }
+/* bot00 VOICE: a small, peppy companion. The default is the phone's own natural voice (not the meSpeak robot), the
+   best-sounding English one it has, lifted in pitch and a little quicker. Moved over once for every creature; a person
+   can still pick Robot, another device voice or Fish in the brain panel and that choice stays. */
+var BOT00_VOICE_PITCH=1.35, BOT00_VOICE_RATE=1.07;
+try{ if(localStorage.getItem("bot00_voice")!=="1"&&window.speechSynthesis){ if(vtEngine==="robot") vtEngine="device"; localStorage.setItem("bot00_voice","1"); vtSave(); } }catch(e){}
+function _bot00Voice(lang){ try{
+  if(lang&&_langBase(lang)!=="en") return null;
+  var vs=vtVoices(), best=null, bs=-1e9;
+  for(var i=0;i<vs.length;i++){ var v=vs[i], n=String(v.name||""), l=String(v.lang||"").toLowerCase().replace(/_/g,"-");
+    if(l.indexOf("en")!==0) continue;
+    var sc=0;
+    if(/premium|enhanced|neural|natural/i.test(n)) sc+=4;
+    if(/\b(samantha|ava|zoe|allison|nicky|karen|tessa|moira|aria|jenny|ana|michelle|emma)\b|google us english|google uk english female/i.test(n)) sc+=3;
+    if(l==="en-us") sc+=1;
+    if(/novelty|bad news|good news|bells|bubbles|cellos|whisper|zarvox|trinoids|boing|organ|hysterical|jester|superstar|albert|fred|junior|ralph|kathy|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(n)) sc-=6;
+    if(v.localService===false) sc+=0.5;
+    if(sc>bs){ bs=sc; best=v; } }
+  return best; }catch(e){ return null; } }
 function vtVoiceObj(){ try{ if(!window.speechSynthesis||!vtUri) return null; var vs=window.speechSynthesis.getVoices()||[]; for(var i=0;i<vs.length;i++) if(vs[i].voiceURI===vtUri||vs[i].name===vtUri) return vs[i]; }catch(e){} return null; }
 /* ---- SPEECH LANGUAGE (0818, tester field, Pixel 9: "can't pronounce Polish characters. The stress
    isn't correct either" — he was buying a second creature for his Polish-speaking mother and cancelled
@@ -1703,7 +1738,8 @@ function vtDress(u,emo,replyLang){
   try{ var pM={happy:99,curious:91,calm:80,alert:95,scared:99}, sM={happy:162,curious:155,calm:142,alert:162,scared:170};
     u.rate=Math.max(0.5,Math.min(2,((sM[emo]||147)/147)*vSpeed)); u.pitch=Math.max(0,Math.min(2,(pM[emo]||91)/91));
     if(arguments[3]) _vcDevice(u,arguments[3]);   // 1117 ?voicectl=1: the reply's voice field on top of the emotion preset (see VOICE_CTL)
-    var lang=vtLang(replyLang), picked=vtVoiceObj(), vo=(picked&&(!lang||_langBase(picked.lang)===_langBase(lang)))?picked:vtVoiceFor(lang);
+    u.pitch=Math.min(2,u.pitch*BOT00_VOICE_PITCH); u.rate=Math.min(2,u.rate*BOT00_VOICE_RATE);   // bot00: small and peppy
+    var lang=vtLang(replyLang), picked=vtVoiceObj(), vo=(picked&&(!lang||_langBase(picked.lang)===_langBase(lang)))?picked:(_bot00Voice(lang)||vtVoiceFor(lang));
     if(!vo&&picked&&!picked.lang) vo=picked;
     if(vo){ u.voice=vo; if(vo.lang) u.lang=vo.lang; return u; }
     // Android fail-safe: no unsupported tag; unenumerated voices may use only the device locale.
@@ -4712,7 +4748,7 @@ function _bodyAlive(quiet){ if(!relayId)return true;   // 0925 (field fixes r2, 
 }
 function _bodyPing(){ try{ logEv("body_ping",{awake:0});   // EVERY dead-body movement ask logs (bench R8: the discriminator between "brain authored rest" and "relay ate the motion" — a tester's A/B journals need the per-ask record; awake:1 asks are already walk_start/act's job)
   if(_bodyPingSaid) return; _bodyPingSaid=true;
-  var _bp="I can't confirm my body connection right now.";
+  var _bp="I can't confirm my body connection right now."; try{ if(window.GBDroid) GBDroid.trouble(); }catch(_dt){}
   $("say").textContent=_bp; speak(_bp,"calm"); }catch(e){} }   // character law: matter-of-fact, no drama — the LINE stays once per outage, only the telemetry repeats
 var _pendDreamWake=null;   // K3 0727 F7: a dream that completes while paused parks its wake line here; the unpause delivers it
 function setPaused(p,hard){ var _getupWasPaused=paused; paused=!!p; if(_getupWasPaused&&!paused&&typeof _getupAutoResume==="function")_getupAutoResume(); if(paused&&typeof vmInvalidate==="function")vmInvalidate("paused");   // hard = a DELIBERATE freeze; only that releases hardware (the Brain panel passes nothing)   /* 0918: the visual invalidation is deliberately NOT gated on `hard`. vmAlive already treats raw `paused` as fatal to a job in flight, so a panel freeze would strand the lookup either way; invalidating says so instead of letting it die silently. */
@@ -6173,7 +6209,8 @@ function drawFace(t){ scheduleFace();
   var _shk=(t-_shakeFxT<500)?Math.min(0.7,linMag*0.045+spin*0.0012):0;                 // 0.5s scatter window per jolt, softer cap (was 1.0 @ 0.06/0.0016)
   shakeCur+=(_shk-shakeCur)*(_shk>shakeCur?0.4:0.055);   // shake energy: snap up on a jolt, settle slowly (Brit 0709)
   var skyLift=camOn&&luma>0?Math.round((luma/255)*6):0;
-  pg.fillStyle="hsl("+hue+",40%,"+(6+skyLift)+"%)"; pg.fillRect(0,0,PW,PH);
+  pg.fillStyle="#000"; pg.fillRect(0,0,PW,PH);   /* bot00: plain black, no star field (the eyes are drawn smooth on top, see GBEyes below) */
+  if(false){
   pg.fillStyle="hsl("+starHue+",70%,"+Math.round(26+moodCur.e*24+shine*32)+"%)";
   var i, tw=10-Math.round(moodCur.e*3);
   for(i=0;i<stars.length;i++){ var s=stars[i];
@@ -6181,6 +6218,7 @@ function drawFace(t){ scheduleFace();
     var jx=shakeCur>0.01?Math.sin(t*0.05+i*1.7)*shakeCur*7:0, jy=shakeCur>0.01?Math.cos(t*0.06+i*2.3)*shakeCur*7:0;   // shake scatters the stars
     if(shine>0.45||((t>>tw)+i)%7!==0) pg.fillRect(Math.round(s[0]+jx),s[1]+Math.round(jy),s[2],s[2]); }
   if(moodCur.e>0.65 && Math.random()<0.03) pg.fillRect(Math.floor(Math.random()*PW),Math.floor(Math.random()*PH*0.6),3,1);
+  }   /* bot00: end of the old star field */
   if(t>nextBlink){ blinkUntil=t+130; nextBlink=t+2300+Math.random()*3400; }
   var _think=(inFlight&&!_streamSaid||dreaming||typeof vmVisualBusy==="function"&&vmVisualBusy()||typeof _cueThinking==="function"&&_cueThinking())&&Date.now()>speakingUntil||typeof _fishWait==="number"&&_fishWait>0&&Date.now()-_fishWait<10000;   // THINK-STATE (Brit 0712): LLM call in flight (think/gate cue/dream), no words out yet → pupils patrol; dream OR'd apart (dream never resets _streamSaid). 1113: and while a reply's first Fish line is still downloading (_fishWait, 10 s cap), outside the speakingUntil clause. 1129: and from the moment a heard clip goes to transcription until its words are back (_cueThinking), so the orbit no longer waits for the brain call
   var _looking=!paused&&!dreaming&&typeof vmLooking==="function"&&vmLooking();   // temporary visual-memory squint, drawn by the existing face loop only
@@ -6196,19 +6234,24 @@ function drawFace(t){ scheduleFace();
   var _lt=touchBuf.length?touchBuf[touchBuf.length-1]:null, _lAge=_lt?Date.now()-_lt.t:1e9;      // GAZE: pupils glance at the last touch…
   var _gd=(_lt&&_lAge<1600)?(1-_lAge/1600):0;                                                    // …for ~1.6s, decaying to 0
   var gx2=_gd?Math.max(-3,Math.min(3,Math.round((_lt.x-0.5)*2*3*_gd))):0, gy2=_gd?Math.max(-2,Math.min(2,Math.round((_lt.y-0.5)*2*2*_gd))):0;   // ≤3px x / ≤2px y — stays inside the 12px eye, like the orbit
-  for(side=-1;side<=1;side+=2){ var ex=Math.round(PW/2+side*gap-eyeW/2)+gx, _cyE=cyE+gy;
+  if(!window.GBEyes) for(side=-1;side<=1;side+=2){ var ex=Math.round(PW/2+side*gap-eyeW/2)+gx, _cyE=cyE+gy;   /* bot00: the old pixel eyes, only if eyes.js failed to load */
     if(openF<0.12){ pg.fillRect(ex,_cyE-1,eyeW,3); }
     else if(!_think&&!_looking&&_smileR>0.62&&P.eye<0.8){ pg.fillRect(ex,_cyE,eyeW,3); pg.fillRect(ex+2,_cyE-3,eyeW-4,3); }   // while thinking or looking, keep the pupil visible. 1129 (Brit's ship tweak): listening keeps a happy face's arcs, its smile, only wider (eyeW, 2 px); only a face that is not happy gets the wide listening eyes below
     else { var eh=Math.max(4,Math.round(15*Math.min(1.3,openF)));
       pg.fillRect(ex,_cyE-Math.round(eh/2),eyeW,eh);
       pg.fillStyle="hsl("+hue+",40%,6%)"; var _pz=_lis>0.5?5:3, _po=_pz>>1; pg.fillRect(ex+Math.round(eyeW/2)-_po+(_pz>3?0:_looking?Math.round(Math.sin(t/600)*2):_think?Math.round(Math.cos(_oa)*3):gx2),_cyE-_po+(_pz>3?0:_looking?0:_think?Math.round(Math.sin(_oa)*2):gy2),_pz,_pz); pg.fillStyle=col; } }   // looking: a small horizontal search inside the squint; otherwise the existing thought orbit or touch glance. 1129 LISTENING: a big still pupil (5 px, was 3), centred on the person, over all three
-  if(dreaming){ pg.fillStyle=col; pg.fillRect(PW/2+22,cyE+8,3,3); pg.fillRect(PW/2+28,cyE+1,4,4); pg.fillRect(PW/2+35,cyE-6,5,5); }
+  if(dreaming&&!window.GBEyes){ pg.fillStyle=col; pg.fillRect(PW/2+22,cyE+8,3,3); pg.fillRect(PW/2+28,cyE+1,4,4); pg.fillRect(PW/2+35,cyE-6,5,5); }
   for(var si=0;si<sparks.length;si++){ var sp=sparks[si]; sp.x+=sp.vx; sp.y+=sp.vy; sp.vy+=0.035; sp.life-=0.032;
     if(sp.life>0){ pg.fillStyle="hsl("+sp.hue+",90%,"+Math.round(45+sp.life*42)+"%)"; var z=sp.life>0.55?2:1; pg.fillRect(Math.round(sp.x),Math.round(sp.y),z,z); } }
   if(sparks.length) sparks=sparks.filter(function(s){ return s.life>0&&s.y<PH+4; });
   if(dreaming) { pg.fillStyle="rgba(96,64,176,.30)"; pg.fillRect(0,0,PW,PH); }   /* [0726 item 4] violet sleep veil over the whole frame: the 0710 hue-265 sky write (dream():_skyHue=265) lands on a 6%-lightness fill and was unreadable; this dims + washes so the dream visibly reads as sleep. zzz pixels + eyes stay visible through it; #dreamCap carries the words. */
   /*DREAM-STAGE{*/}/*}DREAM-STAGE*/
-  if(!window._wakeGateUp){ cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.imageSmoothingEnabled=false; cx.drawImage(px,0,0,PW,PH,0,0,W,H); } }   /* 1109 (review D-02): the full-screen wake screen (window._wakeGateUp) covers this canvas, so the copy to the screen is skipped behind it. Everything above still runs every frame (easing, blink, stars, sparks, the dream handoff, the paint into px) and scheduleFace is untouched: no timer, nothing paused. The Wake tap copies px across itself (see wgWake), so the canvas holds the newest frame the moment the screen goes, in low power too. */
+  if(!window._wakeGateUp){ cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.imageSmoothingEnabled=false; cx.drawImage(px,0,0,PW,PH,0,0,W,H);
+    /* bot00 EYES: smooth white companion-bot eyes at full resolution (eyes.js) */
+    if(window.GBEyes&&!(typeof _ds!=="undefined"&&_ds)){ try{ var _dz=window.GBDroid&&GBDroid.dozing(), _hs=window.GBDroid&&GBDroid.hideSeek.state();
+      GBEyes.draw(cx,W,H,{emo:_fe, valence:moodCur.v, energy:moodCur.e, think:_think, looking:_looking, listen:_lis, shake:shakeCur,
+        closed:!!(paused||dreaming||_dz), zzz:!!(dreaming||_dz||paused), sleepy:!!(window.GBDroid&&GBDroid.batteryLow()), sneaky:!!(_hs&&_hs.phase==="hidden"),
+        gaze:_gd?{x:Math.max(-1,Math.min(1,(_lt.x-0.5)*2)),y:Math.max(-1,Math.min(1,(_lt.y-0.5)*2)),w:_gd}:null}, t); }catch(_ge){} } } }   /* 1109 (review D-02): the full-screen wake screen (window._wakeGateUp) covers this canvas, so the copy to the screen is skipped behind it. Everything above still runs every frame (easing, blink, stars, sparks, the dream handoff, the paint into px) and scheduleFace is untouched: no timer, nothing paused. The Wake tap copies px across itself (see wgWake), so the canvas holds the newest frame the moment the screen goes, in low power too. */
 var _msCtx=null, _voiceToasted=false;                                                    // meSpeak's private-ctx handle + once-per-return "tap to wake my voice" latch
 function _speakCtx(){ try{ if(!_msCtx&&typeof meSpeak!=="undefined"&&meSpeak.getAudioAnalyser){ var a=meSpeak.getAudioAnalyser(); _msCtx=a&&a.context||null; } }catch(e){} return _msCtx; }   // the analyser is the ONLY exposed handle to meSpeak's internal AudioContext — unlockAudio() throws arg-less and is once-latched, useless after boot
 /* ---- 0818 FIREFOX ANDROID: TOTAL SILENCE (a tester via an outside agent, mechanism localized in their report and
@@ -10348,7 +10391,7 @@ function ensureBrainPanel(){ if(_brainPanel) return;
     var _rank=function(v){ var l=_langBase(v.lang); return (l&&l===_dv)?0:(l==="en"?1:2); };
     vs=vs.slice().sort(function(a,b){ return (_rank(a)-_rank(b))||(a.name>b.name?1:-1); });
     vsel.innerHTML=""; for(var i=0;i<vs.length;i++){ var o=document.createElement("option"); o.value=vs[i].voiceURI; o.textContent=vs[i].name+" · "+(vs[i].lang||""); if(vs[i].voiceURI===vtUri||vs[i].name===vtUri) o.selected=true; vsel.appendChild(o); }
-    if(!vtUri){ var _eff=vtVoiceFor(vtLang()); if(_eff) vsel.value=_eff.voiceURI; }   /* K3 F4: this used to ASSIGN vtUri from the first option — which made an auto-pick look deliberate. The dropdown only SHOWS the effective voice; vtUri stays empty until a person picks a preferred timbre. A matching language voice may supersede an incompatible timbre. */
+    if(!vtUri){ var _eff=_bot00Voice(vtLang())||vtVoiceFor(vtLang()); if(_eff) vsel.value=_eff.voiceURI; }   /* K3 F4: this used to ASSIGN vtUri from the first option — which made an auto-pick look deliberate. The dropdown only SHOWS the effective voice; vtUri stays empty until a person picks a preferred timbre. A matching language voice may supersede an incompatible timbre. */
     }catch(e){} }
   function bvSync(){ try{ if(ve) ve.value=vtEngine; if(vsel) vsel.style.display=(vtEngine==="device")?"block":"none";
     var fr=$("bvFishRow"); if(fr) fr.style.display=(vtEngine==="fish")?"block":"none";
@@ -11649,7 +11692,7 @@ function attachMotionListeners(){ if(_motionAttached) return; _motionAttached=tr
       else if((_fgz>=6||_fgz<=-6||Math.abs(_fgx)>=6) && lin<2.5 && Date.now()>Math.max(selfMoveUntil,(typeof selfHoldUntil!=="undefined"?selfHoldUntil:0))){          // on back / on face / on side, and settled, and not its own doing
         try{ if(typeof _partsDown==="function") _partsDown(_fallSince); }catch(_pd){}   // 1104 parts: lying over 500 ms by this judge lets a powered part go (PARTS-APP)
         if(!_fallSince) _fallSince=Date.now();
-        else if(!fellDown && !_wheels && Date.now()-_fallSince>500){ var _rfT=reflexLast.fall; fireReflex("fall"); if(reflexLast.fall!==_rfT) fellDown=true; else _fallSince=Date.now(); }   /* 0925 (field session nx-mt7or): fellDown was set BEFORE fireReflex's gates, so a fall refused while paused, speaking, dreaming or (now) with no robot silently spent the latch. It is spent only by a fire that happened (fireReflex stamps reflexLast only then); a refused one waits another dwell and tries again. */          // 500ms dwell = a real fall, not a bump through the pose. 0815 K3 F4: never on wheels — a flat-mounted mower reads "fallen" forever, and a soul-carried fall→move reflex from a legged past would replay leg POSITIONS as wheel SPEEDS on a level machine
+        else if(!fellDown && !_wheels && Date.now()-_fallSince>500){ var _rfT=reflexLast.fall; try{ if(window.GBDroid) GBDroid.trouble(); }catch(_dt){} fireReflex("fall"); if(reflexLast.fall!==_rfT) fellDown=true; else _fallSince=Date.now(); }   /* 0925 (field session nx-mt7or): fellDown was set BEFORE fireReflex's gates, so a fall refused while paused, speaking, dreaming or (now) with no robot silently spent the latch. It is spent only by a fire that happened (fireReflex stamps reflexLast only then); a refused one waits another dwell and tries again. */          // 500ms dwell = a real fall, not a bump through the pose. 0815 K3 F4: never on wheels — a flat-mounted mower reads "fallen" forever, and a soul-carried fall→move reflex from a legged past would replay leg POSITIONS as wheel SPEEDS on a level machine
         _upOn=false;
       } else { _fallSince=0; _upOn=false; }
       if(typeof _getupAutoObserve==="function")_getupAutoObserve();
@@ -13030,7 +13073,7 @@ function think(event,kind,extra){
     var _phN=0; try{ if(typeof _phDrop==="function") _phN=_phDrop(o); }catch(_phe){}   // 1109 PLACEHOLDER GUARD: a field holding the schema's own word (OMIT, OPTIONAL, REQUIRED, N/A) is absent for every reader below; ph on the think row counts them (see _phDrop)
     /* 1119: normalize a person-turn diary field BEFORE the visual guard so it can still suppress unconfirmed saves. An explicit empty top-level log wins. */
     if(_hreqAtIssue&&o.log===undefined&&o.scratchpad&&typeof o.scratchpad.log==="string") o.log=o.scratchpad.log;
-    if(_vmTurn){_vmTurn.stripped=!!_visStripped;if(typeof vmReplyStatus==="function")vmReplyStatus(raw,_vmTurn,_burstComplete,_replyMeta);if(typeof vmReplyGuard==="function")vmReplyGuard(o,_vmTurn,_burstComplete&&!!jparse(raw),raw,_replyMeta);} emotion=o.emotion||emotion; if(typeof VOICE_CTL!=="undefined"&&VOICE_CTL) _vcLog(o,raw);                                   // drive the face
+    if(_vmTurn){_vmTurn.stripped=!!_visStripped;if(typeof vmReplyStatus==="function")vmReplyStatus(raw,_vmTurn,_burstComplete,_replyMeta);if(typeof vmReplyGuard==="function")vmReplyGuard(o,_vmTurn,_burstComplete&&!!jparse(raw),raw,_replyMeta);} emotion=o.emotion||emotion; try{ if(window.GBDroid) GBDroid.mood(emotion,(o.mood&&typeof o.mood.v==="number")?o.mood.v:(_live&&_live.scratch&&_live.scratch.mood&&_live.scratch.mood.v)); }catch(_dm){} if(typeof VOICE_CTL!=="undefined"&&VOICE_CTL) _vcLog(o,raw);                                   // drive the face
     if(!o.say&&!jparse(raw)) logEv("parse_fail",{raw:(typeof vmLogReply==="function"?vmLogReply(raw):String(raw)).slice(0,100)});   // [0708] telemetry only — salvage above recovers plain prose; this is the rare truncated-JSON case → stays genuinely silent, no fake "…"
     if(o&&sayLooksBroken(o.say)) o.say="";                                             // [P6.5] never SPEAK leaked JSON/scratchpad — silence instead (v2:1600)
     /* 0815 TRUNC CLASS (Brit: "never truncate, compress" — field stumps like "hum one note 4—"): a
@@ -13281,7 +13324,7 @@ function think(event,kind,extra){
       if(brainChoice()==="free"){ try{ logEv("wall_free",{k:kind,slug:String(slug||"").slice(0,40)}); }catch(_wf){} coolUntil=Date.now()+30000; _coolWhy="free brain resting"; if(!window._freeWallSaid){ window._freeWallSaid=true; $("say").textContent="my free brain needs a little moment — I think slower this way, but I never need feeding."; } }   /* 0830 F-3 belt: a free-slug call should never 402, but if ANY lane does, a free-brain user still must not be walled, shown the credits screen, or nagged to pay — soft line, cooldown, telemetry so we see it happening. */
       else {
       energyState="asleep"; coolUntil=Date.now()+30000; _coolWhy="out of energy"; $("brainTxt").textContent="asleep — needs energy"; var _mo=(typeof _movedOutN==="number"&&_movedOutN>0); if(!_mo) showBuyBtn(); try{ _ocFreeShow(); }catch(_of){} if(!_mo){ try{ creditScreen(true); }catch(e){} }   /* 1106 review users-16: his paid credits MOVED to another bot00 (api/device movedOut): no buy button, no credits screen, no top-up line, nothing about energy in his soul; the free brain stays offered */   // [credit screen] exhaustion opens the brain panel on the ⚡ CREDITS tab, flagged not blocking (0726)
-      if(kind!=="tick"){ _live.scratch.traces.push({u:String(event||"").replace(/\s+/g," "),a:"(brain hiccup — out of energy, no answer)",t:Date.now()}); if(_live.scratch.traces.length>8) _live.scratch.traces.shift(); }   // hiccup = a REAL exchange → visible in memory (never on tick paths); u collapsed like the main trace write (K3 0804 r2#2 — this push bypassed the 2017 collapse)
+      if(kind!=="tick"){ try{ if(window.GBDroid) GBDroid.trouble(); }catch(_dt){} _live.scratch.traces.push({u:String(event||"").replace(/\s+/g," "),a:"(brain hiccup — out of energy, no answer)",t:Date.now()}); if(_live.scratch.traces.length>8) _live.scratch.traces.shift(); }   // hiccup = a REAL exchange → visible in memory (never on tick paths); u collapsed like the main trace write (K3 0804 r2#2 — this push bypassed the 2017 collapse)
       if(!_mo) soulLog(_live,"my light dimmed — the energy ran out"); saveSoul(_live); logEv("energy_sleep",{k:kind});
       try{ localStorage.pb_energy_out="1"; }catch(e){}   // 0810: persist the wall so a reboot cannot fake normalcy (cleared on any successful call)
       try{ _ocWallBase(); }catch(_wg){}   // eba review P2: a new wall. f0769 review P3: its grants are the last ones seen on this device; none seen, the first read after it (the pane's, opened above, still in flight) records them (_ocLanded)
@@ -14263,7 +14306,8 @@ function _softAsk(t){   // 0925 body sounds (round 2): a request that holds soft
   var soft=[], said=String(t).replace(/\u0002([^\u0002\u0003]*)\u0003/g,function(_m,w){ soft.push(w); return "\u0000"; }).replace(/ … \u0000/g,"\u0000").replace(/\u0000 … /g,"\u0000");
   said=said.split("\u0000").map(function(x){ return x.trim(); }).filter(Boolean).join(" … ");   // drainUser joined the queue on " … ": the separator next to a soft clip goes with it
   return {said:said, line:_softLine(soft)}; }
-function sendTxtFrom(t,meta){ t=String(t||"").trim(); if(!t) return; if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
+function sendTxtFrom(t,meta){ t=String(t||"").trim(); if(!t) return;
+  if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ GBDroid.hideSeek.start(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
   try{ _clearReplyRetry(); }catch(_hs){}   // 0916: new input retires any standing retry offer (guarded: this funnel is sliced on its own by several harnesses)
   _languagePerson(t,meta);
   var _bsnd=!!(meta&&meta.soft), _sw=_seekWords(t);   // 0925 body sounds (round 2): _bsnd = heardText delivered this clip as a SOUND (_bodySound wrote its body_sound row, which stands in for the user row below); _sw = the hunt words, read once by their pure reader
@@ -15733,6 +15777,7 @@ function bootOwned(){
     var x=e.target; if(x.closest&&x.closest("input,textarea,select,button,#fmStep,#editPanels,#feed,#modebar,#motionSilent,#gbNewHere,#brainPanel,#sgNudge,#bkNudge,#expressionBench")) return;  // controls/edit/trace/brain-tab/storage line/new-here line = not a touch; tapping the CREATURE is (audit: brain-panel touches were petting). 1106: the motion-silent line takes a tap to go away, like #sgNudge, so that tap is not a pet either
     try{ var _tr=$("typeRow"); if(_tr&&_tr.classList.contains("open")) typeRowSet(false,false); }catch(_e){}   // [0726 item 1] tapping elsewhere folds the type row (transient; the closest() guard above already spared taps on the row itself + the ⌨ button)
     var r=cv.getBoundingClientRect(), nx=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1))), ny=Math.max(0,Math.min(1,(e.clientY-r.top)/(r.height||1)));   // the touch point in the creature's screen space
+    if(window.GBEyes) GBEyes.fx("tap");                       // bot00: the eyes squish at a touch
     spawnSparks(nx,ny,34,null,2.6);                           // instant visual feedback AT the finger — sparks bloom where you touch, not centered (v2 parity)
     if(typeof _getupAutoTouch==='function')_getupAutoTouch();
     pushTouch(e.clientX,e.clientY);                            // [Task B] record WHERE — feeds the sensor snapshot, read at loop speed (never a reflex)
@@ -17579,6 +17624,10 @@ body.gbkWake #landing{padding-top:76px!important}
    writes into them) but nothing else shows: no top bar links, no explainer, no pass/move/adopt links. */
 #wakeGate .gb-entry-nav,#wakeGate #wgIntro,#wakeGate #wgMotion,#wakeGate #wgCodeOpen,#wakeGate #wgCodeSlot,#wakeGate #wgMove,#wakeGate #wgAdopt{display:none!important}
 #wakeGate #wgName{font-size:0!important;line-height:0!important;color:transparent!important}
+#wakeGate #wgName::before{width:232px!important;height:128px!important;background:linear-gradient(#fff,#fff) left center/96px 18px no-repeat,linear-gradient(#fff,#fff) right center/96px 18px no-repeat!important;filter:drop-shadow(0 0 14px rgba(255,255,255,.35))!important;border-radius:9px}
+#wakeGate{background:#000!important;background-image:none!important}
+body #wrap::after{display:none!important}   /* bot00: no CRT scanlines over the clean eyes */
+body{background:#000!important}
 #motionSilent{display:none!important}   /* bot00: no sensor prompts (the motion notice) */
 
 </style>
