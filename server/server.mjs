@@ -179,6 +179,20 @@ async function modelCatalog() {
   return modelCache.data;
 }
 
+// OpenRouter sends one model to many providers, and some of them reject response_format
+// ("response_format is not supported by the ..."), so a reply fails at random. Asking it
+// to route only to providers that support every parameter in the request fixes that.
+// A request that already sets provider.require_parameters is left as it is.
+function requireParams(body) {
+  try {
+    const j = JSON.parse(body.toString('utf8'));
+    if (!j || typeof j !== 'object' || !j.response_format) return body;
+    j.provider = j.provider && typeof j.provider === 'object' ? j.provider : {};
+    if (j.provider.require_parameters === undefined) j.provider.require_parameters = true;
+    return Buffer.from(JSON.stringify(j));
+  } catch { return body; }
+}
+
 async function handleApi(req, res, url) {
   const p = url.pathname;
 
@@ -209,7 +223,10 @@ async function handleApi(req, res, url) {
       const key = String(req.headers['x-openrouter-key'] || '').trim() || LLM_API_KEY;   // a phone's own key wins
       const h = { 'Content-Type': 'application/json' };
       if (key) h.Authorization = 'Bearer ' + key;
-      if (LLM_BASE_URL.includes('openrouter.ai')) { h['HTTP-Referer'] = env.PUBLIC_ORIGIN || 'https://localhost'; h['X-Title'] = 'bot00'; }
+      if (LLM_BASE_URL.includes('openrouter.ai')) {
+        h['HTTP-Referer'] = env.PUBLIC_ORIGIN || 'https://localhost'; h['X-Title'] = 'bot00';
+        body = requireParams(body);
+      }
       return forward(req, res, LLM_BASE_URL + '/chat/completions', h, body);
     }
 
