@@ -1,5 +1,7 @@
 # GrowBot
 
+> **bot00:** this fork runs on its own server at bot.container23.com, with your own model keys. See [DEPLOY.md](DEPLOY.md) to host it, and [server/](server/) for the server and robot relay.
+
 GrowBot is an AI creature that lives in your phone and grows up from its own experiences.
 Put the phone on a small robot body (a Pico, two servos, AA batteries) and it can sense, move and remember the world around it.
 

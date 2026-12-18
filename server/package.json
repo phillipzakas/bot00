@@ -1,0 +1,14 @@
+{
+  "name": "bot00-server",
+  "private": true,
+  "type": "module",
+  "description": "Self-host server for bot00: the app, its API, and the robot relay",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env server.mjs",
+    "test": "node test-relay.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

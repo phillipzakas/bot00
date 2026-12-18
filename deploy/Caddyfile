@@ -1,0 +1,6 @@
+# Caddy gets and renews the HTTPS certificate for this name by itself.
+# The DNS A record for bot.container23.com must point at this server first.
+bot.container23.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+}

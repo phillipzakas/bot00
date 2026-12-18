@@ -24,7 +24,12 @@
 //   const rid = body.act([{l:60,r:120,ms:400},{l:90,r:90,ms:300}]);  // gesture; match m.rid in onAck
 //   body.routine('wiggle');  body.stop();
 
-export const RELAY_DEFAULT = 'wss://growbot-relay.growbot.workers.dev';
+// bot00: the relay lives on the same server as the page (server/server.mjs), so a phone that
+// opened https://bot.container23.com dials wss://bot.container23.com. Outside a browser it
+// falls back to the bot00 host.
+export const RELAY_DEFAULT = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol))
+  ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
+  : 'wss://bot.container23.com';
 
 // LEG-IDENTITY swap (which servo is "left"). Stored per-device in the walk calibration
 // (localStorage gb_walk_cal.SWAP) and applied HERE, at the single wire chokepoint, so the

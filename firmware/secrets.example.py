@@ -19,3 +19,7 @@ WIFI_PASSWORD = "your-wifi-password"
 # ]
 #
 # (The single WIFI_SSID/WIFI_PASSWORD above still works and is tried too.)
+
+# bot00: your own relay. RELAY_KEY must match RELAY_KEY in the server's .env.
+RELAY_HOST = "bot.container23.com"
+RELAY_KEY = "paste-your-relay-key-here"

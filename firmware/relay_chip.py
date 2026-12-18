@@ -39,11 +39,20 @@ import network, socket, ssl, os, json, time, binascii, select, machine
 import PicoRobotics
 from act_engine import ActEngine
 
-HOST = "growbot-relay.growbot.workers.dev"
+# bot00: the relay is your own server (server/server.mjs). secrets.py may set RELAY_HOST and
+# must set RELAY_KEY (the same value as RELAY_KEY in the server's .env).
+try:
+    import secrets as _sec
+except ImportError:
+    _sec = None
+HOST = getattr(_sec, "RELAY_HOST", None) or "bot.container23.com"
+RELAY_KEY = getattr(_sec, "RELAY_KEY", "") or ""
+if not RELAY_KEY:
+    print("WARNING: no RELAY_KEY in secrets.py; the relay will refuse this robot")
 # Each board self-assigns a stable, unique pairing code from its hardware id, so two
 # robots never collide on the relay. To pin a custom code, set DEVID = "yourcode" instead.
 DEVID = "gb-" + binascii.hexlify(machine.unique_id()).decode()[-6:]
-PATH = "/d/" + DEVID
+PATH = "/d/" + DEVID + "?k=" + "".join(c if (c.isalpha() or c.isdigit() or c in "-_.~") else "%%%02X" % ord(c) for c in RELAY_KEY)
 
 print("\n========================================")
 print("  PAIRING CODE:  " + DEVID)
@@ -229,7 +238,7 @@ def ws_open():
     try:
         raw.connect(ai)
         feed()
-        s = ssl.wrap_socket(raw, server_hostname=HOST)  # SNI required by Cloudflare
+        s = ssl.wrap_socket(raw, server_hostname=HOST)  # SNI: Caddy picks the certificate by it
     except Exception:
         raw.close()
         raise

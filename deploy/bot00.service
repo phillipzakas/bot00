@@ -1,0 +1,18 @@
+[Unit]
+Description=bot00 server (app, API, robot relay)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bot00
+WorkingDirectory=/opt/bot00/server
+ExecStart=/usr/bin/node --env-file=/opt/bot00/server/.env /opt/bot00/server/server.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/bot00/server/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

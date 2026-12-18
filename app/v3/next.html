@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0b0b1a"/>
 <title>GrowBot Agent</title>
 <script>try{navigator.sendBeacon&&navigator.sendBeacon("/api/hit","app");}catch(e){}</script><!-- 0830 (MGR rider): agent-stage users load THIS page at growbot.dev/, and it fired no hit beacon — loads.app undercounted every graduated device. Same one-liner as v2 so the series stays continuous. -->
-<script defer src="https://funnel-dash-henna.vercel.app/t.js" data-site="growbot"></script>
+<!-- bot00: the hosted app's outside analytics script (funnel-dash) is removed, so visits are not counted anywhere else. -->
 <script src="/gb-attr.js"></script><!-- ATTRIBUTION (1114, marketing brief): keeps ?src=, utm_*, Google click ids and the referrer host (first landing in localStorage, this tab in sessionStorage) and defines gbAdTag(u), which the buy buttons call. Organic posts are no longer labelled Google paid: utm_medium=paid only with a Google click id. Replaces the 1029 AD TRACKING block. No PostHog here. -->
 <script src="/analytics.js"></script><!-- CAPTURE (0721): anon funnel — v3 finally counts; auto app_loaded/heartbeat, GBA.mark("active") fires on the first real reply below -->
 <script src="/v2/episodes-recorder.js"></script><!-- CAPTURE (0721): shared append-only turn+motor lane (same recorder as v2 — same sid key, same pb2_journal opt-out, same forget-me DELETE) -->
