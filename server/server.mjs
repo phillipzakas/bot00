@@ -136,10 +136,24 @@ function sendJson(res, status, obj) {
 function noContent(req, res) { req.resume(); res.writeHead(204); res.end(); }
 
 // Pass a request on to an upstream API, streaming the answer back as it arrives.
-async function forward(req, res, target, headers, body) {
+// opts.fallback: a second body to try once if the first gets "No endpoints found" (404).
+// opts.label: logs the shape (model and parameter names, never the content) of a failed call.
+async function forward(req, res, target, headers, body, opts = {}) {
   let up;
   try {
     up = await fetch(target, { method: 'POST', headers, body });
+    if (!up.ok && opts.label) {
+      const text = await up.text();
+      console.log(`[llm] ${up.status} ${opts.label}: ${text.replace(/\s+/g, ' ').slice(0, 300)}`);
+      if (up.status === 404 && opts.fallback && /no endpoints found/i.test(text)) {
+        up = await fetch(target, { method: 'POST', headers, body: opts.fallback });
+        if (!up.ok) {
+          const t2 = await up.text();
+          console.log(`[llm] retry ${up.status} ${opts.label}: ${t2.replace(/\s+/g, ' ').slice(0, 300)}`);
+          up = new Response(t2, { status: up.status, headers: up.headers });
+        } else console.log(`[llm] retry ok without require_parameters: ${opts.label}`);
+      } else up = new Response(text, { status: up.status, headers: up.headers });
+    }
   } catch (e) {
     return sendJson(res, 502, { error: 'upstream unreachable', detail: String(e.cause?.code || e.message) });
   }
@@ -183,6 +197,17 @@ async function modelCatalog() {
 // ("response_format is not supported by the ..."), so a reply fails at random. Asking it
 // to route only to providers that support every parameter in the request fixes that.
 // A request that already sets provider.require_parameters is left as it is.
+// What a call asked for, for the log: model, parameter names, provider settings. No messages.
+function callShape(body) {
+  try {
+    const j = JSON.parse(body.toString('utf8'));
+    const img = JSON.stringify(j.messages || []).includes('image_url');
+    const keys = Object.keys(j).filter((k) => k !== 'messages' && k !== 'model' && k !== 'provider');
+    const extra = keys.map((k) => (k === 'reasoning' || k === 'response_format' ? `${k}=${JSON.stringify(j[k]).slice(0, 80)}` : k));
+    return `${j.model} [${extra.join(', ')}]${img ? ' +image' : ''}${j.provider ? ' provider=' + JSON.stringify(j.provider) : ''}`;
+  } catch { return 'unparsed body'; }
+}
+
 function requireParams(body) {
   try {
     const j = JSON.parse(body.toString('utf8'));
@@ -225,9 +250,12 @@ async function handleApi(req, res, url) {
       if (key) h.Authorization = 'Bearer ' + key;
       if (LLM_BASE_URL.includes('openrouter.ai')) {
         h['HTTP-Referer'] = env.PUBLIC_ORIGIN || 'https://localhost'; h['X-Title'] = 'bot00';
-        body = requireParams(body);
+        const strict = requireParams(body);
+        const opts = { label: callShape(strict) };
+        if (strict !== body) opts.fallback = body;   // only undo what this server added
+        return forward(req, res, LLM_BASE_URL + '/chat/completions', h, strict, opts);
       }
-      return forward(req, res, LLM_BASE_URL + '/chat/completions', h, body);
+      return forward(req, res, LLM_BASE_URL + '/chat/completions', h, body, { label: callShape(body) });
     }
 
     if (target === 'groq-audio' || target === 'deepinfra-audio') {

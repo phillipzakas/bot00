@@ -1500,7 +1500,8 @@ function vtSave(){ try{ localStorage.setItem("pb2_voicetest",JSON.stringify({eng
 /* bot00 VOICE: a small, peppy companion. The default is the phone's own natural voice (not the meSpeak robot), the
    best-sounding English one it has, lifted in pitch and a little quicker. Moved over once for every creature; a person
    can still pick Robot, another device voice or Fish in the brain panel and that choice stays. */
-var BOT00_VOICE_PITCH=1.35, BOT00_VOICE_RATE=1.07;
+var BOT00_VOICE_PITCH=1.75, BOT00_VOICE_RATE=1.1, BOT00_KID_PITCH=1.15;   /* bot00: sounds like an 8-year-old. A real child voice (Microsoft Ana) gets a light lift; an adult voice is raised a lot */
+function _isKidVoice(v){ return !!v&&/\b(ana|child|kid)\b/i.test(String(v.name||"")); }
 try{ if(localStorage.getItem("bot00_voice")!=="1"&&window.speechSynthesis){ if(vtEngine==="robot") vtEngine="device"; localStorage.setItem("bot00_voice","1"); vtSave(); } }catch(e){}
 function _bot00Voice(lang){ try{
   if(lang&&_langBase(lang)!=="en") return null;
@@ -1509,7 +1510,8 @@ function _bot00Voice(lang){ try{
     if(l.indexOf("en")!==0) continue;
     var sc=0;
     if(/premium|enhanced|neural|natural/i.test(n)) sc+=4;
-    if(/\b(samantha|ava|zoe|allison|nicky|karen|tessa|moira|aria|jenny|ana|michelle|emma)\b|google us english|google uk english female/i.test(n)) sc+=3;
+    if(_isKidVoice(v)) sc+=10;   // a real child voice beats any adult one
+    if(/\b(samantha|ava|zoe|allison|nicky|karen|tessa|moira|aria|jenny|michelle|emma)\b|google us english|google uk english female/i.test(n)) sc+=3;
     if(l==="en-us") sc+=1;
     if(/novelty|bad news|good news|bells|bubbles|cellos|whisper|zarvox|trinoids|boing|organ|hysterical|jester|superstar|albert|fred|junior|ralph|kathy|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(n)) sc-=6;
     if(v.localService===false) sc+=0.5;
@@ -1670,9 +1672,9 @@ function vtDress(u,emo,replyLang){
   try{ var pM={happy:99,curious:91,calm:80,alert:95,scared:99}, sM={happy:162,curious:155,calm:142,alert:162,scared:170};
     u.rate=Math.max(0.5,Math.min(2,((sM[emo]||147)/147)*vSpeed)); u.pitch=Math.max(0,Math.min(2,(pM[emo]||91)/91));
     if(arguments[3]) _vcDevice(u,arguments[3]);   // 1117 ?voicectl=1: the reply's voice field on top of the emotion preset (see VOICE_CTL)
-    u.pitch=Math.min(2,u.pitch*BOT00_VOICE_PITCH); u.rate=Math.min(2,u.rate*BOT00_VOICE_RATE);   // bot00: small and peppy
     var lang=vtLang(replyLang), picked=vtVoiceObj(), vo=(picked&&(!lang||_langBase(picked.lang)===_langBase(lang)))?picked:(_bot00Voice(lang)||vtVoiceFor(lang));
     if(!vo&&picked&&!picked.lang) vo=picked;
+    u.pitch=Math.min(2,u.pitch*(_isKidVoice(vo)?BOT00_KID_PITCH:BOT00_VOICE_PITCH)); u.rate=Math.min(2,u.rate*BOT00_VOICE_RATE);   // bot00: an 8-year-old kid
     if(vo){ u.voice=vo; if(vo.lang) u.lang=vo.lang; return u; }
     // Android fail-safe: no unsupported tag; unenumerated voices may use only the device locale.
     if(lang&&_langBase(lang)===_langBase(_devLang())&&!vtVoices().length) u.lang=lang;
