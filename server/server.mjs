@@ -183,11 +183,11 @@ async function handleApi(req, res, url) {
   const p = url.pathname;
 
   if (p === '/api/config') {
-    return sendJson(res, 200, { ok: true, ...MODELS, retailDiv: 1, fe: 0 });
+    return sendJson(res, 200, { ok: true, ...MODELS });
   }
 
-  // The hosted app tracks credits per phone. Here you pay your own provider, so every phone
-  // you let in has a standing pass and a balance that never runs out.
+  // A phone gets a device token (its relay and journal id). No credits, no balance:
+  // this is a private, single-key server.
   if (p === '/api/device') {
     if (req.method === 'POST') {
       req.resume();
@@ -196,8 +196,7 @@ async function handleApi(req, res, url) {
     }
     const tok = String(req.headers['x-pb-device'] || '');
     return sendJson(res, 200, {
-      ok: true, did: tok ? deviceDid(tok) : undefined, hasPass: true,
-      balanceUsd: 1000, freeLeftUsd: 0, freeLifetimeUsd: 0, grantedUsd: 0, retailFactor: 1,
+      ok: true, did: tok ? deviceDid(tok) : undefined,
     });
   }
 
@@ -235,15 +234,6 @@ async function handleApi(req, res, url) {
   }
 
   if (p === '/api/gallery') return sendJson(res, 200, { entries: [] });
-
-  if (p === '/api/feedback' && req.method === 'POST') {
-    try {
-      const b = await readBody(req, 64 * 1024);
-      fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
-      fs.appendFileSync(path.join(__dirname, 'data', 'feedback.jsonl'), b.toString().replace(/\n/g, ' ') + '\n');
-    } catch { /* best effort */ }
-    res.writeHead(204); return res.end();
-  }
 
   // Telemetry the hosted app sends home. Nothing is stored.
   if (['/api/hit', '/api/ev', '/api/journal', '/api/log', '/api/events', '/api/episodes'].includes(p)) {

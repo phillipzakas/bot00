@@ -74,7 +74,7 @@ try {
   check(typeof dev.token === 'string' && /^[a-f0-9]{16}$/.test(dev.did), 'POST /api/device mints a device token');
   r = await fetch(BASE + '/api/device', { headers: { ...H, 'x-pb-device': dev.token } });
   const dj = await r.json();
-  check(dj.did === dev.did && dj.hasPass === true && dj.balanceUsd > 0, 'GET /api/device: same did, a pass and a balance');
+  check(dj.did === dev.did && !('balanceUsd' in dj) && !('hasPass' in dj), 'GET /api/device: same did, no money fields');
 
   // model proxy, streamed
   r = await fetch(BASE + '/api/llm-stream?target=openrouter', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'm', messages: [] }) });

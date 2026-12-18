@@ -9,8 +9,8 @@
 //   onEnd queue with zero overlap + panel i+1 prefetching
 
 export const GLOW = {
-  calm: '#5ee6ff',
-  curious: '#5ee6ff',
+  calm: '#ffffff',
+  curious: '#ffffff',
   happy: '#74ffb4',
   alert: '#ffc24d',
   scared: '#8fb4ff',
@@ -1797,15 +1797,15 @@ export function buildLocalMockDream(panelCount = 4, opts = {}) {
     },
     {
       narration: 'Lantern ferns sway slowly as glowing pollen rises into indigo clouds.',
-      sky: ['#091526', '#173859', '#2f6b80'],
-      accent: '#8cf0d2',
+      sky: ['#091526', '#173859', '#585858'],
+      accent: '#ffffff',
       orb: [0.22, 0.62, 0.13],
-      hill: '#0d212b',
+      hill: '#1c1c1c',
     },
     {
       // Intentionally bright upper sky to stress-test the Bayer-dithered dark eye halo
       narration: 'Bright moonlit clouds shimmer softly above paper boats on quiet water.',
-      sky: ['#9ed6e8', '#c6e8f2', '#4c6d91'],
+      sky: ['#ffffff', '#ffffff', '#4c6d91'],
       accent: '#ffe299',
       orb: [0.5, 0.2, 0.24],
       hill: '#1a2742',
@@ -1819,8 +1819,8 @@ export function buildLocalMockDream(panelCount = 4, opts = {}) {
     },
     {
       narration: 'Gentle rain taps softly on curled leaves beneath a quiet sky.',
-      sky: ['#0a1626', '#1b3852', '#356078'],
-      accent: '#b4e7ff',
+      sky: ['#0a1626', '#1b3852', '#565656'],
+      accent: '#ffffff',
       orb: [0.24, 0.58, 0.12],
       hill: '#0c1f2e',
     },
@@ -1905,7 +1905,7 @@ function buildLocalMockPanorama(panelCount) {
     'Gentle rain taps softly on curled leaves beneath a quiet sky.',
     'Drifting fireflies gather around old roots and whisper slow lullabies.',
   ];
-  const tints = ['#f5d487', '#8cf0d2', '#b4e7ff', '#ffe3a8', '#c9a7ff', '#ffd875'];
+  const tints = ['#f5d487', '#ffffff', '#ffffff', '#ffe3a8', '#c9a7ff', '#ffd875'];
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;

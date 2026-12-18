@@ -30,7 +30,7 @@ The docs: [BUILD.md](BUILD.md) builds the body, [BOM.md](BOM.md) lists the parts
 
 Building your own robot, with wheels, more motors or another board? Read [bot.container23.com/body-docs.html](https://bot.container23.com/body-docs.html). Want your own AI to drive a bot00? Read [bot.container23.com/agent-docs.html](https://bot.container23.com/agent-docs.html).
 
-The hosted brain is a free preview running on AI models that cost me money. You can buy credits in the app, bring your own OpenRouter key, or [run a model on your own computer](https://bot.container23.com/local-brain.html).
+bot00 is a private, single-key build: the server holds one OpenRouter key and every phone you let in uses it. There are no credits or payments. You can also set your own OpenRouter key in the app, or [run a model on your own computer](https://bot.container23.com/local-brain.html).
 
 ## What it runs
 

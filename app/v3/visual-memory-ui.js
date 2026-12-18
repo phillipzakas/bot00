@@ -131,7 +131,7 @@ function vmProgress(v){
   if(!v.active){if(v.job!==undefined&&v.job!==_vmUiJob)return;vmToneStop();_vmUiJob=null;_vmUiPhase="";if(_vmUiNode){_vmUiNode.hidden=true;_vmUiNode.textContent="";}return;}
   if(document.hidden||paused)return;
   if(!_vmUiNode){_vmUiNode=document.createElement("div");_vmUiNode.id="vmProgress";_vmUiNode.setAttribute("role","status");_vmUiNode.setAttribute("aria-live","polite");
-    _vmUiNode.style.cssText="box-sizing:border-box;position:fixed;z-index:150;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;background:#102927;color:#c9fff0;border:1px solid #65958b;font:15px/1.4 system-ui;pointer-events:none";document.body.appendChild(_vmUiNode);}
+    _vmUiNode.style.cssText="box-sizing:border-box;position:fixed;z-index:150;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 14px;background:#1c1c1c;color:#ffffff;border:1px solid #65958b;font:15px/1.4 system-ui;pointer-events:none";document.body.appendChild(_vmUiNode);}
   var same=_vmUiJob===v.job;_vmUiPhase=v.phase==="remembering"?"remembering":"looking";_vmUiNode.hidden=false;_vmUiNode.textContent=_vmUiPhase==="remembering"?"remembering…":"looking…";
   if(!same){vmToneStop();_vmUiJob=v.job;vmTonePulse(v.job);}
 }
@@ -416,7 +416,7 @@ function vmClearReplyRetry(){var r=_vmReplyRetry;_vmReplyRetry=null;if(r&&r.node
 function vmShowReplyRetry(c){
   vmClearReplyRetry();if(!vmUiLive(c)||pendingUser||inFlight||typeof sendTxtFrom!=="function")return;
   var b=document.createElement("button");b.id="vmReplyRetry";b.textContent="Try again";b.type="button";
-  b.style.cssText="position:fixed;z-index:151;left:50%;top:calc(env(safe-area-inset-top,0px) + 98px);transform:translateX(-50%);padding:12px 22px;background:#102927;color:#c9fff0;border:2px solid #65958b;font:16px system-ui";
+  b.style.cssText="position:fixed;z-index:151;left:50%;top:calc(env(safe-area-inset-top,0px) + 98px);transform:translateX(-50%);padding:12px 22px;background:#1c1c1c;color:#ffffff;border:2px solid #65958b;font:16px system-ui";
   var r={node:b,c:c,human:_vmResultHumanSeq,until:Date.now()+60000};_vmReplyRetry=r;document.body.appendChild(b);
   b.onclick=function(){if(_vmReplyRetry!==r)return;vmClearReplyRetry();if(!vmUiLive(c)||pendingUser||inFlight||r.human!==_vmResultHumanSeq||Date.now()>r.until)return;sendTxtFrom(c.user);};
 }
@@ -590,7 +590,7 @@ function vmShowRefs(refs,c,by){
   vmHydrate(refs,c).then(function(full){
     if(seq!==_vmShowSeq||!vmUiLive(c)||dreaming)return;   /* anything that would have removed it while it was being read */
     var box=document.createElement("div"),n=0,kind="";box.id="vmShowPic";
-    box.style.cssText="box-sizing:border-box;position:fixed;z-index:150;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100% - 32px);display:flex;padding:6px 3px;background:#102927;border:1px solid #65958b;pointer-events:none";
+    box.style.cssText="box-sizing:border-box;position:fixed;z-index:150;top:50%;left:50%;transform:translate(-50%,-50%);max-width:calc(100% - 32px);display:flex;padding:6px 3px;background:#1c1c1c;border:1px solid #65958b;pointer-events:none";
     for(i=0;i<full.length;i++){
       var views=full[i].views,v=null;for(k=0;k<views.length;k++)if(!v||views[k].t>=v.t)v=views[k];   /* the newest view */
       if(!v||!vmImage(v.j))continue;
@@ -599,7 +599,7 @@ function vmShowRefs(refs,c,by){
       img.src=vmDataUrl(v.j);   /* made in memory from the saved view: never fetched, never stored, never logged */
       cell.appendChild(img);
       if(full[i].name){var cap=document.createElement("div");cap.textContent="my memory of "+full[i].name;
-        cap.style.cssText="max-width:128px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#c9fff0;font:12px/1.3 system-ui";cell.appendChild(cap);}
+        cap.style.cssText="max-width:128px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#ffffff;font:12px/1.3 system-ui";cell.appendChild(cap);}
       box.appendChild(cell);n++;kind=!kind||kind===full[i].kind?full[i].kind:"mixed";
     }
     if(!n)return;
