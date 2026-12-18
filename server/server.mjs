@@ -185,7 +185,10 @@ async function modelCatalog() {
   const r = await fetch(LLM_BASE_URL + '/models', { headers: LLM_API_KEY ? { Authorization: 'Bearer ' + LLM_API_KEY } : {} });
   if (!r.ok) throw new Error('models ' + r.status);
   const j = await r.json();
-  const all = (Array.isArray(j.data) ? j.data : []).map((m) => ({ ...m, id: m.id, name: m.name || m.id }));
+  // Only models that can do the job: no ':free' models (rate-limited, and some only make tool
+  // calls), and only models that accept response_format, since every reply is strict JSON.
+  const usable = (m) => !/:free$/.test(m.id) && Array.isArray(m.supported_parameters) && m.supported_parameters.includes('response_format');
+  const all = (Array.isArray(j.data) ? j.data : []).filter(usable).map((m) => ({ ...m, id: m.id, name: m.name || m.id }));
   const price = (m) => Number(m.pricing?.prompt || 0) + Number(m.pricing?.completion || 0);
   const wanted = new Set(Object.values(MODELS));
   const simple = all.filter((m) => wanted.has(m.id)).sort((a, b) => price(a) - price(b));

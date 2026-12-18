@@ -6713,7 +6713,7 @@ function _usageBegin(L,slug,lane){ return null; }
 function _usageEnd(m,u){ }
 function _sessionSpendText(){ return ""; }
 function _usd(u){ return ""; }
-function brainChoice(){ try{ return localStorage.getItem("gb_brain")||""; }catch(e){ return ""; } }
+function brainChoice(){ try{ var b=localStorage.getItem("gb_brain")||""; if(b==="free"){ localStorage.removeItem("gb_brain"); localStorage.removeItem("gb_free_pick"); localStorage.removeItem("gb_free_why"); b=""; } return b; }catch(e){ return ""; } }   /* bot00 (private, one key): no free lane. A phone left on "free" (some :free models only make tool calls) goes back to the server's models */
 /* 0814 MANDATORY-REASONING REGISTRY. 87 models in the live catalogue (every gemini-3.x flash, the
    grok-4.x family, gpt-5.x-pro…) cannot have reasoning turned OFF: _mkBody's reasoning:{enabled:false}
    is a hard HTTP 400 there, and simply omitting the field lets the model's own default_effort (usually
