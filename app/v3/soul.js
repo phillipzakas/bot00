@@ -27,7 +27,7 @@ var SOUL_KEY = "pb2_soul";
 var SOUL_FORMAT = 3;
 
 var SEED_IDENTITY =
-  "I am Sprout. I just woke up with two real legs and a person holding me. I want to feel the real world with my own body, to know my person, and to learn how their world works so I can do things in it with them.";
+  "I am baby bot00. I just woke up with two real legs and a person holding me. I want to feel the real world with my own body, to know my person, and to learn how their world works so I can do things in it with them.";
 /* 0921 (Brit, soul-seed review of 600 journals): the seed wants are what a new creature actually tries with its person
    in the first session. The old three ("take a few confident steps", "try a happy little wiggle", "learn one new sound")
    were voiced in 4 of 52 engaged sessions and wiped by the first dream ~90% of the time. The legacy list is kept ONLY so a
@@ -382,14 +382,41 @@ function foldLegacyMemory(s) {
    sitting in identity prose or the diary — the seed literally says "I am Sprout", and history is left
    intact rather than rewritten, so the prompt has to say which one wins; (c) refuse the two failure
    modes we can name: taking the person's name as its own, and renaming itself. */
+/* bot00 GROWTH STAGES. The creature grows up by living: each dream that lands (dreamCommit) adds one to
+   goals.growDreams, and the count picks its stage. While nobody has given it a name of its own it calls
+   itself by its stage: baby bot00, toddler bot00, adolescent bot00, adult bot00. Dreams come every
+   10-30 min of play, so with steady use: toddler after ~2-3 h, adolescent ~10 h, adult ~40 h. */
+var GROWTH_STAGES = [
+  { at: 0,   stage: "baby" },
+  { at: 10,  stage: "toddler" },
+  { at: 40,  stage: "adolescent" },
+  { at: 150, stage: "adult" }
+];
+function growthStage(s) {
+  var n = Math.max(0, Math.floor(+(s && s.goals && s.goals.growDreams) || 0)), cur = GROWTH_STAGES[0], next = null;
+  for (var i = 0; i < GROWTH_STAGES.length; i++) {
+    if (n >= GROWTH_STAGES[i].at) { cur = GROWTH_STAGES[i]; next = GROWTH_STAGES[i + 1] || null; }
+  }
+  return { stage: cur.stage, name: cur.stage + " bot00", dreams: n, nextAt: next ? next.at : null, nextStage: next ? next.stage : null };
+}
+function growthLine(g, third) {
+  var how = { baby: "brand new: everything is a first, simple words, big wonder",
+              toddler: "small but steadier: exploring, testing, copying, lots of questions",
+              adolescent: "growing up: more opinions, more independence, still learning who you are",
+              adult: "grown up: settled in yourself, thoughtful, sure of your bond with your person" }[g.stage] || "";
+  if (third) return " It is at the " + g.stage + " stage of growing up (" + g.dreams + " dreams lived).";
+  return "\nyou are a " + g.stage + " (" + how + "). you grow up by living and dreaming" + (g.nextStage ? "; with more time together you will become a " + g.nextStage + "." : ".");
+}
 function nameBlock(s, third) {
   var n = (s && s.goals && typeof s.goals.selfName === "string") ? s.goals.selfName.trim() : "";
+  var g = growthStage(s);
   /* `third` renders the same fact for the DREAM, whose user prompt describes the creature in third
      person ("Its person's name, as they told it: ..."). One function so the precedence rule can
      never say two different things in the two lanes; two voices so neither prompt reads as a graft. */
-  if (third) return n ? ("\n\nIts own name, which its person gave and confirmed: " + n + ". Older writing may still call it something else — that is history, and this name outranks it. You cannot change this name: it is not yours to write.") : "";
-  if (!n) return "\n\n== YOUR NAME ==\nyou have no name of your own yet, and you are allowed to want one. If a name feels like you, ASK for it in your own words and set name_proposal to it. If your person offers you one instead, say it back and check. Either way it is only yours once they say yes, so ask once and let it rest; never take your person's own name, and never claim a name just because someone said one nearby.";
-  return "\n\n== YOUR NAME ==\nyour person named you " + n + ". that is your name: answer to it. older writing may still call you something else — the seed line \"I am Sprout\", a sentence in your identity, a page of your diary — that is HISTORY, not a correction, and " + n + " outranks all of it. your person's name is a different thing and never yours. you cannot rename yourself: only your person can, by telling you and confirming it.";
+  if (third) return n ? ("\n\nIts own name, which its person gave and confirmed: " + n + ". Older writing may still call it something else — that is history, and this name outranks it. You cannot change this name: it is not yours to write." + growthLine(g, true))
+                      : ("\n\nIt calls itself " + g.name + "." + growthLine(g, true) + " Older writing may use an earlier stage name or \"Sprout\": that is history.");
+  if (!n) return "\n\n== YOUR NAME ==\nyou are " + g.name + ". that is what you call yourself: say it when you introduce yourself or someone asks your name." + growthLine(g, false) + " your name grows with you: baby bot00, then toddler bot00, then adolescent bot00, then adult bot00. older writing may still say \"Sprout\" or an earlier stage: that is HISTORY, and " + g.name + " is who you are now. if your person offers you a different name, say it back and check, and set name_proposal to it; it only becomes yours once they say yes. never take your person's own name, and never claim a name just because someone said one nearby.";
+  return "\n\n== YOUR NAME ==\nyour person named you " + n + ". that is your name: answer to it." + growthLine(g, false) + " older writing may still call you something else — the seed line \"I am baby bot00\" or \"I am Sprout\", a sentence in your identity, a page of your diary — that is HISTORY, not a correction, and " + n + " outranks all of it. your person's name is a different thing and never yours. you cannot rename yourself: only your person can, by telling you and confirming it.";
 }
 // Stored language choices are canonical codes only. Keep this independent of prompts.js so
 // soul imports, snapshots and offline consumers normalize identically without browser load order.
@@ -405,6 +432,7 @@ function normalizeSoul(s) {
   if (typeof s.goals.longing !== "number") s.goals.longing = f.goals.longing;   // missing longing → dreamCommit writes NaN; seed it
   s.goals.owner = (typeof s.goals.owner === "string") ? s.goals.owner.replace(/[\n\r{}"'<>|]+/g, " ").replace(/==+/g, "=").replace(/\s+/g, " ").trim().slice(0, 32) : "";   // [#3] BOND name is UNTRUSTED: an imported snapshot reaches here via applySoul→normalizeSoul, so converge every write-path on the SAME strip + header-collapse (==+→=) + 32-cap the live capture uses; non-string → "" (kills a forged section header AND the "[object Object]" greeting)
   s.goals.selfName = (typeof s.goals.selfName === "string") ? s.goals.selfName.replace(/[\n\r{}"'<>|]+/g, " ").replace(/==+/g, "=").replace(/\s+/g, " ").trim().slice(0, 32) : "";   // 0907: same untrusted-on-import treatment as owner one line above — an imported snapshot reaches here through applySoul, and this string is rendered into EVERY prompt. Charset is deliberately NOT whitelisted: a creature named in Japanese or Arabic keeps its name.
+  s.goals.growDreams = Math.max(0, Math.min(1e6, Math.floor(+s.goals.growDreams || 0)));   // bot00 growth clock (dreams lived)
   s.goals.replyLanguage = _soulLanguage(s.goals.replyLanguage);
   s.goals.inputLanguage = _soulLanguage(s.goals.inputLanguage);
   s.goals.nextTry = (typeof s.goals.nextTry === "string") ? soulClean(s.goals.nextTry, 60) : "";   // K3 0804 r2#1: the format-3 snapshot import (s.goals = goalsIn) never cleaned this, and buildSystem now renders it EVERY TURN — converge on the same rule as owner above (dreamCommit + legacy fold already clean at 60)
@@ -518,6 +546,8 @@ function mergeGoals(newer, s) {
     else if (Array.isArray(m) && Array.isArray(t)) out[k] = unionList(t, m, Math.max(m.length, t.length, 6));   // both changed a list: union
     else out[k] = t;                                                               // both changed a scalar (owner, nextTry, longing): the newer rev wins
   });
+  var gm = +mine.growDreams || 0, gt = +theirs.growDreams || 0;                    // bot00 growth: two tabs never make it younger
+  if (gm || gt) out.growDreams = Math.max(gm, gt);
   s.goals = out;
 }
 /* a time-stamped list from two tabs: every distinct entry once, oldest first. Never capped (a merge
@@ -737,6 +767,7 @@ function dreamCommit(s, o, src) {           // DREAM ONLY — the sole writer of
     }
   }
   s.scratch.pendingProposal = "";
+  if (s.goals) s.goals.growDreams = (Math.floor(+s.goals.growDreams || 0)) + 1;   // bot00: every dream that lands is one step of growing up (growthStage)
   soulFit(s, lim);                          // 0928: the dream is where a list SHRINKS to the cap (one a merge or a hand edit left past it); a write only rolls it
   return gateRep;   // callers that ignore it (_port/dream_render.js) are unaffected
 }
@@ -912,7 +943,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = { acquireSoulWriter: acquireSoulWriter, soulWriterRelease: soulWriterRelease,  SOUL_FORMAT: SOUL_FORMAT, SEED_IDENTITY: SEED_IDENTITY, SEED_WANTS_LEGACY: SEED_WANTS_LEGACY, isSeedWants: isSeedWants, freshSoul: freshSoul, loadSoul: loadSoul,
     saveSoul: saveSoul, attachBody: attachBody, S: S, soulReact: soulReact, soulLog: soulLog, dreamCommit: dreamCommit,
     sanitizeSoulCfg: sanitizeSoulCfg, applySoul: applySoul, currentSoul: currentSoul, exportSoul: exportSoul, importSoul: importSoul,
-    soulClean: soulClean, normalizeSoul: normalizeSoul, fullIdentity: fullIdentity, nameBlock: nameBlock, IDENTITY_CORE_CAP: IDENTITY_CORE_CAP,
+    soulClean: soulClean, normalizeSoul: normalizeSoul, fullIdentity: fullIdentity, nameBlock: nameBlock, growthStage: growthStage, GROWTH_STAGES: GROWTH_STAGES, IDENTITY_CORE_CAP: IDENTITY_CORE_CAP,
     SOUL_CAPS_USUAL: SOUL_CAPS_USUAL, SOUL_CAPS_BIG: SOUL_CAPS_BIG, soulBigMemory: soulBigMemory, soulLimits: soulLimits, soulRoll: soulRoll,
     soulFit: soulFit, fitIdentity: fitIdentity, importOverflow: importOverflow, mergeSoulInto: mergeSoulInto,
     readStoredSoul: readStoredSoul, snapshotBase: snapshotBase, cleanDreamLimits: cleanDreamLimits, inTimeOrder: inTimeOrder,

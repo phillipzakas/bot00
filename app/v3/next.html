@@ -13058,12 +13058,12 @@ function think(event,kind,extra){
       var _ow=((_live.goals.owner||"")+"").toLowerCase(); if(_nm&&_ow&&_nm.toLowerCase()!==_ow&&!(typeof ownerNear==="function"&&ownerNear(_ow,_nm.toLowerCase()))&&!(_hreqAtIssue&&typeof _typedLast==="string"&&_hreqAtIssue.text===_typedLast)){ _nm=""; try{ logEv("owner_keep",{}); }catch(_oke){} }   /* 1125 OWNER GUARD: with visitors, a guest's "my name is Priya" could rename his person. A saved name now changes only to a correction of itself (ownerNear) or on a request the person TYPED (sendTxt's _typedLast is this request's exact words: the keyboard is in their hands). Otherwise the saved name stays, no diary line, one owner_keep row with no names. A first name, the same name, and o.owner for the name checks below are untouched. */
       if(_nm && _nm.toLowerCase()!==((_live.goals.owner||"")+"").toLowerCase()){ _live.goals.owner=_nm; soulLog(_live,"my person told me to call them "+_nm); logEv("owner_set",{}); } }
     if(kind==="event"&&typeof o.name_proposal==="string"&&o.name_proposal.trim()){ var _sn=nameClean(o.name_proposal);   /* 0907 NAMING IS A REQUEST, NOT A WRITE. The owner field above commits straight from model output; a name for the creature ITSELF must not, because the same string arrives from a passing mention, another creature introducing itself, or a model echoing its own schema. So this stages a question and the PERSON answers it. */
-      if(/^omit\b/i.test(_sn)||/^(unknown|none|null|undefined|n\/a|name|person|owner|user|sprout)$/i.test(_sn)||(typeof _isPlaceholder==="function"&&_isPlaceholder(o.name_proposal))) _sn="";   // the 0815 tester class: a weak model echoes the schema word itself ("OMIT normally...") — and "sprout" is the seed, never a chosen name. 1109: and every other placeholder word (_isPlaceholder), read on the raw value
+      if(/^omit\b/i.test(_sn)||/^(unknown|none|null|undefined|n\/a|name|person|owner|user|sprout|bot00|(?:baby|toddler|adolescent|adult) bot00)$/i.test(_sn)||(typeof _isPlaceholder==="function"&&_isPlaceholder(o.name_proposal))) _sn="";   // the 0815 tester class: a weak model echoes the schema word itself ("OMIT normally...") — and "sprout" is the seed, never a chosen name. 1109: and every other placeholder word (_isPlaceholder), read on the raw value
       if(_sn && _sn.toLowerCase()===((_live.goals.owner||"")+"").toLowerCase()) _sn="";                                    // never take its person's name as its own
       if(_sn && _sn.toLowerCase()===((_live.goals.selfName||"")+"").toLowerCase()) _sn="";                                 // already its name: nothing to confirm
       if(_sn && !(_nameAsk&&_nameAsk.nm===_sn)){ _nameAsk={nm:_sn,t:Date.now()}; try{ nameAskSync(); }catch(e){} try{ logEv("selfname_ask",{}); }catch(e){} } }
     if(Array.isArray(_nmR)&&_nmR.length){ var _rn=nameClean(_nmR[0]), _rl=_rn.toLowerCase();   /* 1109 (Brit): a name the model tried to save as a RULE ("my name is X") was refused by applyScratchWrites. Here, after this turn's owner write, it gets the same ask-first bar as name_proposal, under the same guards, and only on an event turn with no name_proposal of its own (the field speaks first, so one turn asks at most once). Anything else is dropped. No line is spoken for it: the bar is the whole offer. name_rule counts what happened, never the name. */
-      if(kind!=="event"||(typeof o.name_proposal==="string"&&!!o.name_proposal.trim())||/^omit\b/i.test(_rn)||/^(unknown|none|null|undefined|n\/a|name|person|owner|user|sprout)$/i.test(_rn)||(typeof _isPlaceholder==="function"&&_isPlaceholder(_nmR[0]))) _rl="";
+      if(kind!=="event"||(typeof o.name_proposal==="string"&&!!o.name_proposal.trim())||/^omit\b/i.test(_rn)||/^(unknown|none|null|undefined|n\/a|name|person|owner|user|sprout|bot00|(?:baby|toddler|adolescent|adult) bot00)$/i.test(_rn)||(typeof _isPlaceholder==="function"&&_isPlaceholder(_nmR[0]))) _rl="";
       if(_rl&&(_rl===((_live.goals.owner||"")+"").toLowerCase()||(typeof o.owner==="string"&&_rl===nameClean(o.owner).toLowerCase())||_rl===((_live.goals.selfName||"")+"").toLowerCase())) _rl="";   // never its person's name (this turn's o.owner too), never the name it already has
       if(_rl&&!(_nameAsk&&_nameAsk.nm===_rn)){ _nameAsk={nm:_rn,t:Date.now()}; try{ nameAskSync(); }catch(e){} try{ logEv("selfname_ask",{}); }catch(e){} }
       try{ logEv("name_rule",{n:_nmR.length,ask:(_nameAsk&&_nameAsk.nm===_rn)?1:0}); }catch(e){} }
@@ -14372,8 +14372,12 @@ function tryWake(){ if(!soulOwned()) return; if(woke||!ready.cfg||!ready.body||!
     : (_hasHist
        ? "you are awake again and your person is right here."+_when+" but you have never actually learned their name. in ONE warm line greet them and ask what you should call them, so you can finally know who your person is."
        : "this is the very first moment you and your person meet: you have just come alive inside their phone and they are holding you. in ONE warm, curious line say hello, tell them your name, ask what you should call them, and ask for ONE thing you want to try with them right now — then stop and let them answer.");   // 0921: the first line carries a want (the seed wants were voiced in 4/52 first sessions). If the model blows the ≤18-word cap with two asks, drop the NAME ask first — YOUR PERSON asks it again every turn
-  if(!_owner&&!_hasHist&&typeof window.GBWelcomeCue!=="undefined"){ try{ _m=window.GBWelcomeCue.begin(_m,function(){return {eye:!!camOn,ear:!!listenMode,available:!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)};}); }catch(_wc){} }   // opt-in first greeting only; no extra think or sensor request
-  var _g0=(typeof _flightGen!=="undefined")?_flightGen:0; think(_m,"event"); if(typeof inFlight!=="undefined"&&!inFlight&&((typeof _flightGen!=="undefined")?_flightGen:0)===_g0){ woke=false; _wakeHeld=true; } }   /* 1021 (review): think() refused it (a cool-off after an error, a picture job): the greeting is held again, not spent. Same proof wakeConsume uses: inFlight set means a turn went out. A build error bumps _flightGen and is not retried (review 3: it would loop, one think_build_err row a tick) */
+  /* bot00: no welcome cue. The opening line asks for nothing (no eye or ear buttons pulsing, no popup). */   // opt-in first greeting only; no extra think or sensor request
+  /* bot00: the opening greeting is always "Hi!!", shown and spoken, with no model call. It goes into his recent
+     exchanges so the next turn knows he already said hello. (_m above is the old model greeting, unused.) */
+  try{ var _hi="Hi!!"; $("say").textContent=_hi; speak(_hi,"happy");
+    if(_live&&_live.scratch&&Array.isArray(_live.scratch.traces)){ _live.scratch.traces.push({u:"(you just woke up and your person is here)",a:_hi,t:Date.now()}); if(_live.scratch.traces.length>8) _live.scratch.traces.shift(); }
+    try{ logEv("greet_hi",{}); }catch(_lg){} }catch(_hie){} }
 /* 1016 THE NEW-PHONE DOOR: bot.container23.com/move (vercel.json serves this file there).
    A brand-new phone that opens bot.container23.com has no gb_stage cookie, so middleware.js hands it the v2
    newborn, and v2 can do nothing with this app's soul file: its importSoul wants s.epis ("that file
@@ -15903,7 +15907,7 @@ function _adoptedElsewhere(st,h){ var id=_adoptId(h); return !!(st && st.adopted
    when there are no legs (see _phoneSeed). Anything else -- personalised, malformed, carrying a field
    we do not recognise, or simply not readable -- is somebody's creature and is preserved. */
 function _phoneSeed(){ return {
-  identity:"I am Sprout. I just woke up inside my person's phone and they are holding me. I want to feel the real world through every sense I have, to know my person, and to learn how their world works so I can do things in it with them.",
+  identity:"I am baby bot00. I just woke up inside my person's phone and they are holding me. I want to feel the real world through every sense I have, to know my person, and to learn how their world works so I can do things in it with them.",
   wants:["learn my person's name and one thing they love", "be carried somewhere new and see what is there", "find out what one thing in this room is for", "feel one big real motion, a spin or a lift, and say what it was"],   // 0921: the phone seed carries WANTS too — until now it swapped identity but not wants, and 56 of 237 phone-only creatures wanted to "take a few confident steps"
   log:"I woke up and felt the world for the first time." }; }
 /* 0921: ONE helper applies the phone seed to a soul — the boot rewrite and the pristine check both use it, so the two
@@ -17575,6 +17579,7 @@ body.gbkWake #landing{padding-top:76px!important}
    writes into them) but nothing else shows: no top bar links, no explainer, no pass/move/adopt links. */
 #wakeGate .gb-entry-nav,#wakeGate #wgIntro,#wakeGate #wgMotion,#wakeGate #wgCodeOpen,#wakeGate #wgCodeSlot,#wakeGate #wgMove,#wakeGate #wgAdopt{display:none!important}
 #wakeGate #wgName{font-size:0!important;line-height:0!important;color:transparent!important}
+#motionSilent{display:none!important}   /* bot00: no sensor prompts (the motion notice) */
 
 </style>
 <!-- GB-ENTRY-0909-END -->
