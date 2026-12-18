@@ -142,11 +142,10 @@ Works:
 - Ears (speech-to-text), once you set a key.
 - Your own OpenRouter key per phone. The app's "bring your own key" option still works.
 - Running the brain on your own computer, with the app's "DIY: your own server" option.
+- The robot's own voice (meSpeak), voice detection (Silero) and face tracking (MediaPipe). Their files are in `app/`, with sources and licences in [app/vendor/README.md](app/vendor/README.md).
 
 Not yet:
 
-- **The robot's own voice (meSpeak).** It isn't in the repo, so the robot is quiet until those files are added under `app/v3/`, `app/v2/`.
-- **Voice detection and face tracking files** (`/ml/`, `/vendor/mediapipe/`). These are also not in the repo.
 - **Fish.audio voices.** Answers "not available".
 - **Credits, redeem codes, moving a creature between phones, the community gait gallery, "watch" links.** These were GrowBot's own hosted services. On your server every phone you let in simply uses your key.
 
