@@ -14,3 +14,9 @@ train/tools/seed_link_cli.mjs -text
 # The web sim: vendored files are pinned by hash (sim/vendor/pins.json), episodes.json by sim/make_episodes.py --check.
 sim/vendor/** -text
 sim/episodes.json -text
+# bot00: vendored third-party libraries keep their exact bytes.
+app/vendor/** -text
+app/ml/** -text
+app/v3/mespeak.js -text
+app/v3/mespeak-core.js -text
+app/v2/en-us.json -text
