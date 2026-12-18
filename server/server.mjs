@@ -20,6 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { makeVoice } from './voice.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -35,6 +36,10 @@ const COOKIE_SECURE = env.COOKIE_SECURE !== '0';           // 0 only for plain-h
 // The brain: any OpenAI-compatible /chat/completions server. OpenRouter by default.
 const LLM_BASE_URL = (env.LLM_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
 const LLM_API_KEY = (env.LLM_API_KEY || env.OPENROUTER_API_KEY || '').trim();
+/* The human voice: a speech model on the same account as the brain (see voice.mjs). */
+const VOICE_MODEL = (env.VOICE_MODEL || 'google/gemini-3.8-flash-lite-tts').trim();
+const speakLine = makeVoice({ baseUrl: LLM_BASE_URL, apiKey: LLM_API_KEY, model: VOICE_MODEL,
+  girl: (env.VOICE_GIRL || 'Leda').trim(), boy: (env.VOICE_BOY || 'Puck').trim(), origin: env.PUBLIC_ORIGIN });
 const MODELS = {
   fast: env.MODEL_FAST || 'google/gemma-4-31b-it',
   active: env.MODEL_ACTIVE || 'google/gemini-3.8-flash',
@@ -274,6 +279,19 @@ async function handleApi(req, res, url) {
     }
 
     return sendJson(res, 501, { error: 'unknown target', target });
+  }
+
+  if (p === '/api/voice' && req.method === 'POST') {
+    let j;
+    try { j = JSON.parse((await readBody(req, 8192)).toString('utf8')); } catch { return sendJson(res, 400, { error: 'bad request' }); }
+    const t0 = Date.now(), out = await speakLine(j);
+    if (out.status !== 200) {
+      console.log(`[voice] ${out.status}${out.upstream ? ' upstream ' + out.upstream : ''} ${out.error}`);   // never the words
+      return sendJson(res, out.status, { error: out.error });
+    }
+    if (!out.cached && Date.now() - t0 > 4000) console.log(`[voice] slow ${Date.now() - t0}ms for ${String(j.text || '').length} chars`);
+    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': out.wav.length, 'Cache-Control': 'no-store' });
+    return res.end(out.wav);
   }
 
   if (p === '/api/models') {

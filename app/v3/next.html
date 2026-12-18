@@ -196,16 +196,16 @@
 
 <!-- LOAD ORDER MATTERS: prompts.js before soul.js (S()/buildSystem reference CONSTITUTION/DREAM_SYS). -->
 <script src="/trim-store.js?v=1016"></script>
-<script src="/v3/prompts.js?v=1218a" onerror="window.__loadErr=(window.__loadErr||'')+'prompts.js '"></script>
+<script src="/v3/prompts.js?v=1218b" onerror="window.__loadErr=(window.__loadErr||'')+'prompts.js '"></script>
 <script src="/v3/expression.js?v=1015-open"></script>
 <script src="/v3/welcome-cue.js?v=1217b"></script>
-<script src="/v3/eyes.js?v=1218a"></script>
-<script src="/v3/voice-style.js?v=1218a"></script>
-<script src="/v3/reinforce.js?v=1218a"></script>
+<script src="/v3/eyes.js?v=1218b"></script>
+<script src="/v3/voice-style.js?v=1218b"></script>
+<script src="/v3/reinforce.js?v=1218b"></script>
 <script src="/v3/droid.js?v=1217a"></script>
 <script src="/v3/visual-memory.js?v=1217b"></script>
 <script src="/v3/visual-memory-ui.js?v=1217b"></script>
-<script src="/v3/soul.js?v=0624c" onerror="window.__loadErr=(window.__loadErr||'')+'soul.js '"></script>
+<script src="/v3/soul.js?v=1218b" onerror="window.__loadErr=(window.__loadErr||'')+'soul.js '"></script>
 <script>window.__gbMeSpeakWorker=new URLSearchParams(location.search).get("getupauto")==="1"||(function(){ /*LONGWALK{*/try{ var lwq=new URLSearchParams(location.search), lw=lwq.get("longwalk"), lws=null, lwid=""; try{ lws=localStorage.getItem("gb_longwalk"); lwid=(localStorage.getItem("gb_walk_id")||"").trim().toLowerCase(); }catch(e){} if(lw==="1"||lw!=="0"&&lws==="1") return true; if(lw!=="0"&&lws!=="0"&&lwq.get("wheels")!=="1"&&((lwq.get("mode")||"").toLowerCase()==="legs"||!!(lwq.get("id")||"").trim()||lwq.get("mode")==null&&lwq.get("wheels")==null&&/^gb-[a-z0-9]{4,}$/.test(lwid))) return true; }catch(e){}   /* 1116 long walk (on for everyone since 11-16 21:30; read as _LONGWALK reads it: ?longwalk=1 or a kept "1" as before, otherwise on unless ?longwalk=0 or a kept "0", storage that throws reads on): his look replies are spoken mid-stride, and inline meSpeak on a phone stalls the step timers, so he speaks in the worker. The default reaches only a phone that looks like a legs body before the page knows its body, by the get-up fleet test below: no ?wheels=1, and ?mode=legs, an ?id=, or no ?mode / ?wheels and a kept robot code. A phone-only or wheels phone has no stride to stall and keeps inline speech, as before; an opted-in tester (?longwalk=1, a kept "1") keeps the worker as before */ /*}LONGWALK*/try{ var q=new URLSearchParams(location.search), id=(localStorage.getItem("gb_walk_id")||"").trim().toLowerCase(); return q.get("getupauto")!=="0"&&q.get("getupnamed")!=="0"&&q.get("wheels")!=="1"&&localStorage.getItem("gb_gufleet")==="1"&&localStorage.getItem("gb_gu_off")!=="1"&&((q.get("mode")||"").toLowerCase()==="legs"||!!(q.get("id")||"").trim()||q.get("mode")==null&&q.get("wheels")==null&&/^gb-[a-z0-9]{4,}$/.test(id)); }catch(e){ return false; } })();</script>
 <script src="/v3/mespeak.js?v=1016a" onerror="window.__loadErr=(window.__loadErr||'')+'mespeak.js '"></script>
 <script src="/getup-wire.js?v=1028" defer></script>
@@ -1468,6 +1468,7 @@ function larynxSafe(s){ return String(s).replace(/[^\x20-\x7E]/g," ").replace(/\
 function speakable(s){                                 // FIXES the "m m m" bug: collapse stretches + land the hum family on one form the mouth can say — ported from v2 (0818: no longer ASCII-strips; the larynx folds at its own call site)
   var t=asciiTxt(s);
   t=t.replace(/\*[^*]{0,60}\*/g," ");                  // *stage directions* are gestures, not words
+  t=t.replace(/\bbot[\s-]?(?:00|zero[\s-]?zero)\b/gi,"bahtoo");   // bot00: written "bot00", SAID "bahtoo" (voice only: captions keep the spelling)
   t=t.replace(/[*_~`#|<>\[\]{}\\]/g," ");              // stray markdown/symbols, each read out by name
   /* 0818 THE POLISH TRUNCATION (a tester, verbatim: "Take my name — [name] — the bot completely cuts off
      that letter, so a name ending in ł comes out cut short, for pięć it only says pi, for sześć only sze"). This line
@@ -1504,7 +1505,14 @@ function vtSave(){ try{ localStorage.setItem("pb2_voicetest",JSON.stringify({eng
    can still pick Robot, another device voice or Fish in the brain panel and that choice stays. */
 var BOT00_VOICE_PITCH=1.6, BOT00_VOICE_RATE=0.88, BOT00_KID_PITCH=1.15;   /* rate 0.88 (was 1.1, "speaks too quickly"); tone, gender and mood: GBVoiceStyle (voice-style.js), set in Brain → Settings → voice */   /* bot00: sounds like an 8-year-old. A real child voice (Microsoft Ana) gets a light lift; an adult voice is raised a lot */
 function _isKidVoice(v){ return !!v&&/\b(ana|child|kid)\b/i.test(String(v.name||"")); }
-try{ if(localStorage.getItem("bot00_voice")!=="1"&&window.speechSynthesis){ if(vtEngine==="robot") vtEngine="device"; localStorage.setItem("bot00_voice","1"); vtSave(); } }catch(e){}
+/* bot00 1218: ONE voice, the human one. The server speaks each line with a speech model (/api/voice, server/voice.mjs);
+   gender, mood, accent, tone and speed come from GBVoiceStyle. Inside this file that engine keeps the old name "fish"
+   (its fetch, cache, prefetch and playback are reused as they were); there is no Fish account and no robot voice to
+   pick any more. When the server voice cannot answer, the line is spoken by the phone's own voice instead. */
+vtEngine="fish";
+try{ document.addEventListener("DOMContentLoaded",function(){ ["say","youSaid"].forEach(function(id){ var el=document.getElementById(id); if(!el||!window.MutationObserver) return;
+  new MutationObserver(function(){ var t=el.textContent, f=_nameFix(t); if(f!==t) el.textContent=f; }).observe(el,{childList:true,characterData:true,subtree:true}); }); }); }catch(e){}
+function _nameFix(s){ return String(s==null?"":s).replace(/\bphil+ip+\b/gi,"Phillip").replace(/\b(?:bah[\s-]?too|bahtu|botu|bot[\s-]?too)\b/gi,"bot00"); }   // shown and remembered text: Phillip has two Ls; the name is written bot00
 function _bot00Voice(lang){ try{
   if(lang&&_langBase(lang)!=="en") return null;
   var vs=vtVoices(), best=null, bs=-1e9;
@@ -1820,7 +1828,8 @@ function fishTake(el,f,keep){ var u=el._gbU===1, v=fishClean(el.value,f==="voice
   return false; }
 
 function fishToast(m){ if(fishToasted) return; fishToasted=true; if(typeof window.toast==='function') window.toast(m); }
-function fishConfigured(){ return vtEngine==='fish' && vtFish && vtFish.key && !fishDead; }
+function fishConfigured(){ return vtEngine==='fish' && !fishDead; }
+function _fishRest(){ fishDead=true; setTimeout(function(){ fishDead=false; fishFails=0; fishToasted=false; },60000); fishToast('the voice service is not answering, using the phone voice for now'); }   // tried again after a minute
 
 function fishPrime(){
   if(fishPrimed) return;
@@ -1832,7 +1841,7 @@ function fishPrime(){
   }catch(e){}
 }
 
-function fishKey(t,emo,vc){ return t+'|'+(vtFish.voice||'')+'|'+(vtFish.model||'')+'|'+(emo||'')+(vc?'|'+JSON.stringify(vc):''); }   // vc: 1117 ?voicectl=1, a shaped line is its own cache entry
+function fishKey(t,emo,vc){ return t+'|'+(window.GBVoiceStyle?JSON.stringify(GBVoiceStyle.get()):'')+'|'+vSpeed+'|'+(emo||'')+(vc?'|'+JSON.stringify(vc):''); }   // vc: 1117 ?voicectl=1, a shaped line is its own cache entry
 
 function fishSpeed(emo){ return _fishSpeedBase(emo)*vSpeed; }   // 0821: the api clamps 0.5-2.0 (api/fish-tts.js), so the product stays in range
 function _fishSpeedBase(emo){
@@ -1849,19 +1858,20 @@ function _fishSpeedBase(emo){
 
 function fishFail(){
   fishFails++;
-  if(fishFails>=3){ fishDead=true; fishToast('fish voice unavailable (check key or credits), using the default bot00 voice'); }
+  if(fishFails>=3) _fishRest();
 }
 
 function fishFetch(t,emo,pre,vc){   // pre: 1 = called by fishPrefetch (1022, the fish_fail row says which lane failed)
   var cg=fishCfgGen, ck=vtFish.key;   // 1022 review: the settings this request went out with
   function seen(s){ if(cg===fishCfgGen) fishSeen(s); }   // an answer about a key, voice or model since replaced never reaches the status line
-  return fetch('/api/fish-tts',{
+  var gs=window.GBVoiceStyle?GBVoiceStyle.get():{};
+  return fetch('/api/voice',{
     method:'POST',
-    headers:{'content-type':'application/json','x-fish-key':vtFish.key},
-    body:JSON.stringify((vc?_vcFish:Object)({text:t,voice:vtFish.voice||'',model:vtFish.model||'s2.1-pro-free',speed:fishSpeed(emo)},vc))
+    headers:{'content-type':'application/json'},
+    body:JSON.stringify((vc?_vcFish:Object)({text:t,emo:emo||'',gender:gs.gender,mood:gs.mood,accent:gs.accent,tone:gs.tone,speed:fishSpeed(emo)},vc))
   }).then(function(r){
     if(r.status===200){ fishFails=0; seen(200); return r.blob(); }
-    if(r.status===401 || r.status===402){ fishDead=true; fishToast('fish voice unavailable (check key or credits), using the default bot00 voice'); }
+    if(r.status===401 || r.status===402 || r.status===501) _fishRest();
     else fishFail();
     return fishWhy(r,ck).then(function(m){ seen(r.status); try{ logEv("fish_fail",{s:r.status,pre:pre?1:0,m:m}); }catch(e){} throw r.status; });   // 1022: the latch above is unchanged and still decided first; the caller still gets the status as its rejection
   }).then(function(blob){ return URL.createObjectURL(blob); }).catch(function(err){
@@ -2080,6 +2090,9 @@ function fishSpeak(t,emo,onDone,first,vc){
   function callDone(){ if(mine()) _fishWait=0; if(calledDone) return; calledDone=true; if(typeof onDone==='function') onDone(); }
   function finish(){ if(pendingUrl){ URL.revokeObjectURL(pendingUrl); pendingUrl=null; } callDone(); }
   function mine(){ return owner===fishGen&&voiceOwner===_voiceGen; }
+  function phone(){   // bot00: the server voice failed for this line, so the phone's own voice says it (never a silent line, never the robot)
+    if(!mine()||!window.speechSynthesis){ callDone(); return; }
+    try{ var u=vtDress(new SpeechSynthesisUtterance(t),emo,undefined,vc); u.onstart=started; u.onend=callDone; u.onerror=callDone; window.speechSynthesis.speak(u); }catch(e){ callDone(); } }
   function started(){ if(mine()){ _fishWait=0; _sayStart(_fishHit); if(typeof MIC_RAW!=="undefined"&&MIC_RAW){ var _f=Date.now()+t.length*140/vSpeed/(vc?_vcSlow(vc):1)+1200; if(_f>speakingUntil){ speakingUntil=_f; if(_chainBusy) _chainSU=_f; } } } }   // 1114 ?micraw=1 only: with no echo cancelling the mouth floor is dated again at the real audio start, as the device voice does (0928); a slow first-line fetch no longer opens the ear on his own voice
   function playEl(url,row){
     pendingUrl=url; fishAud.src=url;
@@ -2098,9 +2111,9 @@ function fishSpeak(t,emo,onDone,first,vc){
   }
   if(typeof FISH_PRE!=="undefined"&&FISH_PRE&&_fishPend[k]){ _fishHit=2; if(first) _fishWait=Date.now(); var gj=fishGen;   // ?fishpre=1: its prefetch is still in flight, so wait for it rather than fetch the same line twice
     _fishPend[k].then(function(){ if(gj!==fishGen){ callDone(); return; } var u=fishCache[k]; if(u){ delete fishCache[k]; var ix=fishCacheOrder.indexOf(k); if(ix!==-1) fishCacheOrder.splice(ix,1); fishCacheN--; play(u); return; }
-      fishFetch(t,emo,0,vc).then(function(url){ if(gj!==fishGen){ try{ URL.revokeObjectURL(url); }catch(e){} callDone(); return; } play(url); }).catch(callDone); });   // the prefetch failed: this line's own fetch, as before
+      fishFetch(t,emo,0,vc).then(function(url){ if(gj!==fishGen){ try{ URL.revokeObjectURL(url); }catch(e){} callDone(); return; } play(url); }).catch(phone); });   // the prefetch failed: this line's own fetch, as before
     return true; }
-  _fishHit=0; if(first) _fishWait=Date.now(); var g=fishGen, blob=function(){ fishFetch(t,emo,0,vc).then(function(url){ if(g!==fishGen){ try{ URL.revokeObjectURL(url); }catch(e){} callDone(); return; } play(url); }).catch(callDone); };   // a stop while the fetch was in flight retires this utterance — never play a stale sentence over the next voice (K3 0720 Bug C)
+  _fishHit=0; if(first) _fishWait=Date.now(); var g=fishGen, blob=function(){ fishFetch(t,emo,0,vc).then(function(url){ if(g!==fishGen){ try{ URL.revokeObjectURL(url); }catch(e){} callDone(); return; } play(url); }).catch(phone); };   // a stop while the fetch was in flight retires this utterance — never play a stale sentence over the next voice (K3 0720 Bug C)
   if(typeof FISH_STREAM!=="undefined"&&FISH_STREAM&&fishStreamGo(t,emo,vc,{mine:mine,started:started,done:callDone,play:play,blob:blob})) return true;   // ?fishstream=1 (see FISH_STREAM): heard from its first audio; false = the gate refused it, today's request below
   blob(); return true;
 }
@@ -2821,7 +2834,7 @@ function speakNow(text,emo,replyLang){ if(window._wakeGateUp) return;   // WAKE 
     try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
     return;
   }
-  if(vtEngine==="device"&&window.speechSynthesis){ try{             // VOICE ENGINE: chosen device voice instead of the robot larynx
+  if(vtEngine!=="robot"&&window.speechSynthesis){ try{             // the phone voice: the fallback when the server voice is resting
     if(typeof meSpeak!=="undefined"&&meSpeak.stop) meSpeak.stop();  // never let the two engines overlap
     if(typeof vtGuardUnbacked==="function"&&vtGuardUnbacked(replyLang,done)) return;   // 0913: no voice for the chosen language → caption, not another language's voice
     var du=vtUtter(t,emo,replyLang,vc); du.onstart=function(){ if(vg===_voiceGen)_sayStart(-1); }; du.onend=done; du.onerror=function(){_voiceNote("failed");done();};
@@ -3186,6 +3199,7 @@ function heardText(txt,meta,detectedLang){ try{ if(txt&&String(txt).trim()) _lis
   if(!txt||!String(txt).replace(/[\s!-\/:-@\[-`{-~¡-¿؀-؟‐-›　-〿・！-／：-＠［-｀｛-･]+/g,"")){ _heardDrop("empty",meta); toast("…didn't catch that"); return; }
   var nh=normSay(txt);                                                                              // ANTI-ECHO: if it closely matches what IT just said, it's hearing itself — drop it
   if(nh&&lastSaid&&Date.now()-lastSaidT<9000&&(nh===lastSaid||(nh.length>8&&(lastSaid.indexOf(nh)>=0||nh.indexOf(lastSaid)>=0)))){ _heardDrop("echo",meta); toast("…(that was my own voice)"); return; }
+  txt=_nameFix(txt);   // bot00: Phillip with two Ls, the name as bot00
   if(meta&&meta.soft&&!_bodyVet(txt,meta)) meta.soft=null;   // 0925 body sounds, signal 3 and the command veto (_bodyVet): every guard above has already run; a candidate that fails either is the person's turn below, exactly as before
   if(meta&&meta.soft){ _bodySound(txt,meta); sendTxtFrom(txt,meta); return; }   // 0925 body sounds (round 2): delivered as a sound THROUGH the one funnel, so a busy, paused or cooling creature queues it like any turn and every local command runs; only the "you:" line and the language evidence are skipped, as round 1 did
   _convLangSaw(detectedLang,txt,meta);
@@ -6188,7 +6202,7 @@ function _ctxLog(e,d){ var rt=(e==="ctx_stall"&&!!d&&d.n===1);
     return; }
   if(rt) _ctxRows1++; else _ctxRows++; try{ logEv(e,d); }catch(x){} }
 function _ctxRobot(){ try{ if(vtEngine==="fish"&&typeof fishConfigured==="function"&&fishConfigured()) return false;   // the same order speakNow picks in
-  if(vtEngine==="device"&&window.speechSynthesis) return false;
+  if(vtEngine!=="robot"&&window.speechSynthesis) return false;
   return !!(robotReady&&typeof meSpeak!=="undefined"&&meSpeak.stop&&meSpeak.canPlay&&meSpeak.canPlay()); }catch(e){ return false; } }
 function _ctxHush(){ try{if(typeof _imitationCtl!=="undefined"&&_imitationCtl)_imitationCtl.cancel("hush");}catch(e){} if(typeof _expressionSoundStop==="function")_expressionSoundStop(false,"hush"); _voiceGen++; _voiceActive=false; _voiceGuard=null; _voiceNote("cancelled"); _sayQ=null; _chainQ=[]; _chainBusy=false;   // queues first, as in silence(): meSpeak.stop() fires the killed line's callback synchronously
   try{ meSpeak.stop(); }catch(e){}
@@ -7491,7 +7505,7 @@ function _chainNext(){
     if(_chainQ[0]) fishPrefetch(_chainQ[0].t,_chainQ[0].emo,_chainQ[0].vc);       // the NEXT sentence synthesizes while this one plays — hides the fetch latency
     if(fishSpeak(t,emo,done,typeof _streamSaid!=="undefined"&&!_streamSaid,vc)){ try{ if(typeof meSpeak!=="undefined"&&meSpeak.stop) meSpeak.stop(); }catch(e){} return; }
   }
-  if(vtEngine==="device"&&window.speechSynthesis){ try{             // VOICE ENGINE: device voice keeps the sentence chain (onend drives the next)
+  if(vtEngine!=="robot"&&window.speechSynthesis){ try{             // the phone voice keeps the sentence chain (onend drives the next)
     if(typeof meSpeak!=="undefined"&&meSpeak.stop) meSpeak.stop();
     if(typeof vtGuardUnbacked==="function"&&vtGuardUnbacked(replyLang,done)) return;   // 0913: same rule on the streaming lane
     var du=vtUtter(t,emo,replyLang,vc); du.onend=done; du.onerror=function(){_voiceNote("failed");done();}; du.onstart=function(){ if(vg===_voiceGen){ _sayStart(-1); var _f=Date.now()+t.length*95/vSpeed/(vc?_vcSlow(vc):1)+1200; if(_f>speakingUntil){ speakingUntil=_f; _chainSU=_f; } } };   /* 0928 (tester mic-gap recheck): this lane speaks WITHOUT cancel(), so a line can wait in the synth's own queue behind a solo line (a drained thought, a stale-cut solo) and its floor above, dated when it was QUEUED, ran out before it finished: an 88-char thought then the 102-char long line at 68 ms a char opened the ear for 1.5 s of her own voice (84 ms: 4.5 s; fishgaptest DEVICE LONG). The floor is dated again here, at the real audio start, and is the chain's own (_chainSU) so its end still frees the ear at +750. */
@@ -9570,7 +9584,7 @@ function ensureBrainPanel(){ if(_brainPanel) return;
     /* CLOUD NOTES card (Brit 0721: the delete-me button, v3 parity with v2's MIND tab; 0726: stays the BOTTOM card, delete restyled muted) */
     +'<div id="bpData" style="margin-top:8px;background:#0a0f14;border:1px solid #1c2a33;border-radius:8px;padding:9px"><div style="color:#7fb;font:600 11px system-ui;letter-spacing:.08em;margin-bottom:4px">☁ CLOUD NOTES</div><div id="bpDataStat" style="color:#9ab;font:11px/1.6 system-ui;margin-bottom:6px"></div><button id="bpDataBtn" class="bpx" style="font-size:8px"></button></div>'
     +'</div>'   /* /bpPaneMind */
-    +'<div id="bpPaneVoice" style="display:none"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="bvEng" style="background:#0a0f14;color:#fff;border:1px solid #1c2a33;border-radius:8px;padding:7px;font:12px system-ui"><option value="robot">default bot00 voice</option><option value="device">device voice</option><option value="fish">🐟 fish voice</option></select><select id="bvSel" style="flex:1;min-width:150px;background:#0a0f14;color:#fff;border:1px solid #1c2a33;border-radius:8px;padding:7px;font:12px system-ui;display:none"></select><button id="bvTest" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:7px 13px;font:600 12px system-ui;cursor:pointer">▶ test</button></div>'
+    +'<div id="bpPaneVoice" style="display:none"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="bvEng" style="display:none;background:#0a0f14;color:#fff;border:1px solid #1c2a33;border-radius:8px;padding:7px;font:12px system-ui"><option value="robot">default bot00 voice</option><option value="device">device voice</option><option value="fish">🐟 fish voice</option></select><select id="bvSel" style="flex:1;min-width:150px;background:#0a0f14;color:#fff;border:1px solid #1c2a33;border-radius:8px;padding:7px;font:12px system-ui;display:none"></select><button id="bvTest" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:7px 13px;font:600 12px system-ui;cursor:pointer">▶ test</button></div>'
     +'<div style="margin-top:10px;font:12px system-ui"><label for="bvLang">Reply language </label><select id="bvLang" style="background:#0a0f14;color:#fff;border:1px solid #1c2a33;border-radius:8px;padding:7px"><option value="">Automatic</option></select><div id="bvLangNote" style="margin-top:6px;color:#91aaa0;font-size:11px"></div></div>'
     +'<div style="display:flex;gap:8px;align-items:center;margin-top:8px;font:12px system-ui;color:#9ab"><span>speed</span><button id="bvSlow" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px system-ui;cursor:pointer">−</button><span id="bvSpd" style="min-width:42px;text-align:center;color:#fff">1.0×</span><button id="bvFast" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px system-ui;cursor:pointer">+</button><span style="opacity:.65">how fast it talks</span></div>'
     +'<div style="display:flex;gap:8px;align-items:center;margin-top:8px;font:12px system-ui;color:#9ab"><span>volume</span><button id="bvQuiet" aria-label="quieter" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px system-ui;cursor:pointer">−</button><span id="bvVol" style="min-width:42px;text-align:center;color:#fff">100%</span><button id="bvLoud" aria-label="louder" style="background:#2a3540;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px system-ui;cursor:pointer">+</button><span id="bvVolHint" style="opacity:.65">how loud it sounds on this phone</span></div>'   /* 0928 volume (bench 0928 journal-1105 mic_cfg 18:03:32Z (11:03:32 local) echoCancellation:1) */
@@ -9783,9 +9797,9 @@ function ensureBrainPanel(){ if(_brainPanel) return;
     if(!vtUri){ var _eff=_bot00Voice(vtLang())||vtVoiceFor(vtLang()); if(_eff) vsel.value=_eff.voiceURI; }   /* K3 F4: this used to ASSIGN vtUri from the first option — which made an auto-pick look deliberate. The dropdown only SHOWS the effective voice; vtUri stays empty until a person picks a preferred timbre. A matching language voice may supersede an incompatible timbre. */
     }catch(e){} }
   function bvSync(){ try{ if(ve) ve.value=vtEngine; if(vsel) vsel.style.display=(vtEngine==="device")?"block":"none";
-    var fr=$("bvFishRow"); if(fr) fr.style.display=(vtEngine==="fish")?"block":"none";
+    var fr=$("bvFishRow"); if(fr) fr.style.display="none"; if(vsel) vsel.style.display="none";
     if($("bvFishKey")) $("bvFishKey").value=vtFish.key; if($("bvFishVoice")) $("bvFishVoice").value=vtFish.voice; if($("bvFishModel")) $("bvFishModel").value=vtFish.model; fishStatShow(); }catch(e){} }   // 1022: the last Fish answer, under the inputs
-  if(ve) ve.addEventListener("change",function(){ vtEngine=(this.value==="device"||this.value==="fish")?this.value:"robot"; vtSave(); bvPop(); bvSync(); if(vtEngine==="fish") fishPrime(); });   // the pick itself is the iOS unlock gesture
+  if(ve) ve.addEventListener("change",function(){ vtEngine="fish"; vtSave(); bvPop(); bvSync(); fishPrime(); });   // the pick itself is the iOS unlock gesture
   if(vsel) vsel.addEventListener("change",function(){ vtUri=this.value; vtSave(); });
   fishEditWatch($("bvFishKey")); fishEditWatch($("bvFishVoice")); if($("bvFishForm")) $("bvFishForm").addEventListener("submit",function(e){ e.preventDefault(); });   // 1026: only a person's typing or paste reaches the handlers below (FISH KEY AUTOFILL GUARD); the form exists to keep these fields apart from the page's password fields, never to submit
   if($("bvFishKey")) $("bvFishKey").addEventListener("change",function(){ if(!fishTake(this,"key",vtFish.key)) return; vtFish.key=fishClean(this.value); this.value=vtFish.key; fishKeyNo=0; vtSave(); fishVoiceChanged(); });   // 1022: every space and zero-width char out, not just the ends. 1026: a value the browser filled in is refused (fishTake)
@@ -13480,7 +13494,7 @@ function _softAsk(t){   // 0925 body sounds (round 2): a request that holds soft
   var soft=[], said=String(t).replace(/\u0002([^\u0002\u0003]*)\u0003/g,function(_m,w){ soft.push(w); return "\u0000"; }).replace(/ … \u0000/g,"\u0000").replace(/\u0000 … /g,"\u0000");
   said=said.split("\u0000").map(function(x){ return x.trim(); }).filter(Boolean).join(" … ");   // drainUser joined the queue on " … ": the separator next to a soft clip goes with it
   return {said:said, line:_softLine(soft)}; }
-function sendTxtFrom(t,meta){ t=String(t||"").trim(); if(!t) return;
+function sendTxtFrom(t,meta){ t=_nameFix(String(t||"").trim()); if(!t) return;
   if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isScold(t)){ try{ var _sd2=""; try{ _sd2=$("say").textContent||""; }catch(_s2){} GBReinforce.scold(_sd2); if(window.GBEyes) GBEyes.fx("scold"); if(window.GBDroid) GBDroid.play("sad"); }catch(_sc){} }   /* bot00: "stop that" is a telling-off (reinforce.js); the words still go to the brain */
   if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ GBDroid.hideSeek.start(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
   try{ _clearReplyRetry(); }catch(_hs){}   // 0916: new input retires any standing retry offer (guarded: this funnel is sliced on its own by several harnesses)
@@ -15626,21 +15640,15 @@ function roomHTML(){ var h="";
     h+='<button type="button" class="gbkWrow" id="gbkEyePick" aria-pressed="'+ePk+'"><span class="gbkTt"><b>let bot00 pick his camera</b></span><span style="margin-left:auto;color:'+(ePk?'#FFFFFF':'#7F93AB')+'">'+(ePk?'On':'Off')+'</span></button>'; }
   var vEng=g("bvEng"), vCur=vEng?String(vEng.value||""):"", vTxt="";
   if(vEng){ var oi=vEng.selectedIndex; vTxt=(oi>=0&&vEng.options[oi])?String(vEng.options[oi].text||""):""; }
-  h+=wRow("voice","sound","","voice",vTxt?esc(vTxt.slice(0,44)):"how your bot00 speaks");
+  var vSt=window.GBVoiceStyle?GBVoiceStyle.get():null;
+  h+=wRow("voice","sound","","voice",vSt?esc(vSt.gender+" · "+vSt.mood+" · "+vSt.accent):"how your bot00 speaks");
   if(W.open==="voice") h+='<div class="gbkWpane">'+
-    (vEng
-      ? '<div class="gbkWopts">'+[].slice.call(vEng.options).map(function(o){
-          return '<button type="button" class="gbkWopt'+(String(o.value)===vCur?" on":"")+'" data-veng="'+esc(String(o.value))+'">'+esc(String(o.text||o.value).slice(0,22))+'</button>'; }).join("")+'</div>'
-      : '<div class="gbkWnote">the voice picker loads with the brain panel. open it once from the hatch below.</div>')+
-    voiceStudio(vCur)+
+    voiceStudio()+
     /* 0928 volume (bench 0928 journal-1105 mic_cfg 18:03:32Z (11:03:32 local) echoCancellation:1): the host's own stepper, only when it exists. */
     (g("bvVol")?'<div class="gbkWnote">volume on this phone: <b id="gbkVolNow">'+esc(g("bvVol").textContent)+'</b></div>'+
       '<div class="gbkWnote" id="gbkVolMute" style="display:none;border-left:3px solid #FFB24D;padding-left:10px;color:#F0B35D"></div>'+
       '<div class="gbkWopts"><button type="button" class="gbkWbtn" data-gvol="bvQuiet">quieter</button><button type="button" class="gbkWbtn" data-gvol="bvLoud">louder</button></div>':'')+
-    /* 0908 (Brit): the Test voice button did nothing. The picker above is the host's own, and the
-       hand-off below reaches the full voice pane, so the real setting stays reachable. */
-    '<button type="button" class="gbkWrow" data-hand="voice" data-full="1"><span class="gbkIco" style="color:#7F93AB">'+px("go",3)+'</span>'+
-    '<span class="gbkTt"><b>open the voice panel</b><small>test it and pick it there, with a way back.</small></span></button></div>';
+    '</div>';
   /* 1109 NAME (Brit): the second door to the same writer. Save calls the host's setSelfName, the ONLY writer of
      goals.selfName (rebase, diary line, rollback on a failed save). Empty, or a name the cleaner empties, changes
      nothing; cancel closes the row. Shown from window._live, which a still-waking page does not have yet. */
@@ -15747,39 +15755,22 @@ window.addEventListener("pageshow",function(){ if(hostReady) ensureHost(); });
 /* bot00 VOICE STUDIO (Brain → Settings → voice): speed, tone, girl/boy, mood, and the voices this phone has.
    Speed is the app's vSpeed; tone, gender and mood live in GBVoiceStyle (voice-style.js). Tone, gender, mood
    and the voice list are for device voices; the robot voice has only speed. */
-function voiceStudio(eng){
+function voiceStudio(){
   var GS=window.GBVoiceStyle; if(!GS) return '';
   var st=GS.get(), sp=(typeof vSpeed==="number")?vSpeed:1, h='';
   var opt=function(attr,val,on,label){ return '<button type="button" class="gbkWopt'+(on?" on":"")+'" '+attr+'="'+esc(val).replace(/"/g,"&quot;")+'">'+esc(label)+'</button>'; };
-  h+='<div class="gbkWnote" style="margin-top:6px">speed <b id="gbkVsSpeedV">'+sp.toFixed(2)+'×</b></div>'+
+  var sec=function(t){ return '<div class="gbkWnote" style="margin-top:6px">'+t+'</div>'; };
+  h+=sec("voice")+'<div class="gbkWopts">'+opt("data-vgender","girl",st.gender==="girl","girl")+opt("data-vgender","boy",st.gender==="boy","boy")+'</div>';
+  h+=sec("mood")+'<div class="gbkWopts">'+GS.moods().map(function(m){ return opt("data-vmood",m.id,st.mood===m.id,m.id); }).join("")+'</div>';
+  h+=sec("accent")+'<div class="gbkWopts">'+GS.accents().map(function(a){ return opt("data-vaccent",a,st.accent===a,a); }).join("")+'</div>';
+  h+=sec('speed <b id="gbkVsSpeedV">'+GS.speedWord(sp)+'</b>')+
      '<input type="range" class="gbkRange" id="gbkVsSpeed" min="0.6" max="1.4" step="0.05" value="'+sp+'" aria-label="speaking speed">';
-  if(eng!=="device") return h+'<div class="gbkWnote">tone, voice and mood are for the phone voices. pick "device" above to use them.</div><button type="button" class="gbkWbtn" data-vtest="1">test the voice</button>';
-  h+='<div class="gbkWnote" style="margin-top:6px">tone <b id="gbkVsToneV">'+st.tone.toFixed(2)+'</b> <span style="color:#7F93AB">(1 = as the voice comes, 2 = highest)</span></div>'+
+  h+=sec('tone <b id="gbkVsToneV">'+GS.toneWord(st.tone)+'</b>')+
      '<input type="range" class="gbkRange" id="gbkVsTone" min="1" max="2" step="0.05" value="'+st.tone+'" aria-label="tone">';
-  h+='<div class="gbkWnote" style="margin-top:6px">voice</div><div class="gbkWopts">'+
-     opt("data-vgender","girl",st.gender==="girl","girl")+opt("data-vgender","boy",st.gender==="boy","boy")+opt("data-vgender","either",st.gender==="either","either")+'</div>';
-  h+='<div class="gbkWnote" style="margin-top:6px">mood</div><div class="gbkWopts">'+
-     GS.moods().map(function(m){ return opt("data-vmood",m.id,st.mood===m.id,m.id); }).join("")+'</div>';
-  var cur=(typeof vtUri==="string"&&vtUri)?vtUri:"", vs=(typeof vtVoices==="function")?vtVoices():[], dl="en";
-  try{ dl=_langBaseG(navigator.language||"en"); }catch(e){}
-  var list=vs.filter(function(v){ var b=_langBaseG(v.lang); return b==="en"||b===dl; })
-    .filter(function(v){ var k=GS.kindOf(v); return st.gender==="either"||!k||k==="kid"||k===st.gender||v.voiceURI===cur; })
-    .filter(function(v){ return !/novelty|bad news|good news|bells|bubbles|cellos|whisper|zarvox|trinoids|boing|organ|hysterical|jester|superstar|wobble|bahh|albert|fred|junior|ralph|kathy/i.test(v.name||""); })
-    .sort(function(a,b){ var r=function(v){ var k=GS.kindOf(v); return k==="kid"?0:(k===st.gender?1:(k?3:2)); }; return (r(a)-r(b))||(String(a.name)>String(b.name)?1:-1); })
-    .slice(0,40);
-  var tag=function(v){ var k=GS.kindOf(v); return k==="kid"?" · child":(k?" · "+k:""); };
-  h+='<div class="gbkWnote" style="margin-top:6px">voices on this phone ('+list.length+')</div><div class="gbkWopts">'+
-     opt("data-vuri","",!cur,"automatic")+
-     list.map(function(v){ var rg=String(v.lang||"").replace(/_/g,"-").split("-")[1]||""; rg=rg.toUpperCase()==="GB"?"UK":rg.toUpperCase();
-       return opt("data-vuri",v.voiceURI,v.voiceURI===cur,String(v.name||"").replace(/\s*\(.*$/,"").replace(/^(Microsoft|Google)\s+/,"").replace(/\s+Online$/,"").slice(0,22)+tag(v)+(rg?" · "+rg:"")); }).join("")+'</div>';
-  if(!list.length) h+='<div class="gbkWnote">this phone has not listed its voices yet. close and open this again in a moment.</div>';
   h+='<button type="button" class="gbkWbtn" data-vtest="1" style="margin-top:6px">test the voice</button>';
   return h; }
-function _langBaseG(l){ return String(l||"").toLowerCase().split(/[-_]/)[0]; }
-function voiceTest(){ var t="hi! i'm bot00. do you want to play with me?";
-  try{ if(typeof vtEngine!=="undefined"&&vtEngine==="device"&&window.speechSynthesis&&typeof vtDress==="function"){
-    var u=new SpeechSynthesisUtterance(t); vtDress(u,"happy"); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); return; } }catch(e){}
-  try{ if(typeof speak==="function") speak(t,"happy"); }catch(e){} }
+function voiceTest(){ try{ fishDead=false; fishFails=0; }catch(e){}   // a test press always asks the server voice again
+  try{ if(typeof silence==="function") silence(); if(typeof speak==="function") speak("hi! i'm bot00. do you want to play with me?","happy"); }catch(e){} }
 function hostSet(id,v,ev){ var e=g(id); if(!e) return false; e.value=v;
   try{ e.dispatchEvent(new Event(ev||"change",{bubbles:true})); }catch(_e){ try{ var x=document.createEvent("Event"); x.initEvent(ev||"change",true,true); e.dispatchEvent(x); }catch(_e2){} }
   return true; }
@@ -16002,11 +15993,10 @@ g("gbkBBody").addEventListener("click",function(e){
    setTimeout(function(){ renderBrainP(); },600); return; }
  if(c("#gbkLook")){ W.lookOpen=!W.lookOpen; renderBrainP(); return; }
  if(c("#gbkEyePick")){ try{ window._eyePickSet(!window.EYE_PICK); }catch(e){} renderBrainP(); var ep=g("gbkEyePick"); if(ep) ep.focus(); return; }   // 11-17: "let bot00 pick his camera", on or off (as #gbkLowPower)
- if((x=c("[data-vgender]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("gender",x.getAttribute("data-vgender")); renderBrainP(); return; }
+ if((x=c("[data-vgender]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("gender",x.getAttribute("data-vgender")); renderBrainP(); voiceTest(); return; }
+ if((x=c("[data-vaccent]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("accent",x.getAttribute("data-vaccent")); renderBrainP(); voiceTest(); return; }
  if((x=c("[data-vmood]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("mood",x.getAttribute("data-vmood")); renderBrainP(); voiceTest(); return; }
- if((x=c("[data-vuri]"))){ var vu=x.getAttribute("data-vuri")||null; try{ vtUri=vu; if(typeof vtSave==="function") vtSave(); var vs2=g("bvSel"); if(vs2&&vu) vs2.value=vu; }catch(e){} renderBrainP(); voiceTest(); return; }
  if(c("[data-vtest]")){ voiceTest(); return; }
- if((x=c("[data-veng]"))){ hostSet("bvEng",x.getAttribute("data-veng"),"change"); setTimeout(renderBrainP,120); return; }
  if((x=c("[data-gvol]"))){ kick(x.getAttribute("data-gvol")); var vn=g("gbkVolNow"), hv=g("bvVol"), vq=g("gbkVolMute"), hh=g("bvVolHint"), mu=!!(hh&&hh.getAttribute("data-muted")==="1"); if(vn&&hv) vn.textContent=hv.textContent; if(vq){ vq.textContent=mu?hh.textContent:""; vq.style.display=mu?"":"none"; } return; }   // 0928 volume: in place, no re-render while the test line plays; muted, the host's hint is mirrored here (0928 review: the host hint and #err are both behind this panel)
  /* 1117 RESET HIS BRAIN: tap one arms (W.rs), tap two on the red button asks the host. A tab that does not hold his memory
     shows the held screen instead, as upload a soul does. A refusal says so in place and stays armed for one more tap;
@@ -16041,8 +16031,8 @@ g("gbkBBody").addEventListener("click",function(e){
  });
 g("gbkBBody").addEventListener("input",function(e){
  var t=e.target, tv;
- if(t&&t.id==="gbkVsSpeed"){ tv=Math.max(0.6,Math.min(1.4,+t.value||1)); try{ vSpeed=tv; if(typeof vSpeedSave==="function") vSpeedSave(); }catch(_s){} var sv=g("gbkVsSpeedV"); if(sv) sv.textContent=tv.toFixed(2)+"×"; return; }
- if(t&&t.id==="gbkVsTone"){ if(window.GBVoiceStyle) GBVoiceStyle.set("tone",+t.value); var tl=g("gbkVsToneV"); if(tl) tl.textContent=(+t.value).toFixed(2); return; }
+ if(t&&t.id==="gbkVsSpeed"){ tv=Math.max(0.6,Math.min(1.4,+t.value||1)); try{ vSpeed=tv; if(typeof vSpeedSave==="function") vSpeedSave(); }catch(_s){} var sv=g("gbkVsSpeedV"); if(sv) sv.textContent=window.GBVoiceStyle?GBVoiceStyle.speedWord(tv):tv.toFixed(2); return; }
+ if(t&&t.id==="gbkVsTone"){ if(window.GBVoiceStyle) GBVoiceStyle.set("tone",+t.value); var tl=g("gbkVsToneV"); if(tl) tl.textContent=GBVoiceStyle.toneWord(+t.value); return; }
  if(e.target&&e.target.id==="gbkCsDial"&&!e.target.disabled){
    W.dialMoved=true; hostSet("csDial",e.target.value,"input"); syncBrainDial();
  } });

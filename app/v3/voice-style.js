@@ -1,26 +1,30 @@
 /* bot00 VOICE STYLE: the knobs in Brain → Settings → voice.
-   tone   how high the voice is lifted (1 = the voice as it comes, 2 = the most a phone allows)
-   gender which kind of device voice is picked automatically: "girl", "boy" or "either"
-   mood   a baseline on top of the reply's own emotion: cheerful, calm, sleepy, silly, shy
-   Speed is the app's existing vSpeed (saved in pb2_voice), so every timing that already
-   reads vSpeed stays right. Stored in localStorage "bot00_vstyle". Device voices only:
-   the robot voice and Fish use their own settings. */
+   gender "girl" or "boy"            mood   cheerful, calm, sleepy, silly, shy, excited, sad
+   accent american, english, ...     tone   1 (low and warm) to 2 (high and sparkly)
+   Speed is the app's existing vSpeed (saved in pb2_voice), so every timing that already reads vSpeed
+   stays right. All of it is sent with each line to the server voice (/api/voice), which turns it into
+   directions for the speech model. The pitch/rate numbers below are only for the phone's own voice,
+   the stand-in when the server voice cannot answer. Stored in localStorage "bot00_vstyle". */
 (function () {
   var KEY = "bot00_vstyle";
-  var DEF = { tone: 1.6, gender: "either", mood: "cheerful" };
+  var DEF = { tone: 1.6, gender: "girl", mood: "cheerful", accent: "american" };
+  var ACCENTS = ["american", "english", "australian", "italian", "russian", "greek", "german", "spanish"];   // the same list as server/voice.mjs
   var MOODS = {
     cheerful: { p: 1.04, r: 1.0, v: 1, say: "happy and bright" },
     calm: { p: 0.97, r: 0.9, v: 1, say: "gentle and slow" },
     sleepy: { p: 0.92, r: 0.8, v: 0.85, say: "slow and dozy" },
     silly: { p: 1.12, r: 1.06, v: 1, say: "squeaky and bouncy" },
-    shy: { p: 1.02, r: 0.88, v: 0.75, say: "quiet and careful" }
+    shy: { p: 1.02, r: 0.88, v: 0.75, say: "quiet and careful" },
+    excited: { p: 1.1, r: 1.08, v: 1, say: "full of energy" },
+    sad: { p: 0.94, r: 0.86, v: 0.85, say: "small and blue" }
   };
   var st = Object.assign({}, DEF);
   try {
     var j = JSON.parse(localStorage.getItem(KEY) || "null");
     if (j) {
       if (typeof j.tone === "number" && isFinite(j.tone)) st.tone = Math.max(1, Math.min(2, j.tone));
-      if (j.gender === "girl" || j.gender === "boy" || j.gender === "either") st.gender = j.gender;
+      if (j.gender === "girl" || j.gender === "boy") st.gender = j.gender;
+      if (ACCENTS.indexOf(j.accent) >= 0) st.accent = j.accent;
       if (MOODS[j.mood]) st.mood = j.mood;
     }
   } catch (e) {}
@@ -47,7 +51,7 @@
   function genderScore(v) {
     var k = kindOf(v);
     if (k === "kid") return 10;
-    if (st.gender === "either" || !k) return 0;
+    if (!k) return 0;
     return k === st.gender ? 6 : -6;
   }
   function mood() { return MOODS[st.mood] || MOODS.cheerful; }
@@ -56,12 +60,16 @@
     get: function () { return Object.assign({}, st); },
     set: function (k, v) {
       if (k === "tone") { v = +v; if (isFinite(v)) st.tone = Math.max(1, Math.min(2, v)); }
-      else if (k === "gender" && (v === "girl" || v === "boy" || v === "either")) st.gender = v;
+      else if (k === "gender" && (v === "girl" || v === "boy")) st.gender = v;
+      else if (k === "accent" && ACCENTS.indexOf(v) >= 0) st.accent = v;
       else if (k === "mood" && MOODS[v]) st.mood = v;
       else return false;
       save(); return true;
     },
     moods: function () { return Object.keys(MOODS).map(function (k) { return { id: k, say: MOODS[k].say }; }); },
+    accents: function () { return ACCENTS.slice(); },
+    speedWord: function (v) { v = +v || 1; return v < 0.72 ? "very slow" : v < 0.92 ? "slow" : v < 1.1 ? "natural" : v < 1.28 ? "quick" : "fast"; },   // the same steps the server turns into a pace
+    toneWord: function (t) { t = +t || 1.6; return t < 1.25 ? "low and warm" : t < 1.5 ? "middle" : t < 1.8 ? "bright" : "high and sparkly"; },
     mood: mood,
     kindOf: kindOf,
     genderScore: genderScore,

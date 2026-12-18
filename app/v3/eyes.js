@@ -1,5 +1,5 @@
 /* bot00 EYES — smooth, expressive companion-bot eyes drawn at full screen resolution.
-   Two glowing white shapes on black, with Pixar-style pupils (a dark pupil and two highlights) that
+   Two glowing white shapes on black, with small, simple pupils (a dark dot and one glint) that
    follow the gaze and grow or shrink with feeling. Every shape value rides a spring, so moves overshoot and settle
    (squash and stretch, anticipation, follow-through) instead of snapping.
 
@@ -134,16 +134,15 @@
     c.save();
     var rad = Math.min(w, h) * clamp(e.r.v, 0.05, 0.5);
     c.fillStyle = "#fff"; rr(c, x0, y0, w, h, rad); c.fill();
-    // pupil: follows the gaze inside the eye, two highlights (Pixar style)
-    var pr = Math.min(w, h * 1.1) * 0.3 * clamp(e.p.v, 0.5, 1.5);
+    // pupil: a small dot that follows the gaze, one glint; its size changes only a little with feeling
+    var pr = Math.min(w, h * 1.1) * 0.2 * (1 + (clamp(e.p.v, 0.5, 1.5) - 1) * 0.4);
     if (h > m.eh * 0.2 && pr > 2) {
       var mx = Math.max(0, w / 2 - pr * 1.05), my = Math.max(0, h / 2 - pr * 1.05);
       var px = cx + clamp(e.x.v / 0.45, -1, 1) * mx * 0.85, py = cy + clamp(e.y.v / 0.4, -1, 1) * my * 0.7 + h * 0.04;
       c.save(); rr(c, x0, y0, w, h, rad); c.clip();
       c.fillStyle = "#0b0c14"; c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#fff";
-      c.beginPath(); c.arc(px - pr * 0.36, py - pr * 0.38, pr * 0.3, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(px + pr * 0.34, py + pr * 0.32, pr * 0.12, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(px - pr * 0.34, py - pr * 0.36, pr * 0.2, 0, Math.PI * 2); c.fill();   // one small glint
       c.restore();
     }
     c.globalCompositeOperation = "destination-out";
