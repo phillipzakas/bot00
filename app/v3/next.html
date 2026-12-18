@@ -103,7 +103,7 @@
   <div id="wgName" style="font-family:'Press Start 2P',monospace;font-size:13px;color:#cfc3ff;text-align:center;line-height:2">your creature is sleeping</div>
   <div id="wgIntro" hidden><p>bot00 is an AI robot that wakes in any browser and can take over any body you connect it to. <a href="/start" target="_blank" rel="noopener">Buy a body</a></p><p>It learns everything from scratch. The more time you spend with it, the more it becomes itself.</p></div>
   <div id="wgMotion" hidden>It will ask to feel your phone's motion. Tap Allow.</div><!-- 1129 (UI audit P1-1/P1-2): the iPhone motion prompt comes straight after the Wake tap (ensureIMU), so a new visitor on an iPhone reads what it is first. Shown by _wgRefresh only on the fresh welcome, and only where the browser will ask (wgMotionAsks) -->
-  <button id="wgWake" style="font-family:'Press Start 2P',monospace;font-size:14px;padding:16px 26px;border-radius:9px;border:0;background:#2a2a52;color:#7CFC9E">&#9654; wake up</button>
+  <button id="wgWake" style="font-family:'Press Start 2P',monospace;font-size:14px;padding:16px 26px;border-radius:9px;border:0;background:#2a2a52;color:#7CFC9E">Wakey Wakey, bot00!</button>
   <button id="wgCodeOpen" hidden type="button" aria-expanded="false" aria-controls="wgCodeSlot">Have a pass? Enter it here</button>
   <div id="wgCodeSlot" hidden></div>
   <a id="wgMove" hidden href="/move">Move my existing bot00</a>
@@ -15626,7 +15626,7 @@ function bootOwned(){
         try{ _eOut=(localStorage.pb_energy_out==="1"&&!_wgCreditReady); }catch(e){}
         $("wgIntro").hidden=!_freshWelcome;
         $("wgName").textContent=_eOut?"out of brain credits. wake him to talk on his free brain, or top up":(_freshWelcome?"Wake your bot00":((_live.goals&&_live.goals.owner)?("asleep, dreaming of "+_live.goals.owner):(WELCOME_BENCH?"your bot00 is sleeping":"your creature is sleeping")));
-        if(_freshWelcome) $("wgWake").textContent="Wake bot00 \u00b7 free";   // 1129 (UI audit P1-1): the button carries the Shopify page's "WAKE YOUR BOT00 · FREE" promise (true: no code is needed to wake; a new phone talks on its starter gift, then the free brain)
+        $("wgWake").textContent="Wakey Wakey, bot00!";   /* bot00: one button label for every visit */   // 1129 (UI audit P1-1): the button carries the Shopify page's "WAKE YOUR BOT00 · FREE" promise (true: no code is needed to wake; a new phone talks on its starter gift, then the free brain)
         try{ var _wgm=$("wgMotion"); if(_wgm) _wgm.hidden=!(_freshWelcome&&wgMotionAsks()); }catch(_wm){}   // 1129: the motion line, where the Wake tap will raise the iPhone motion prompt
       };
       _wgRefresh();
@@ -17571,6 +17571,10 @@ body.gbkWake #landing{padding-top:76px!important}
 #gbtg{padding-top:76px!important}
 @media(max-height:550px){#deskPop{padding-top:76px!important}}
 @media(max-width:400px){#landing .gb-entry-nav,#wakeGate .gb-entry-nav,#deskPop .gb-entry-nav,#gbtg .gb-entry-nav{left:20px;right:20px}}
+/* bot00 landing: only the creature's eyes and the wake button. The elements stay in the page (the boot code
+   writes into them) but nothing else shows: no top bar links, no explainer, no pass/move/adopt links. */
+#wakeGate .gb-entry-nav,#wakeGate #wgIntro,#wakeGate #wgMotion,#wakeGate #wgCodeOpen,#wakeGate #wgCodeSlot,#wakeGate #wgMove,#wakeGate #wgAdopt{display:none!important}
+#wakeGate #wgName{font-size:0!important;line-height:0!important;color:transparent!important}
 
 </style>
 <!-- GB-ENTRY-0909-END -->
