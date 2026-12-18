@@ -196,10 +196,12 @@
 
 <!-- LOAD ORDER MATTERS: prompts.js before soul.js (S()/buildSystem reference CONSTITUTION/DREAM_SYS). -->
 <script src="/trim-store.js?v=1016"></script>
-<script src="/v3/prompts.js?v=1130-ownmoves" onerror="window.__loadErr=(window.__loadErr||'')+'prompts.js '"></script>
+<script src="/v3/prompts.js?v=1218a" onerror="window.__loadErr=(window.__loadErr||'')+'prompts.js '"></script>
 <script src="/v3/expression.js?v=1015-open"></script>
 <script src="/v3/welcome-cue.js?v=1217b"></script>
-<script src="/v3/eyes.js?v=1217a"></script>
+<script src="/v3/eyes.js?v=1218a"></script>
+<script src="/v3/voice-style.js?v=1218a"></script>
+<script src="/v3/reinforce.js?v=1218a"></script>
 <script src="/v3/droid.js?v=1217a"></script>
 <script src="/v3/visual-memory.js?v=1217b"></script>
 <script src="/v3/visual-memory-ui.js?v=1217b"></script>
@@ -1500,7 +1502,7 @@ function vtSave(){ try{ localStorage.setItem("pb2_voicetest",JSON.stringify({eng
 /* bot00 VOICE: a small, peppy companion. The default is the phone's own natural voice (not the meSpeak robot), the
    best-sounding English one it has, lifted in pitch and a little quicker. Moved over once for every creature; a person
    can still pick Robot, another device voice or Fish in the brain panel and that choice stays. */
-var BOT00_VOICE_PITCH=1.75, BOT00_VOICE_RATE=1.1, BOT00_KID_PITCH=1.15;   /* bot00: sounds like an 8-year-old. A real child voice (Microsoft Ana) gets a light lift; an adult voice is raised a lot */
+var BOT00_VOICE_PITCH=1.6, BOT00_VOICE_RATE=0.88, BOT00_KID_PITCH=1.15;   /* rate 0.88 (was 1.1, "speaks too quickly"); tone, gender and mood: GBVoiceStyle (voice-style.js), set in Brain → Settings → voice */   /* bot00: sounds like an 8-year-old. A real child voice (Microsoft Ana) gets a light lift; an adult voice is raised a lot */
 function _isKidVoice(v){ return !!v&&/\b(ana|child|kid)\b/i.test(String(v.name||"")); }
 try{ if(localStorage.getItem("bot00_voice")!=="1"&&window.speechSynthesis){ if(vtEngine==="robot") vtEngine="device"; localStorage.setItem("bot00_voice","1"); vtSave(); } }catch(e){}
 function _bot00Voice(lang){ try{
@@ -1510,7 +1512,7 @@ function _bot00Voice(lang){ try{
     if(l.indexOf("en")!==0) continue;
     var sc=0;
     if(/premium|enhanced|neural|natural/i.test(n)) sc+=4;
-    if(_isKidVoice(v)) sc+=10;   // a real child voice beats any adult one
+    try{ sc+=(window.GBVoiceStyle?GBVoiceStyle.genderScore(v):(_isKidVoice(v)?10:0)); }catch(_gs){}   // a real child voice beats any adult one; then the chosen girl/boy voice
     if(/\b(samantha|ava|zoe|allison|nicky|karen|tessa|moira|aria|jenny|michelle|emma)\b|google us english|google uk english female/i.test(n)) sc+=3;
     if(l==="en-us") sc+=1;
     if(/novelty|bad news|good news|bells|bubbles|cellos|whisper|zarvox|trinoids|boing|organ|hysterical|jester|superstar|albert|fred|junior|ralph|kathy|wobble|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(n)) sc-=6;
@@ -1674,7 +1676,9 @@ function vtDress(u,emo,replyLang){
     if(arguments[3]) _vcDevice(u,arguments[3]);   // 1117 ?voicectl=1: the reply's voice field on top of the emotion preset (see VOICE_CTL)
     var lang=vtLang(replyLang), picked=vtVoiceObj(), vo=(picked&&(!lang||_langBase(picked.lang)===_langBase(lang)))?picked:(_bot00Voice(lang)||vtVoiceFor(lang));
     if(!vo&&picked&&!picked.lang) vo=picked;
-    u.pitch=Math.min(2,u.pitch*(_isKidVoice(vo)?BOT00_KID_PITCH:BOT00_VOICE_PITCH)); u.rate=Math.min(2,u.rate*BOT00_VOICE_RATE);   // bot00: an 8-year-old kid
+    var _GS=window.GBVoiceStyle;   // bot00: an 8-year-old kid; tone, mood from Brain → Settings → voice
+    u.pitch=Math.min(2,u.pitch*(_GS?_GS.pitchFor(vo):(_isKidVoice(vo)?BOT00_KID_PITCH:BOT00_VOICE_PITCH))); u.rate=Math.max(0.5,Math.min(2,u.rate*BOT00_VOICE_RATE*(_GS?_GS.rateFor():1)));
+    try{ if(_GS&&_GS.volumeFor()<1) u.volume=(typeof u.volume==="number"?u.volume:1)*_GS.volumeFor(); }catch(_gv){}
     if(vo){ u.voice=vo; if(vo.lang) u.lang=vo.lang; return u; }
     // Android fail-safe: no unsupported tag; unenumerated voices may use only the device locale.
     if(lang&&_langBase(lang)===_langBase(_devLang())&&!vtVoices().length) u.lang=lang;
@@ -6086,7 +6090,7 @@ function drawFace(t){ scheduleFace();
   if(!window._wakeGateUp){ cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.imageSmoothingEnabled=false; cx.drawImage(px,0,0,PW,PH,0,0,W,H);
     /* bot00 EYES: smooth white companion-bot eyes at full resolution (eyes.js) */
     if(window.GBEyes&&!(typeof _ds!=="undefined"&&_ds)){ try{ var _dz=window.GBDroid&&GBDroid.dozing(), _hs=window.GBDroid&&GBDroid.hideSeek.state();
-      GBEyes.draw(cx,W,H,{emo:_fe, valence:moodCur.v, energy:moodCur.e, think:_think, looking:_looking, listen:_lis, shake:shakeCur,
+      GBEyes.draw(cx,W,H,{emo:_fe, valence:Math.max(-1,Math.min(1,moodCur.v+(window.GBReinforce?GBReinforce.boost():0))), energy:moodCur.e, think:_think, looking:_looking, listen:_lis, shake:shakeCur,
         closed:!!(paused||dreaming||_dz), zzz:!!(dreaming||_dz||paused), sleepy:!!(window.GBDroid&&GBDroid.batteryLow()), sneaky:!!(_hs&&_hs.phase==="hidden"),
         gaze:_gd?{x:Math.max(-1,Math.min(1,(_lt.x-0.5)*2)),y:Math.max(-1,Math.min(1,(_lt.y-0.5)*2)),w:_gd}:null}, t); }catch(_ge){} } } }   /* 1109 (review D-02): the full-screen wake screen (window._wakeGateUp) covers this canvas, so the copy to the screen is skipped behind it. Everything above still runs every frame (easing, blink, stars, sparks, the dream handoff, the paint into px) and scheduleFace is untouched: no timer, nothing paused. The Wake tap copies px across itself (see wgWake), so the canvas holds the newest frame the moment the screen goes, in low power too. */
 var _msCtx=null, _voiceToasted=false;                                                    // meSpeak's private-ctx handle + once-per-return "tap to wake my voice" latch
@@ -13477,6 +13481,7 @@ function _softAsk(t){   // 0925 body sounds (round 2): a request that holds soft
   said=said.split("\u0000").map(function(x){ return x.trim(); }).filter(Boolean).join(" … ");   // drainUser joined the queue on " … ": the separator next to a soft clip goes with it
   return {said:said, line:_softLine(soft)}; }
 function sendTxtFrom(t,meta){ t=String(t||"").trim(); if(!t) return;
+  if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isScold(t)){ try{ var _sd2=""; try{ _sd2=$("say").textContent||""; }catch(_s2){} GBReinforce.scold(_sd2); if(window.GBEyes) GBEyes.fx("scold"); if(window.GBDroid) GBDroid.play("sad"); }catch(_sc){} }   /* bot00: "stop that" is a telling-off (reinforce.js); the words still go to the brain */
   if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ GBDroid.hideSeek.start(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
   try{ _clearReplyRetry(); }catch(_hs){}   // 0916: new input retires any standing retry offer (guarded: this funnel is sliced on its own by several harnesses)
   _languagePerson(t,meta);
@@ -14497,6 +14502,10 @@ function bootOwned(){
     pushTouch(e.clientX,e.clientY);                            // [Task B] record WHERE — feeds the sensor snapshot, read at loop speed (never a reflex)
     var _tn=Date.now(); if(_tn-tapReflexT<400) fireReflex("tap2"); tapReflexT=_tn; fireReflex("tap");   // [P3] touch reflexes: every tap + <400ms double-tap (after the button-guard; separate from the think-coalesce)
     if(typeof window!=="undefined"&&window._wakeGateUp) return;   // 1109: a touch on the wake screen (a finger reaching for Wake) is not petting: no tap think and no 5 s coalesce spent. Sparks and the touch reflexes above stay as they were
+    /* bot00 PETTING: a tap is a pat, praise like petting a puppy. Happy squint and chirp at once, a glow of
+       happiness on the eyes, and a note of what it had just said (reinforce.js) that the brain reads. */
+    try{ if(window.GBReinforce&&!tapCountingContext()){ var _said=""; try{ _said=$("say").textContent||""; }catch(_sd){} GBReinforce.pet(_said); emotion="happy";
+      if(window.GBEyes) GBEyes.fx("pet"); if(window.GBDroid&&_tn-(window._petChirpT||0)>1800){ window._petChirpT=_tn; GBDroid.play("happy"); } } }catch(_pt){}
     /*TAPSTOP{*/if(typeof _tsDown==="function") _tsDown(e);   /* 1129 TAP STOP (?tapstop=1 only): a finger on his face during a walk; its lift decides (see _tsUp) *//*}TAPSTOP*/
     /* TAP-BURST GROUPING (Brit 0703 walk: the think fired on tap ONE, so a double-tap read as single —
        "yes" instant, "no" only by luck). In a COUNTING moment, settle 350ms after the LAST tap, then
@@ -14507,7 +14516,7 @@ function bootOwned(){
     if(_tapGrpT) clearTimeout(_tapGrpT);
     _tapGrpT=setTimeout(function(){ var n=_tapGrp.length, rgs=_tapGrp.slice(), _lt0=lastTapT; _tapGrp=[]; _tapGrpT=null;   // 1129: _lt0, the coalesce clock before this tap (a tap kept for after a walk's turn gives it back, see _tapPendKeep)
       if(Date.now()-lastTapT>5000){ lastTapT=Date.now(); if(typeof _lbPerson==="function") _lbPerson();   // 11-30 A3: a tap ends a local brain's wait, so this tap's turn tries at once
-        var uniq=rgs.filter(function(v,i,a){ return a.indexOf(v)===i; }).join(", "), _cnt=tapCountingContext(), _c0=callsSinceBoot, _tev=n===1?("a finger tapped your screen face once, at the "+rgs[0]):(_cnt?(n+" quick taps on your screen face ("+uniq+") — a deliberate pattern; the count matters"):("a few quick taps on your screen face ("+uniq+")"));   // only FRAME it as a count when a counting game is actually live (Brit 0703 walk: unprompted "I felt five taps" nagging). 1129: the words, byte for byte as they were, held in _tev so a tap refused during a walk can be kept (_c0: a turn that goes out counts one)
+        var uniq=rgs.filter(function(v,i,a){ return a.indexOf(v)===i; }).join(", "), _cnt=tapCountingContext(), _c0=callsSinceBoot, _tev=_cnt?(n===1?("a finger tapped your screen face once, at the "+rgs[0]):(n+" quick taps on your screen face ("+uniq+") — a deliberate pattern; the count matters")):(n===1?("your person tapped your screen face, at the "+rgs[0]+": a pat, like petting a puppy. that is praise for what you were just doing or saying. it feels good: be happy, and do more of what earned it."):("your person gave you a few pats on your screen face ("+uniq+"): petting, praise for what you were just doing. it feels really good: be happy, and do more of what earned it."));   // bot00: outside a counting game a tap is praise (reinforce.js)   // only FRAME it as a count when a counting game is actually live (Brit 0703 walk: unprompted "I felt five taps" nagging). 1129: the words, byte for byte as they were, held in _tev so a tap refused during a walk can be kept (_c0: a turn that goes out counts one)
         /*FLEX-TICKS{*/if(inFlight&&typeof _flexYield==="function") _flexYield("tick","tap");   /* 1109: an armed tick gives way to a touch, as to words *//*}FLEX-TICKS*/think(_tev,"event"); if(typeof _tapPendKeep==="function") _tapPendKeep(_tev,_lt0,_c0); } },tapCountingContext()?350:0); }   // coalesce touch-thinks to 5s (audit: 1.5s allowed ~1100 calls/hr under sustained petting). 1129: refused while a turn is out during a walk or spin, the tap waits for that turn (_tapPendKeep)
     if(x.closest&&x.closest("#err")){ _errHold={t:_tn,x:e.clientX,y:e.clientY,id:e.pointerId,go:_tapBurst}; return; }   // 1109 garage: on the error line the think waits for the finger to lift, so a long press can select and copy the line before a think empties it. Sparks, the touch record and the reflexes above already ran: it is still a pet
     _tapBurst(); },{passive:true});   // 1109 garage: anywhere else the grouping starts at the pointerdown, as before
@@ -15093,6 +15102,7 @@ body.gbkHand #brainPanel,body.gbkHandFull #brainPanel{padding-top:calc(66px + en
 .gbkRuleX:active{color:#05070D;background:#FFFFFF}
 #gbkNameIn{font-family:inherit;font-size:16px;padding:10px 12px;background:#05070D;color:#FFFFFF;border:1px solid rgba(120,160,200,.4);border-radius:0;width:100%;box-sizing:border-box}   /* 16px: iOS zooms the page into any smaller field */
 .gbkWopt{font-family:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:11px 15px;border:1px solid rgba(120,160,200,.22);color:#FFFFFF;background:transparent;min-height:44px;cursor:pointer}
+.gbkRange{width:100%;margin:4px 0 8px;accent-color:#FFFFFF;height:28px}
 .gbkWopt.on{background:#FFFFFF;border-color:#FFFFFF;color:#171717}
 .gbkIn{flex:1;min-width:0;background:#16202A;border:1px solid rgba(120,160,200,.22);color:#FFFFFF;font-family:inherit;font-size:14px;padding:11px;min-height:44px}
 .gbkLink{font-family:inherit;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:none;border:0;padding:6px 0;color:#FFFFFF;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -15622,6 +15632,7 @@ function roomHTML(){ var h="";
       ? '<div class="gbkWopts">'+[].slice.call(vEng.options).map(function(o){
           return '<button type="button" class="gbkWopt'+(String(o.value)===vCur?" on":"")+'" data-veng="'+esc(String(o.value))+'">'+esc(String(o.text||o.value).slice(0,22))+'</button>'; }).join("")+'</div>'
       : '<div class="gbkWnote">the voice picker loads with the brain panel. open it once from the hatch below.</div>')+
+    voiceStudio(vCur)+
     /* 0928 volume (bench 0928 journal-1105 mic_cfg 18:03:32Z (11:03:32 local) echoCancellation:1): the host's own stepper, only when it exists. */
     (g("bvVol")?'<div class="gbkWnote">volume on this phone: <b id="gbkVolNow">'+esc(g("bvVol").textContent)+'</b></div>'+
       '<div class="gbkWnote" id="gbkVolMute" style="display:none;border-left:3px solid #FFB24D;padding-left:10px;color:#F0B35D"></div>'+
@@ -15733,6 +15744,42 @@ function syncBrainDial(){
 }
 window.addEventListener("pagehide",function(){ if(dialObserver){ dialObserver.disconnect(); dialObserver=null; } });
 window.addEventListener("pageshow",function(){ if(hostReady) ensureHost(); });
+/* bot00 VOICE STUDIO (Brain → Settings → voice): speed, tone, girl/boy, mood, and the voices this phone has.
+   Speed is the app's vSpeed; tone, gender and mood live in GBVoiceStyle (voice-style.js). Tone, gender, mood
+   and the voice list are for device voices; the robot voice has only speed. */
+function voiceStudio(eng){
+  var GS=window.GBVoiceStyle; if(!GS) return '';
+  var st=GS.get(), sp=(typeof vSpeed==="number")?vSpeed:1, h='';
+  var opt=function(attr,val,on,label){ return '<button type="button" class="gbkWopt'+(on?" on":"")+'" '+attr+'="'+esc(val).replace(/"/g,"&quot;")+'">'+esc(label)+'</button>'; };
+  h+='<div class="gbkWnote" style="margin-top:6px">speed <b id="gbkVsSpeedV">'+sp.toFixed(2)+'×</b></div>'+
+     '<input type="range" class="gbkRange" id="gbkVsSpeed" min="0.6" max="1.4" step="0.05" value="'+sp+'" aria-label="speaking speed">';
+  if(eng!=="device") return h+'<div class="gbkWnote">tone, voice and mood are for the phone voices. pick "device" above to use them.</div><button type="button" class="gbkWbtn" data-vtest="1">test the voice</button>';
+  h+='<div class="gbkWnote" style="margin-top:6px">tone <b id="gbkVsToneV">'+st.tone.toFixed(2)+'</b> <span style="color:#7F93AB">(1 = as the voice comes, 2 = highest)</span></div>'+
+     '<input type="range" class="gbkRange" id="gbkVsTone" min="1" max="2" step="0.05" value="'+st.tone+'" aria-label="tone">';
+  h+='<div class="gbkWnote" style="margin-top:6px">voice</div><div class="gbkWopts">'+
+     opt("data-vgender","girl",st.gender==="girl","girl")+opt("data-vgender","boy",st.gender==="boy","boy")+opt("data-vgender","either",st.gender==="either","either")+'</div>';
+  h+='<div class="gbkWnote" style="margin-top:6px">mood</div><div class="gbkWopts">'+
+     GS.moods().map(function(m){ return opt("data-vmood",m.id,st.mood===m.id,m.id); }).join("")+'</div>';
+  var cur=(typeof vtUri==="string"&&vtUri)?vtUri:"", vs=(typeof vtVoices==="function")?vtVoices():[], dl="en";
+  try{ dl=_langBaseG(navigator.language||"en"); }catch(e){}
+  var list=vs.filter(function(v){ var b=_langBaseG(v.lang); return b==="en"||b===dl; })
+    .filter(function(v){ var k=GS.kindOf(v); return st.gender==="either"||!k||k==="kid"||k===st.gender||v.voiceURI===cur; })
+    .filter(function(v){ return !/novelty|bad news|good news|bells|bubbles|cellos|whisper|zarvox|trinoids|boing|organ|hysterical|jester|superstar|wobble|bahh|albert|fred|junior|ralph|kathy/i.test(v.name||""); })
+    .sort(function(a,b){ var r=function(v){ var k=GS.kindOf(v); return k==="kid"?0:(k===st.gender?1:(k?3:2)); }; return (r(a)-r(b))||(String(a.name)>String(b.name)?1:-1); })
+    .slice(0,40);
+  var tag=function(v){ var k=GS.kindOf(v); return k==="kid"?" · child":(k?" · "+k:""); };
+  h+='<div class="gbkWnote" style="margin-top:6px">voices on this phone ('+list.length+')</div><div class="gbkWopts">'+
+     opt("data-vuri","",!cur,"automatic")+
+     list.map(function(v){ var rg=String(v.lang||"").replace(/_/g,"-").split("-")[1]||""; rg=rg.toUpperCase()==="GB"?"UK":rg.toUpperCase();
+       return opt("data-vuri",v.voiceURI,v.voiceURI===cur,String(v.name||"").replace(/\s*\(.*$/,"").replace(/^(Microsoft|Google)\s+/,"").replace(/\s+Online$/,"").slice(0,22)+tag(v)+(rg?" · "+rg:"")); }).join("")+'</div>';
+  if(!list.length) h+='<div class="gbkWnote">this phone has not listed its voices yet. close and open this again in a moment.</div>';
+  h+='<button type="button" class="gbkWbtn" data-vtest="1" style="margin-top:6px">test the voice</button>';
+  return h; }
+function _langBaseG(l){ return String(l||"").toLowerCase().split(/[-_]/)[0]; }
+function voiceTest(){ var t="hi! i'm bot00. do you want to play with me?";
+  try{ if(typeof vtEngine!=="undefined"&&vtEngine==="device"&&window.speechSynthesis&&typeof vtDress==="function"){
+    var u=new SpeechSynthesisUtterance(t); vtDress(u,"happy"); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); return; } }catch(e){}
+  try{ if(typeof speak==="function") speak(t,"happy"); }catch(e){} }
 function hostSet(id,v,ev){ var e=g(id); if(!e) return false; e.value=v;
   try{ e.dispatchEvent(new Event(ev||"change",{bubbles:true})); }catch(_e){ try{ var x=document.createEvent("Event"); x.initEvent(ev||"change",true,true); e.dispatchEvent(x); }catch(_e2){} }
   return true; }
@@ -15955,6 +16002,10 @@ g("gbkBBody").addEventListener("click",function(e){
    setTimeout(function(){ renderBrainP(); },600); return; }
  if(c("#gbkLook")){ W.lookOpen=!W.lookOpen; renderBrainP(); return; }
  if(c("#gbkEyePick")){ try{ window._eyePickSet(!window.EYE_PICK); }catch(e){} renderBrainP(); var ep=g("gbkEyePick"); if(ep) ep.focus(); return; }   // 11-17: "let bot00 pick his camera", on or off (as #gbkLowPower)
+ if((x=c("[data-vgender]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("gender",x.getAttribute("data-vgender")); renderBrainP(); return; }
+ if((x=c("[data-vmood]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("mood",x.getAttribute("data-vmood")); renderBrainP(); voiceTest(); return; }
+ if((x=c("[data-vuri]"))){ var vu=x.getAttribute("data-vuri")||null; try{ vtUri=vu; if(typeof vtSave==="function") vtSave(); var vs2=g("bvSel"); if(vs2&&vu) vs2.value=vu; }catch(e){} renderBrainP(); voiceTest(); return; }
+ if(c("[data-vtest]")){ voiceTest(); return; }
  if((x=c("[data-veng]"))){ hostSet("bvEng",x.getAttribute("data-veng"),"change"); setTimeout(renderBrainP,120); return; }
  if((x=c("[data-gvol]"))){ kick(x.getAttribute("data-gvol")); var vn=g("gbkVolNow"), hv=g("bvVol"), vq=g("gbkVolMute"), hh=g("bvVolHint"), mu=!!(hh&&hh.getAttribute("data-muted")==="1"); if(vn&&hv) vn.textContent=hv.textContent; if(vq){ vq.textContent=mu?hh.textContent:""; vq.style.display=mu?"":"none"; } return; }   // 0928 volume: in place, no re-render while the test line plays; muted, the host's hint is mirrored here (0928 review: the host hint and #err are both behind this panel)
  /* 1117 RESET HIS BRAIN: tap one arms (W.rs), tap two on the red button asks the host. A tab that does not hold his memory
@@ -15989,9 +16040,13 @@ g("gbkBBody").addEventListener("click",function(e){
  if(c("#gbkCsDef")){ kick("csDefault"); W.dialMoved=false; syncBrainDial(); return; }
  });
 g("gbkBBody").addEventListener("input",function(e){
+ var t=e.target, tv;
+ if(t&&t.id==="gbkVsSpeed"){ tv=Math.max(0.6,Math.min(1.4,+t.value||1)); try{ vSpeed=tv; if(typeof vSpeedSave==="function") vSpeedSave(); }catch(_s){} var sv=g("gbkVsSpeedV"); if(sv) sv.textContent=tv.toFixed(2)+"×"; return; }
+ if(t&&t.id==="gbkVsTone"){ if(window.GBVoiceStyle) GBVoiceStyle.set("tone",+t.value); var tl=g("gbkVsToneV"); if(tl) tl.textContent=(+t.value).toFixed(2); return; }
  if(e.target&&e.target.id==="gbkCsDial"&&!e.target.disabled){
    W.dialMoved=true; hostSet("csDial",e.target.value,"input"); syncBrainDial();
  } });
+g("gbkBBody").addEventListener("change",function(e){ var t=e.target; if(t&&(t.id==="gbkVsSpeed"||t.id==="gbkVsTone")) voiceTest(); });
 g("gbkBBody").addEventListener("keydown",function(e){ if(e.key==="Enter"&&e.target&&e.target.id==="gbkNameIn"){ if(e.isComposing||e.keyCode===229) return; e.preventDefault(); kick("gbkNameSave"); } });   // 1109: the keyboard's enter saves the name, same as the button; the Enter a Japanese or Chinese keyboard uses to confirm a word does not (isComposing, or 229 on Safari)
 g("gbkBBody").addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target&&e.target.id==="gbkBodyRow"){ e.preventDefault(); e.target.click(); } });   // 1122: the body row is a div (it holds the Reconnect button), so the keys a button would take open it
 /* the dialog is modal: Tab cycles inside it instead of walking out under the sheet. */

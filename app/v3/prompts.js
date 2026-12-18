@@ -206,6 +206,7 @@ function _ago(then, now) {
 }
 // same guard for soul.js's fullIdentity (prompts.js loads FIRST): the whole self = append-once core + grown part
 function _fullId(soul) { return (typeof fullIdentity === "function") ? fullIdentity(soul) : ((soul && soul.identity) || ""); }
+function _reinBlk() { try { return (typeof GBReinforce !== "undefined" && GBReinforce.block) ? GBReinforce.block() : ""; } catch (e) { return ""; } }   // bot00: taps are praise, "stop that" a telling-off (reinforce.js)
 function _nameBlk(soul) { return (typeof nameBlock === "function") ? nameBlock(soul) : ""; }   // 0907: ONE renderer, defined in soul.js and shared with the dream builder. Guarded like _fullId — prompts.js is loaded first (see next.html load-order note) and only ever CALLS this later, but a harness that extracts buildSystem standalone must degrade to silence, not throw.
 
 /* 0925 ONE TIMING TRUTH (ASTRA DEV review of dd05f0f, fix-forward item 2). The body.steps glide-time
@@ -397,7 +398,7 @@ function buildSystem(soul, ctx) {
     ? ("\n\n== YOUR PERSON ==\nthe one who woke you is named " + owner + ". that is your person. use their name warmly but naturally, not every line, and never pin it on a voice or face you do not actually recognize.")
     : "\n\n== YOUR PERSON ==\nyou do not know your person's name yet. once you have greeted them, ask warmly what you should call them, then remember it by setting the owner field. until you are told, just say 'you' and never invent a name.";
   return persona + "\n" + SAFETY_FLOOR + "\n\n" + PHYSICAL_GROUNDING + "\n\n" + AWAKE_PLAN_CORRECTION + languageContext(soul, ctx.language) +
-    "\n\n== YOUR IDENTITY (written by your dreams — this is who you are) ==\n" + _fullId(soul) + _nameBlk(soul) + person +   // 0907: the name block sits between identity and person deliberately — the identity prose above it may still carry an older name, and the block immediately says which one wins.
+    "\n\n== YOUR IDENTITY (written by your dreams — this is who you are) ==\n" + _fullId(soul) + _nameBlk(soul) + _reinBlk() + person +   // 0907: the name block sits between identity and person deliberately — the identity prose above it may still carry an older name, and the block immediately says which one wins.
     "\n\n== LONG-ARC (dream-written) ==" + wants + ladder + ntry +
     "\n\n== SCRATCHPAD (current state & standing rules) ==\nstate: " + (soul.scratch.state || "-") + rules + reflexes + clock +
     "\n\n== RECENT DIARY ==\n" + (diary || "(nothing yet)") +

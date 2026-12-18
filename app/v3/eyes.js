@@ -1,5 +1,6 @@
 /* bot00 EYES — smooth, expressive companion-bot eyes drawn at full screen resolution.
-   Two glowing white shapes on black. Every shape value rides a spring, so moves overshoot and settle
+   Two glowing white shapes on black, with Pixar-style pupils (a dark pupil and two highlights) that
+   follow the gaze and grow or shrink with feeling. Every shape value rides a spring, so moves overshoot and settle
    (squash and stretch, anticipation, follow-through) instead of snapping.
 
    GBEyes.draw(ctx, W, H, s, now)  once a frame, after the pixel layer is copied to the screen.
@@ -9,9 +10,9 @@
    GBEyes.metrics(W, H)             where the eyes sit (used by the wake screen and tests) */
 (function (root) {
   "use strict";
-  var KEYS = ["w", "h", "r", "x", "y", "lidTop", "tilt", "lidBot", "s"];
+  var KEYS = ["w", "h", "r", "x", "y", "lidTop", "tilt", "lidBot", "s", "p"];   // p = pupil size
   function spring(v) { return { v: v, vel: 0 }; }
-  function makeEye() { var e = {}; KEYS.forEach(function (k) { e[k] = spring(k === "w" || k === "h" || k === "s" ? 1 : k === "r" ? 0.4 : 0); }); return e; }
+  function makeEye() { var e = {}; KEYS.forEach(function (k) { e[k] = spring(k === "w" || k === "h" || k === "s" || k === "p" ? 1 : k === "r" ? 0.4 : 0); }); return e; }
   var L = makeEye(), R = makeEye();
   var layer = null, lctx = null, lastT = 0;
   var blink = { until: 0, next: 0, dbl: false };
@@ -19,7 +20,7 @@
   var fx = { name: "", t0: 0, dur: 0 };
   var zs = [];   // floating z's while asleep
 
-  var FX_MS = { wow: 1100, tap: 260, ouch: 2300, uhoh: 1600, happy: 1300, sad: 2200, found: 1800, whistle: 1000, wake: 700 };
+  var FX_MS = { wow: 1100, tap: 260, ouch: 2300, uhoh: 1600, happy: 1300, sad: 2200, found: 1800, whistle: 1000, wake: 700, pet: 1500, scold: 2600 };
   function fire(name) { if (!FX_MS[name]) return; fx = { name: name, t0: nowMs(), dur: FX_MS[name] }; if (name === "tap") blink.until = 0; }
   function nowMs() { return (root && root.performance && root.performance.now) ? root.performance.now() : Date.now(); }
 
@@ -32,17 +33,20 @@
 
   /* where each value wants to be this frame */
   function targets(s, t) {
-    var a = { w: 1, h: 1, r: 0.4, x: 0, y: 0, lidTop: 0, tilt: 0, lidBot: 0, s: 1 }, b;
+    var a = { w: 1, h: 1, r: 0.4, x: 0, y: 0, lidTop: 0, tilt: 0, lidBot: 0, s: 1, p: 1 }, b;
     var emo = s.emo || "curious", v = +s.valence || 0, e = s.energy == null ? 0.4 : +s.energy;
     if (emo === "calm") { a.h = 0.92; a.lidTop = 0.08; }
-    else if (emo === "happy") { a.lidBot = 0.52; a.h = 0.96; }
-    else if (emo === "alert") { a.h = 1.12; a.w = 0.96; a.r = 0.46; }
-    else if (emo === "scared") { a.w = 0.82; a.h = 0.9; a.tilt = -0.5; a.r = 0.46; }
+    else if (emo === "happy") { a.lidBot = 0.52; a.h = 0.96; a.p = 1.12; }
+    else if (emo === "alert") { a.h = 1.12; a.w = 0.96; a.r = 0.46; a.p = 0.82; }
+    else if (emo === "scared") { a.w = 0.82; a.h = 0.9; a.tilt = -0.5; a.r = 0.46; a.p = 0.7; }
     else if (emo === "sleepy") { a.lidTop = 0.55; }
     else if (emo === "tired") { a.lidTop = 0.62; a.h = 0.9; }
     if (v < -0.35 && emo !== "happy") { a.tilt = Math.min(a.tilt, -0.55); a.lidTop = Math.max(a.lidTop, 0.16); a.y += 0.12; }
     if (v > 0.55 && emo !== "scared") a.lidBot = Math.max(a.lidBot, 0.3);
+    else if (v > 0.15 && emo !== "scared") a.lidBot = Math.max(a.lidBot, 0.12);   // a resting smile when it feels good
+    if (v < -0.35) a.p = Math.max(a.p, 1.22);   // sad: big puppy pupils
     a.s = 0.97 + clamp(e, 0, 1) * 0.06;
+    a.y += 0.035 * Math.sin(t / 1700);   // breathing bob
     b = JSON.parse(JSON.stringify(a));
     if (emo === "curious") { a.h = 1.08; b.h = 0.94; b.lidTop = 0.14; b.tilt = 0.12; }
 
@@ -52,7 +56,7 @@
     if (s.think) { var side = Math.floor(t / 1100) % 2 ? 1 : -1; gx = 0.38 * side; gy = -0.34; a.lidBot = b.lidBot = Math.max(a.lidBot, 0.14); }
     if (s.looking) { gx = Math.sin(t / 650) * 0.4; gy = 0; a.lidTop = b.lidTop = 0.3; a.lidBot = b.lidBot = 0.2; }
     if (s.sneaky) { gx = Math.sin(t / 1400) * 0.45; gy = 0.05; a.lidTop = b.lidTop = 0.36; a.lidBot = b.lidBot = 0.1; a.tilt = 0.25; b.tilt = 0.25; }
-    if (s.listen > 0) { var k = clamp(s.listen, 0, 1); a.s = b.s = a.s + 0.1 * k; a.r = b.r = 0.46; if (!a.lidBot) { a.lidTop *= 1 - k; b.lidTop *= 1 - k; } }
+    if (s.listen > 0) { var k = clamp(s.listen, 0, 1); a.s = b.s = a.s + 0.1 * k; a.r = b.r = 0.46; a.p = b.p = Math.max(a.p, 1 + 0.15 * k); if (!a.lidBot) { a.lidTop *= 1 - k; b.lidTop *= 1 - k; } }
     if (s.sleepy) { a.lidTop = Math.max(a.lidTop, 0.45); b.lidTop = Math.max(b.lidTop, 0.45); }
     a.x = b.x = gx; a.y += gy; b.y += gy;
 
@@ -60,12 +64,17 @@
     var p = fx.name ? (t - fx.t0) / fx.dur : 2;
     if (p >= 0 && p < 1) {
       var n = fx.name;
-      if (n === "wow") { [a, b].forEach(function (q) { q.s = 1.2; q.r = 0.5; q.lidTop = 0; q.lidBot = 0; q.tilt = 0; q.h = 1.1; q.y = -0.12; }); }
-      else if (n === "tap") { [a, b].forEach(function (q) { q.h = 0.72; q.w = 1.16; q.lidBot = 0.35; }); }
+      if (n === "wow") { [a, b].forEach(function (q) { q.s = 1.2; q.r = 0.5; q.lidTop = 0; q.lidBot = 0; q.tilt = 0; q.h = 1.1; q.y = -0.12; q.p = 0.62; }); }
+      else if (n === "tap") { [a, b].forEach(function (q) { q.h = 0.72; q.w = 1.16; q.lidBot = 0.35; q.p = 1.2; }); }
+      else if (n === "pet") {   // petted: happy squint, a little wiggle, big soft pupils
+        [a, b].forEach(function (q, i) { q.lidBot = 0.58; q.lidTop = 0; q.tilt = 0; q.p = 1.3; q.s = 1.06 + 0.04 * Math.sin(p * Math.PI * 6);
+          q.y = -0.12 - 0.08 * Math.abs(Math.sin(p * Math.PI * 3)); q.x = 0.1 * Math.sin(p * Math.PI * 4 + i); }); }
+      else if (n === "scold") {   // told off: droop, look down and away, big wet pupils
+        [a, b].forEach(function (q) { q.tilt = -0.8; q.lidTop = 0.34; q.lidBot = 0; q.y = 0.36; q.s = 0.88; q.p = 1.35; q.x = -0.22; }); }
       else if (n === "ouch") { if (p > 0.32) { var ang = t / 140; a.x = Math.cos(ang) * 0.3; a.y = Math.sin(ang) * 0.3; b.x = Math.cos(ang + Math.PI) * 0.3; b.y = Math.sin(ang + Math.PI) * 0.3; a.s = b.s = 0.82; a.lidTop = b.lidTop = 0.12; } }
-      else if (n === "uhoh") { [a, b].forEach(function (q) { q.s = 0.84; q.tilt = -0.65; q.lidTop = 0.2; q.lidBot = 0; q.y = 0.22; }); a.x = b.x = -0.3; }
-      else if (n === "happy" || n === "found") { [a, b].forEach(function (q) { q.lidBot = 0.6; q.lidTop = 0; q.tilt = 0; q.y = -0.18 - 0.12 * Math.abs(Math.sin(p * Math.PI * (n === "found" ? 4 : 2))); q.s = 1.1; }); }
-      else if (n === "sad") { [a, b].forEach(function (q) { q.tilt = -0.75; q.lidTop = 0.3; q.lidBot = 0; q.y = 0.28; q.s = 0.9; }); }
+      else if (n === "uhoh") { [a, b].forEach(function (q) { q.s = 0.84; q.tilt = -0.65; q.lidTop = 0.2; q.lidBot = 0; q.y = 0.22; q.p = 0.8; }); a.x = b.x = -0.3; }
+      else if (n === "happy" || n === "found") { [a, b].forEach(function (q) { q.lidBot = 0.6; q.lidTop = 0; q.tilt = 0; q.y = -0.18 - 0.12 * Math.abs(Math.sin(p * Math.PI * (n === "found" ? 4 : 2))); q.s = 1.1; q.p = 1.2; }); }
+      else if (n === "sad") { [a, b].forEach(function (q) { q.tilt = -0.75; q.lidTop = 0.3; q.lidBot = 0; q.y = 0.28; q.s = 0.9; q.p = 1.3; }); }
       else if (n === "whistle") { [a, b].forEach(function (q) { q.s = 1.15; q.r = 0.5; q.lidTop = 0; }); a.x = b.x = Math.sin(p * Math.PI * 3) * 0.45; }
       else if (n === "wake") { [a, b].forEach(function (q) { q.h = 1.2; q.w = 0.92; q.lidTop = 0; }); }
     } else fx.name = "";
@@ -123,7 +132,20 @@
     }
     var x0 = cx - w / 2, y0 = cy - h / 2;
     c.save();
-    c.fillStyle = "#fff"; rr(c, x0, y0, w, h, Math.min(w, h) * clamp(e.r.v, 0.05, 0.5)); c.fill();
+    var rad = Math.min(w, h) * clamp(e.r.v, 0.05, 0.5);
+    c.fillStyle = "#fff"; rr(c, x0, y0, w, h, rad); c.fill();
+    // pupil: follows the gaze inside the eye, two highlights (Pixar style)
+    var pr = Math.min(w, h * 1.1) * 0.3 * clamp(e.p.v, 0.5, 1.5);
+    if (h > m.eh * 0.2 && pr > 2) {
+      var mx = Math.max(0, w / 2 - pr * 1.05), my = Math.max(0, h / 2 - pr * 1.05);
+      var px = cx + clamp(e.x.v / 0.45, -1, 1) * mx * 0.85, py = cy + clamp(e.y.v / 0.4, -1, 1) * my * 0.7 + h * 0.04;
+      c.save(); rr(c, x0, y0, w, h, rad); c.clip();
+      c.fillStyle = "#0b0c14"; c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff";
+      c.beginPath(); c.arc(px - pr * 0.36, py - pr * 0.38, pr * 0.3, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(px + pr * 0.34, py + pr * 0.32, pr * 0.12, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
     c.globalCompositeOperation = "destination-out";
     var lt = clamp(e.lidTop.v, 0, 0.95), tl = clamp(e.tilt.v, -1, 1);
     if (lt > 0.01 || Math.abs(tl) > 0.01) {                                // top lid: slanted for cross (+) or sad (-)
