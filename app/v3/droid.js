@@ -57,6 +57,23 @@
 
   function mode() { var m = call("mode"); return m === "fx" || m === "silent" ? m : "voice"; }
   function audible() { return mode() !== "silent" && !call("muted"); }
+  /* In voice mode the beeps stop while a person is carrying or moving the robot (the owner's rule, 1219): it has a
+     voice then, and chirping in someone's hands is noise. They go on when it stands on its own, and all through a
+     game of hide-and-seek. "In hand" = the phone's motion sensor has shown steady movement for a third of a second
+     (one tap or bump is not carrying) that the robot's own legs did not make, and for 2.5 s after it stops. With no
+     motion sensor (a desktop, or motion not switched on) it never counts as in hand. */
+  var CARRY_LIN = 0.8, CARRY_ROT = 20, CARRY_FOR_MS = 300, CARRY_GAP_MS = 400, CARRY_HOLD_MS = 2500, SELF_TAIL_MS = 1200;
+  var carry = { start: 0, last: 0, t: 0, self: 0 };
+  function carryFeed(t, lin, rot) {
+    if (lin <= CARRY_LIN && rot <= CARRY_ROT) return;
+    if (mind().moving) { carry.self = t; carry.start = 0; return; }       // its own walking shakes the phone too
+    if (t - carry.self < SELF_TAIL_MS) return;
+    if (!carry.start || t - carry.last > CARRY_GAP_MS) carry.start = t;
+    carry.last = t;
+    if (t - carry.start >= CARRY_FOR_MS) carry.t = t;
+  }
+  function inHand() { return !!carry.t && now() - carry.t < CARRY_HOLD_MS; }
+  function quietInHand() { return mode() === "voice" && !hs.on && inHand(); }
   var ALIAS = { afraid: "scared", fear: "scared", fearful: "scared", frightened: "scared", excited: "happy", joy: "happy", joyful: "happy",
     playful: "happy", proud: "happy", surprised: "alert", angry: "alert", neutral: "calm", content: "calm", bored: "calm", unhappy: "sad" };
   function emoName(e) { e = String(e || "").toLowerCase(); e = ALIAS[e] || e; return EMO[e] ? e : "curious"; }
@@ -389,7 +406,7 @@
   // queue = wait behind a phrase already playing instead of talking over it
   function launch(fn, name, label, ambient, queue) {
     var ac, n = now(), t0, end, wait = 0, ms, total, s, p;
-    if (!fn || !audible()) return 0;
+    if (!fn || !audible() || quietInHand()) return 0;
     ac = call("ctx"); if (!ac) return 0;
     try { if (ac.state !== "running") { p = ac.resume(); if (p && p["catch"]) p["catch"](function () {}); } } catch (e) {}
     t0 = ac.currentTime + 0.02;
@@ -654,6 +671,7 @@
     var t = now(), mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z), lin = Math.abs(mag - 9.81);
     var r = ev.rotationRate || {}, rot = Math.abs(r.alpha || 0) + Math.abs(r.beta || 0) + Math.abs(r.gamma || 0);
     mo.seen = t; mo.lin = lin; mo.rot = rot;
+    carryFeed(t, lin, rot);
     if (lin > 1.5 || rot > 40) { lastActive = t; if (dozing && lin > 2.5) poke(); }
     if (lin < 0.5 && rot < 12) { if (!mo.stillSince) mo.stillSince = t; } else mo.stillSince = 0;
     if (!call("awake")) return;
@@ -711,7 +729,7 @@
     }, true);
     root.addEventListener("keydown", function () { poke(); }, true);
     setInterval(tickSleep, 1000);
-    setInterval(function () { try { tickAmbient(); } catch (e) {} }, 400);
+    setInterval(function () { try { if (quietInHand() && live.length) hush(); tickAmbient(); } catch (e) {} }, 400);   // picked up mid-beep: the beep stops
     watchBattery();
   }
 
@@ -719,11 +737,12 @@
     init: init, play: play, say: say, mood: mood, trouble: trouble, poke: poke,
     doing: doing, ambient: ambient, life: life, hush: hush,
     busy: function () { return now() < busyUntil; },
+    inHand: inHand,
     dozing: function () { return dozing; },
     batteryLow: function () { return battLow; },
     hideSeek: { start: hsStart, stop: function () { hsStop(false); }, state: function () { return hs.on ? { phase: hs.phase, seconds: hs.t0 ? Math.round((now() - hs.t0) / 1000) : 0, nextWhistle: hs.next } : null; } },
     PHRASES: Object.keys(PHRASES),
-    _test: { onMotion: onMotion, tickSleep: tickSleep, tickAmbient: tickAmbient, hsTick: hsTick, setSleepAfter: function (ms) { SLEEP_AFTER_MS = ms; }, hs: hs, setLastActive: function (v) { lastActive = v; },
+    _test: { onMotion: onMotion, carry: carry, quietInHand: quietInHand, tickSleep: tickSleep, tickAmbient: tickAmbient, hsTick: hsTick, setSleepAfter: function (ms) { SLEEP_AFTER_MS = ms; }, hs: hs, setLastActive: function (v) { lastActive = v; },
       amb: amb, sayPlan: sayPlan, parseText: parseText, setDozing: function (v) { dozing = !!v; },
       render: function (name, ac, t) { var end; sink = makeSink(ac); try { end = PHRASES[name](ac, t); } finally { sink = null; } return end; } }
   };
