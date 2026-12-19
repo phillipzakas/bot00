@@ -39,7 +39,7 @@ const LLM_API_KEY = (env.LLM_API_KEY || env.OPENROUTER_API_KEY || '').trim();
 /* The human voice: a speech model on the same account as the brain (see voice.mjs). */
 const VOICE_MODEL = (env.VOICE_MODEL || 'google/gemini-3.8-flash-lite-tts').trim();
 const speakLine = makeVoice({ baseUrl: LLM_BASE_URL, apiKey: LLM_API_KEY, model: VOICE_MODEL,
-  girl: (env.VOICE_GIRL || 'Leda').trim(), boy: (env.VOICE_BOY || 'Puck').trim(), origin: env.PUBLIC_ORIGIN });
+  girl: (env.VOICE_GIRL || 'Laomedeia').trim(), boy: (env.VOICE_BOY || 'Puck').trim(), origin: env.PUBLIC_ORIGIN });
 const MODELS = {
   fast: env.MODEL_FAST || 'google/gemma-4-31b-it',
   active: env.MODEL_ACTIVE || 'google/gemini-3.8-flash',

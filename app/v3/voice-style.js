@@ -1,13 +1,15 @@
 /* bot00 VOICE STYLE: the knobs in Brain → Settings → voice.
    gender "girl" or "boy"            mood   cheerful, calm, sleepy, silly, shy, excited, sad
    accent american, english, ...     tone   1 (low and warm) to 2 (high and sparkly)
+   robot  "little", "some" or "lot": how robotic the little voice sounds
    Speed is the app's existing vSpeed (saved in pb2_voice), so every timing that already reads vSpeed
    stays right. All of it is sent with each line to the server voice (/api/voice), which turns it into
    directions for the speech model. The pitch/rate numbers below are only for the phone's own voice,
    the stand-in when the server voice cannot answer. Stored in localStorage "bot00_vstyle". */
 (function () {
   var KEY = "bot00_vstyle";
-  var DEF = { tone: 1.6, gender: "girl", mood: "cheerful", accent: "american" };
+  var DEF = { tone: 1.6, gender: "girl", mood: "cheerful", accent: "american", robot: "some" };
+  var ROBOTS = [{ id: "little", say: "a little" }, { id: "some", say: "some" }, { id: "lot", say: "a lot" }];   // how much robot colour the server puts on the voice (server/voice.mjs)
   var ACCENTS = ["american", "english", "australian", "italian", "russian", "greek", "german", "spanish"];   // the same list as server/voice.mjs
   var MOODS = {
     cheerful: { p: 1.04, r: 1.0, v: 1, say: "happy and bright" },
@@ -26,6 +28,7 @@
       if (j.gender === "girl" || j.gender === "boy") st.gender = j.gender;
       if (ACCENTS.indexOf(j.accent) >= 0) st.accent = j.accent;
       if (MOODS[j.mood]) st.mood = j.mood;
+      if (j.robot === "little" || j.robot === "some" || j.robot === "lot") st.robot = j.robot;
     }
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -63,11 +66,13 @@
       else if (k === "gender" && (v === "girl" || v === "boy")) st.gender = v;
       else if (k === "accent" && ACCENTS.indexOf(v) >= 0) st.accent = v;
       else if (k === "mood" && MOODS[v]) st.mood = v;
+      else if (k === "robot" && (v === "little" || v === "some" || v === "lot")) st.robot = v;
       else return false;
       save(); return true;
     },
     moods: function () { return Object.keys(MOODS).map(function (k) { return { id: k, say: MOODS[k].say }; }); },
     accents: function () { return ACCENTS.slice(); },
+    robots: function () { return ROBOTS.slice(); },
     speedWord: function (v) { v = +v || 1; return v < 0.72 ? "very slow" : v < 0.92 ? "slow" : v < 1.1 ? "natural" : v < 1.28 ? "quick" : "fast"; },   // the same steps the server turns into a pace
     toneWord: function (t) { t = +t || 1.6; return t < 1.25 ? "low and warm" : t < 1.5 ? "middle" : t < 1.8 ? "bright" : "high and sparkly"; },
     mood: mood,

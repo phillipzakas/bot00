@@ -76,6 +76,8 @@
   body:not(.editing) #liveCard{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1;background:transparent;border:none;padding:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
   body:not(.editing) #liveCard h3{display:none}
   body:not(.editing) #say{font-family:'Press Start 2P',ui-monospace,monospace;font-size:11px;line-height:1.9;color:#fff;text-shadow:2px 2px 0 #000;padding:0 18px 4px;min-height:42px;margin-bottom:36px}   /* 0801: the 36px band under the caption is the ▾ chevron's lane (chromeTogPlace sets it at topmost-row.top - 36) — subtitles sit one line up and can never overlap it */
+  #botStatus{min-height:1.6em;opacity:.72}
+  body:not(.editing) #botStatus{font-family:'Press Start 2P',ui-monospace,monospace;font-size:8px;line-height:1.6;color:#fff;text-shadow:1px 1px 0 #000;padding:0 18px 6px;letter-spacing:.5px;text-align:center}
   body:not(.editing) #youSaid{font-family:'Press Start 2P',ui-monospace,monospace;font-size:9px;line-height:1.6;color:#fff;text-shadow:1px 1px 0 #000;padding:0 18px 2px}   /* = v2 caption (11px pixel + hard shadow) — the blurry 22px broke costume continuity */
   body:not(.editing) #err{color:#ffd27a;text-shadow:0 1px 5px #000;padding:0 18px;pointer-events:auto}   /* 1109: the one text in the card that takes events, so a long press can select it. A tap on it is still a pet: the tap handler sits on document and does not skip #err. Empty, the line has no height. Pinned by livecardreachtest.js */
   body:not(.editing) #liveCard .row{pointer-events:auto;padding:0 10px}
@@ -112,12 +114,13 @@
 
   <div id="modebar">
     <button id="modeToggle" class="go">⚙ edit brain</button>
-    <span class="hintbig" id="modeHint">tap the creature to pet it · type then tap talk</span>
+    <span class="hintbig" id="modeHint">say “good job!” to praise it · type then tap talk</span>
   </div>
 
   <!-- ===== LIVE VIEW (top: watch the loops) ===== -->
   <div class="card" id="liveCard">
     <h3>live <span class="status"><span><span class="dot" id="dRelay"></span><span id="relayTxt">no robot</span></span><span><span class="dot" id="dBrain"></span><span id="brainTxt">waking…</span></span></span></h3>
+    <div id="botStatus" aria-live="off"></div><!-- bot00: what it is doing right now (thinking, listening, sleeping, humming...) and the sound mode; always shown, in every sound mode -->
     <div id="youSaid"></div>
     <div id="say">…</div>
     <div id="nameAsk" hidden><button id="nameYes"></button><button id="nameNo">Not yet</button></div><!-- 0907: naming lives IN THE CONVERSATION. He asks in his own voice through #say ("Call me Buddy?" / "Buddy — is that my name?"); this is only the confirming tap, and it sits under his words, over his face. Never a browser dialog. -->
@@ -200,9 +203,9 @@
 <script src="/v3/expression.js?v=1015-open"></script>
 <script src="/v3/welcome-cue.js?v=1217b"></script>
 <script src="/v3/eyes.js?v=1219b"></script>
-<script src="/v3/voice-style.js?v=1218b"></script>
-<script src="/v3/reinforce.js?v=1218b"></script>
-<script src="/v3/droid.js?v=1217a"></script>
+<script src="/v3/voice-style.js?v=1219c"></script>
+<script src="/v3/reinforce.js?v=1219c"></script>
+<script src="/v3/droid.js?v=1219c"></script>
 <script src="/v3/visual-memory.js?v=1217b"></script>
 <script src="/v3/visual-memory-ui.js?v=1217b"></script>
 <script src="/v3/soul.js?v=1218b" onerror="window.__loadErr=(window.__loadErr||'')+'soul.js '"></script>
@@ -238,7 +241,16 @@ var $=function(id){return document.getElementById(id);};
 /* 0807 MUTE (field request). Silences the VOICE and the droid sounds, never the creature: captions,
    the face, motion and thinking all carry on, so a muted creature is still fully alive to watch.
    Remembered across reloads, because someone who muted at bedtime means it. */
-var MUTED=(function(){ try{ return localStorage.gb_mute==="1"; }catch(e){ return false; } })();
+/* bot00 SOUND MODE: "voice" (it talks), "fx" (droid beeps and whistles instead of words) or "silent". The words
+   always show on screen. MUTED stays the one flag every older gate reads: true only in silent mode. WHISPER MODE
+   (say "whisper"; "speak louder" ends it) is for this visit only: the voice whispers at a quarter of the level. */
+var GB_SOUND=(function(){ try{ var m=localStorage.bot00_sound; if(m==="voice"||m==="fx"||m==="silent") return m; return localStorage.gb_mute==="1"?"silent":"voice"; }catch(e){ return "voice"; } })();
+var MUTED=GB_SOUND==="silent", GB_WHISPER=false;
+function gbSoundSet(m){ if(m!=="voice"&&m!=="fx"&&m!=="silent") return; GB_SOUND=m; MUTED=(m==="silent"); try{ localStorage.bot00_sound=m; localStorage.gb_mute=MUTED?"1":"0"; }catch(e){}
+  if(m!=="voice"){ try{ silence(); }catch(e){} }   // stop mid-sentence, do not let the current line finish
+  if(m==="silent"){ try{ if(window.GBDroid&&GBDroid.hush) GBDroid.hush(); }catch(e){} }
+  try{ if(typeof window._gbSoundPaint==="function") window._gbSoundPaint(); }catch(e){} }
+function _noVoice(){ return MUTED||GB_SOUND==="fx"; }
 /* 0928 VOLUME (Brit's Android bench, card android-call-volume;
    bench 0928 journal-1105 mic_cfg 18:03:32Z (11:03:32 local) echoCancellation:1): with the mic live, Android
    Chrome runs the page as a call, so the phone's volume buttons move CALL volume (a phone icon) and never turn bot00
@@ -1323,6 +1335,11 @@ if(window.GBDroid) GBDroid.init({
   ctx:function(){ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); return actx; },
   out:function(){ return (typeof _gbOut==="function"&&_gbOut())||null; },
   muted:function(){ return !!MUTED; },
+  mode:function(){ return GB_SOUND; },
+  whisper:function(){ return !!GB_WHISPER; },
+  mind:function(){ var mv=false, lk=false, as=false; try{ mv=!!((typeof _motion!=="undefined"&&_motion)||(typeof selfMoveUntil==="number"&&Date.now()<selfMoveUntil)); }catch(e){}
+    try{ lk=!!((window._gbFace&&window._gbFace.looking)||(typeof actOn!=="undefined"&&actOn)); }catch(e){} try{ as=!window._wakeGateUp&&!!(paused||dreaming||(typeof energyState!=="undefined"&&energyState==="asleep")); }catch(e){}
+    return {emo:(typeof emotion==="string"?emotion:"curious"), moving:mv, looking:lk, asleep:as}; },
   guard:function(ms){ try{ speakingUntil=Math.max(speakingUntil,Date.now()+ms); }catch(e){} },
   eyes:function(n){ if(window.GBEyes) GBEyes.fx(n); },
   caption:function(t){ try{ $("say").textContent=t||""; }catch(e){} },
@@ -1330,6 +1347,31 @@ if(window.GBDroid) GBDroid.init({
   speaking:function(){ return typeof _speechBusy==="function"&&_speechBusy(); },
   active:function(){ return !!((typeof vadOn!=="undefined"&&vadOn)||(typeof recording!=="undefined"&&recording)); }
 });
+/* bot00 STATUS LINE (#botStatus): a few plain words on what it is doing, refreshed a few times a second. The caption
+   (#say) keeps the last thing it said, and #youSaid what it heard. Shown in voice, sound-effects and silent mode alike. */
+function _botStatusText(){ if(window._wakeGateUp) return "";
+  var f=window._gbFace||{}, doing="", s="", dz=false; try{ dz=!!(window.GBDroid&&GBDroid.dozing&&GBDroid.dozing()); doing=(!MUTED&&window.GBDroid&&GBDroid.doing)?String(GBDroid.doing()||""):""; }catch(e){}
+  var asleep=false; try{ asleep=!!(paused||dreaming||dz||(typeof energyState!=="undefined"&&energyState==="asleep")); }catch(e){}
+  if(asleep) s=((typeof dreaming!=="undefined"&&dreaming)?"dreaming":"sleeping")+(doing==="snoring"?", snoring":"");
+  else if(GB_SOUND==="voice"&&(_voiceActive||_chainBusy||_chainQ.length>0||!!_sayQ||(!doing&&Date.now()<speakingUntil))) s=GB_WHISPER?"whispering":"talking";   // a droid sound holds the ear shut too (speakingUntil): that is not talking
+  else if(f.lis>0.15) s="listening";
+  else if(f.think) s="thinking";
+  else { var hs=null; try{ hs=window.GBDroid&&GBDroid.hideSeek&&GBDroid.hideSeek.state(); }catch(e){}
+    var mv=false; try{ mv=!!((typeof _motion!=="undefined"&&_motion)||(typeof selfMoveUntil==="number"&&Date.now()<selfMoveUntil)); }catch(e){}
+    var lf=""; try{ lf=(window.GBDroid&&GBDroid.life)?String(GBDroid.life()||""):""; }catch(e){}
+    if(hs) s=hs.phase==="hidden"?"hiding":"playing hide and seek";
+    else if(doing) s=doing;
+    else if(lf==="afraid") s="feeling scared";
+    else if(lf==="exploring") s="exploring";
+    else if(lf==="bored") s="a bit bored";
+    else if(mv) s="moving";
+    else if(f.looking) s="looking around";
+    else s="feeling "+(({happy:"happy",curious:"curious",calm:"calm",alert:"alert",scared:"scared",sleepy:"sleepy",tired:"tired"})[typeof emotion==="string"?emotion:""]||"curious");
+    try{ if(typeof actOn!=="undefined"&&actOn&&typeof actWhy==="string"&&actWhy) s+=": "+actWhy.slice(0,60);
+      else if(window._gbThought&&Date.now()-(window._gbThoughtT||0)<180000) s+=" · thinking: "+window._gbThought; }catch(e){} }
+  var tag=GB_SOUND==="fx"?"sound effects":GB_SOUND==="silent"?"silent":(GB_WHISPER?"whisper mode":"");
+  return s+(tag?" · "+tag:""); }
+setInterval(function(){ try{ var el=$("botStatus"); if(!el) return; var t=_botStatusText(); if(el.textContent!==t) el.textContent=t; }catch(e){} },350);
 var _expressionAudio=null, _expressionInputGen=0;
 var SOUND_COMPOSE_DEFAULT=false; // 1027: sound can be tested without enabling body expressions.
 function _soundLabel(input){if(typeof input==="string")return input.slice(0,32);return input&&typeof input==="object"?"composed":"";}
@@ -1687,6 +1729,7 @@ function vtDress(u,emo,replyLang){
     var _GS=window.GBVoiceStyle;   // bot00: an 8-year-old kid; tone, mood from Brain → Settings → voice
     u.pitch=Math.min(2,u.pitch*(_GS?_GS.pitchFor(vo):(_isKidVoice(vo)?BOT00_KID_PITCH:BOT00_VOICE_PITCH))); u.rate=Math.max(0.5,Math.min(2,u.rate*BOT00_VOICE_RATE*(_GS?_GS.rateFor():1)));
     try{ if(_GS&&_GS.volumeFor()<1) u.volume=(typeof u.volume==="number"?u.volume:1)*_GS.volumeFor(); }catch(_gv){}
+    try{ if(GB_WHISPER) u.volume=(typeof u.volume==="number"?u.volume:1)*0.25; }catch(_gw){}   // whisper mode on the stand-in phone voice: a quarter of the level
     if(vo){ u.voice=vo; if(vo.lang) u.lang=vo.lang; return u; }
     // Android fail-safe: no unsupported tag; unenumerated voices may use only the device locale.
     if(lang&&_langBase(lang)===_langBase(_devLang())&&!vtVoices().length) u.lang=lang;
@@ -1841,7 +1884,7 @@ function fishPrime(){
   }catch(e){}
 }
 
-function fishKey(t,emo,vc){ return t+'|'+(window.GBVoiceStyle?JSON.stringify(GBVoiceStyle.get()):'')+'|'+vSpeed+'|'+(emo||'')+(vc?'|'+JSON.stringify(vc):''); }   // vc: 1117 ?voicectl=1, a shaped line is its own cache entry
+function fishKey(t,emo,vc){ return (GB_WHISPER?'w|':'')+t+'|'+(window.GBVoiceStyle?JSON.stringify(GBVoiceStyle.get()):'')+'|'+vSpeed+'|'+(emo||'')+(vc?'|'+JSON.stringify(vc):''); }   // vc: 1117 ?voicectl=1, a shaped line is its own cache entry
 
 function fishSpeed(emo){ return _fishSpeedBase(emo)*vSpeed; }   // 0821: the api clamps 0.5-2.0 (api/fish-tts.js), so the product stays in range
 function _fishSpeedBase(emo){
@@ -1868,7 +1911,7 @@ function fishFetch(t,emo,pre,vc){   // pre: 1 = called by fishPrefetch (1022, th
   return fetch('/api/voice',{
     method:'POST',
     headers:{'content-type':'application/json'},
-    body:JSON.stringify((vc?_vcFish:Object)({text:t,emo:emo||'',gender:gs.gender,mood:gs.mood,accent:gs.accent,tone:gs.tone,speed:fishSpeed(emo)},vc))
+    body:JSON.stringify((vc?_vcFish:Object)({text:t,emo:emo||'',gender:gs.gender,mood:gs.mood,accent:gs.accent,tone:gs.tone,speed:fishSpeed(emo),robot:gs.robot,whisper:GB_WHISPER?1:0},vc))
   }).then(function(r){
     if(r.status===200){ fishFails=0; seen(200); return r.blob(); }
     if(r.status===401 || r.status===402 || r.status===501) _fishRest();
@@ -2698,7 +2741,7 @@ function _dsLines(s){ var r=String(s||"").trim(), L=[], k;
   return L.length>6?L.slice(0,5).concat(L.slice(5).join(" ")):L; }   // the sentences, 6 at most (a longer dream keeps every word: the rest rides line 6)
 function _dsPre(s){ if(s&&vtEngine==="fish"&&typeof fishPrefetch==="function") try{ fishPrefetch(speakable(speakSafe(s)),"calm"); }catch(e){} }   // Fish: the next line fetches while this one plays, as the stream chain does
 function _dsLate(s){ return Date.now()+speakable(speakSafe(s)).length*DS_SLOW_MS/vSpeed+2500; }   // the latest a line said now may still be playing: the slowest pace any voice may take (see DREAM STAGE), with the floor's 2.5 s
-function _dsStart(o,dr,wk,wl,sc,lang){ if(_ds) _dsEnd("new"); if(MUTED||window._wakeGateUp) return false;   // the caller is the branch that speaks the dream (woke, not paused, no person words waiting)
+function _dsStart(o,dr,wk,wl,sc,lang){ if(_ds) _dsEnd("new"); if(_noVoice()||window._wakeGateUp) return false;   // the caller is the branch that speaks the dream (woke, not paused, no person words waiting)
   var L=_dsLines(dr); if(!L.length) return false;
   var dft=(o&&typeof o.drift_say==="string")?o.drift_say.trim().split(/\s+/).slice(0,8).join(" ").slice(0,80):"";   // his murmur as he drifts off (W5), 8 words at most; "" = silence
   var d=_ds={L:L,wk:wk,wl:wl,lang:lang,i:-1,t0:Date.now(),rdy:0,no:0,w0:0,hold:0,sc:0,bad:0,fr:0,fb:0,lo:0,lz:0,lt:-1,lr:false,vg:_voiceGen};   // lz: our line's slow end (_dsLate)
@@ -2852,7 +2895,8 @@ function speakNow(text,emo,replyLang){ if(window._wakeGateUp) return;   // WAKE 
    While audio plays, a new say waits in a ONE-slot queue (newest wins, near-duplicates dropped) and plays when
    the mouth is free. Reflex sounds bypass this entirely (blip/fireReflex) — they stay instant. */
 var _sayQ=null, _sayQT=0;
-function speak(text,emo,replyLang){ if(window._wakeGateUp||MUTED){_voiceNote("caption_only");return;}   // 0807: muted = no voice; the caption still says it, so nothing is lost, only quieted   // gate-silent (see speakNow)
+function speak(text,emo,replyLang){ if(window._wakeGateUp||MUTED){_voiceNote("caption_only");return;}
+  if(GB_SOUND==="fx"){ _voiceNote("fx"); try{ if(window.GBDroid&&GBDroid.say) GBDroid.say(String(text||""),emo); }catch(_fx){} return; }   /* bot00 sound-effects mode: the line is said in droid beeps shaped by its words; the caption carries the words */   // 0807: muted = no voice; the caption still says it, so nothing is lost, only quieted   // gate-silent (see speakNow)
   var guard=arguments[3];if(guard){try{if(!guard())return;}catch(e){return;}}
   if(!text) return; if(typeof replyLang!=="string") replyLang=_replyLanguage()||vtLang();
   // Composed sound yields to words immediately, including delayed brain-owned answers.
@@ -6103,6 +6147,7 @@ function drawFace(t){ scheduleFace();
   /*DREAM-STAGE{*/}/*}DREAM-STAGE*/
   if(!window._wakeGateUp){ cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,W,H); cx.imageSmoothingEnabled=false; cx.drawImage(px,0,0,PW,PH,0,0,W,H);
     /* bot00 EYES: smooth white companion-bot eyes at full resolution (eyes.js) */
+    window._gbFace={think:!!_think,looking:!!_looking,lis:+_lis||0};   /* bot00: the status line and the droid's idle sounds read these */
     if(window.GBEyes&&!(typeof _ds!=="undefined"&&_ds)){ try{ var _dz=window.GBDroid&&GBDroid.dozing(), _hs=window.GBDroid&&GBDroid.hideSeek.state();
       GBEyes.draw(cx,W,H,{emo:_fe, valence:Math.max(-1,Math.min(1,moodCur.v+(window.GBReinforce?GBReinforce.boost():0))), energy:moodCur.e, think:_think, looking:_looking, listen:_lis, shake:shakeCur,
         closed:!!(paused||dreaming||_dz), zzz:!!(dreaming||_dz||paused), sleepy:!!(window.GBDroid&&GBDroid.batteryLow()), sneaky:!!(_hs&&_hs.phase==="hidden"),
@@ -7519,7 +7564,7 @@ function _chainNext(){
   try{ if(window.speechSynthesis){ if(typeof vtGuardUnbacked==="function"&&vtGuardUnbacked(replyLang,done)) return; var u=vtDress(new SpeechSynthesisUtterance(t),emo,replyLang,vc); u.onend=done; u.onerror=function(){_voiceNote("failed");done();}; u.onstart=function(){ if(vg===_voiceGen){ var _f=Date.now()+t.length*(vtEngine==="device"?95:vtEngine==="fish"?140:75)/vSpeed/(vc?_vcSlow(vc):1)+1200; if(_f>speakingUntil){ speakingUntil=_f; _chainSU=_f; } } }; window.speechSynthesis.speak(u); return; } }catch(e){}   // 0818: this last-resort path had NO voice and NO lang — the purest form of the English-mouth bug. 0928 round 3 (tester mic-gap): no cancel() here either, so the device lane's onstart re-date, at this lane's own queue-time rate (the robot before its voices load 75, Fish with no larynx 140)
   _voiceNote("unavailable"); done();                            // no TTS available → drain without audio
 }
-function speakStream(text,emo,replyLang){ if(window._wakeGateUp||MUTED){_voiceNote("caption_only");return;}   // gate-silent (see speakNow). 0808 REVIEW CATCH: streaming is the DEFAULT voice path (:325) and the 0807 mute only gated speak() — so a muted creature stayed quiet on buffered turns, reflexes and dreams, then talked right through the mute on every streamed sentence. The caption still carries the words.
+function speakStream(text,emo,replyLang){ if(window._wakeGateUp||_noVoice()){_voiceNote("caption_only");return;}   // gate-silent (see speakNow). 0808 REVIEW CATCH: streaming is the DEFAULT voice path (:325) and the 0807 mute only gated speak() — so a muted creature stayed quiet on buffered turns, reflexes and dreams, then talked right through the mute on every streamed sentence. The caption still carries the words.
   if(!text) return; var t=speakable(speakSafe(text)); if(!t) return;
   _voiceNote("queued"); _chainQ.push({t:t,emo:emo,lang:typeof replyLang==="string"?replyLang:(_replyLanguage()||vtLang()),cap:Date.now(),vc:arguments[3]}); if(!_chainBusy) _chainNext();
   else if(typeof FISH_PRE!=="undefined"&&FISH_PRE&&vtEngine==="fish"&&_chainQ.length===1){ var h0=_chainQ[0]; fishPrefetch(h0.t,h0.emo,h0.vc); } }   // ?fishpre=1 (see FISH_PRE): the next sentence fetches now, while the line before it is still loading or playing   // 0902 F-17: the caption for this sentence is written by onSayStream in this same tick — stamp it on the queue item
@@ -7535,7 +7580,7 @@ function onSayStream(full,replyLang){ if(typeof _erFeed==="function") _erFeed(_e
   if(chunk){
     if(!_streamSaid && _speechBusy()) silence();   // OVERLAP FIX (0706 field: two sentences at once during seek) — meSpeak does NOT queue; a NEW think's chain must kill the previous think's audio. Intra-think sentences still chain.
     if(_yieldNow()){ $("say").textContent=v.slice(0,upto); return; }   // 0808 YIELD THE FLOOR, 0821 capped at YIELD_MAX consecutive replies (field: 1 in 10 replies landed while the person was STILL TALKING and spoke over them). Mid-utterance the caption streams silently; _streamSaid stays false so the buffered path below owns the ending. Listen-mode only: vadOn is always false for typed and 🎤 turns
-    speakStream(chunk,em,replyLang,vc); if(!MUTED){ _streamSaid=true; _streamVoiced=v.slice(0,upto); } lastSpokeT=Date.now();   // 1114 F4 r2: _streamVoiced = the part of the reply said aloud (held sentences never join it)
+    speakStream(chunk,em,replyLang,vc); if(!_noVoice()){ _streamSaid=true; _streamVoiced=v.slice(0,upto); } lastSpokeT=Date.now();   // 1114 F4 r2: _streamVoiced = the part of the reply said aloud (held sentences never join it)
     $("say").textContent=v.slice(0,upto); $("say").classList.remove("thinking");   // F1b 0823 (tester field bug, Brit "one-line fix"): these two caption writes had been SWALLOWED INTO the tail of the comment below during a past edit — the mouth streamed speech while the caption sat frozen on the old line. Restored as code; the yield path above already had its own copy.   // K3 0808: while muted nothing was SAID, so leaving _streamSaid false hands the final caption + burst to the buffered path and keeps the think-state honest (the live caption here still streams — it is the muted creature's whole voice)
     }   /* Speech streams immediately; the final reply owns its visual choice. */
 }
@@ -12293,6 +12338,7 @@ function think(event,kind,extra){
     if(_vmTurn&&typeof vmReplyFeedback==="function")vmReplyFeedback(o,_vmTurn,_burstComplete&&!!jparse(raw),_replyMeta);
     var _lgAt=_live.log[_live.log.length-1];   // 1005 dw: the diary's last entry BEFORE this reply's effects; any line written below (model log, owner, plan, found, played) replaces it
     if(o.scratchpad) soulReact(_live,{state:o.scratchpad.state,mood:o.scratchpad.mood});
+    try{ if(o.scratchpad&&typeof o.scratchpad.state==="string"&&o.scratchpad.state.trim()){ window._gbThought=o.scratchpad.state.trim().slice(0,70); window._gbThoughtT=Date.now(); } }catch(_gt){}   /* bot00: its own few words on what is on its mind, shown in the status line */
     if(typeof o.identity_proposal==="string"&&o.identity_proposal.trim()) soulReact(_live,{proposal:o.identity_proposal});   // [contract] stage a profound shift for the dream (only a dream approves it)
     var _nmR=applyScratchWrites(o.scratchpad);                                                         // [contract] LLM-authored standing rules + reflexes — were parsed then silently dropped. 1109: returns the names it refused to store as rules (see below the name_proposal ask)
     if(kind!=="tick"&&!dreaming){ try{ if(ladderApply(o,!resting)){ renderLive(); renderIdentity(); } }catch(e){} }   // [contract] PRACTICE LADDER: grow+climb the wish's plan with strict sensor proof — never during dreams/ticks, never throws into a turn
@@ -13494,7 +13540,19 @@ function _softAsk(t){   // 0925 body sounds (round 2): a request that holds soft
   var soft=[], said=String(t).replace(/\u0002([^\u0002\u0003]*)\u0003/g,function(_m,w){ soft.push(w); return "\u0000"; }).replace(/ … \u0000/g,"\u0000").replace(/\u0000 … /g,"\u0000");
   said=said.split("\u0000").map(function(x){ return x.trim(); }).filter(Boolean).join(" … ");   // drainUser joined the queue on " … ": the separator next to a soft clip goes with it
   return {said:said, line:_softLine(soft)}; }
+/* bot00 WHISPER MODE words. 1 = "whisper", "speak softly", "quieter voice"...; -1 = "speak louder", "normal voice", "stop whispering"...; 0 = neither.
+   Only short sayings count, so a story about a whisper is not a command. */
+function _whisperCmd(t){ var s=String(t||"").toLowerCase().replace(/[^a-z' ]+/g," ").replace(/\s+/g," ").trim(); if(!s||s.split(" ").length>9) return 0;
+  if(/^(what|why|how|who|when|where|is|are|do|does|did)\b/.test(s)||/\b(a|an|the|about|that|this|my|your|his|her) whispers?\b/.test(s)) return 0;   // a question or a noun, not an order
+  if(/\b(stop whispering|no (more )?whisper(ing)?|don'?t whisper|(speak|talk) (up|louder|loudly|loud|normally)|(be|get) louder|louder( please| now)?$|(normal|regular|loud|big|outside) voice|turn (it|yourself|the volume|your voice) (back )?up|volume up|i can'?t hear you)\b/.test(s)) return -1;
+  if(/\b(whisper|(speak|talk) (more )?(softly|quietly|soft|quieter|softer|gently)|(be|get|go) quieter|quiet(er)? (please|voice)|(inside|indoor|quiet|soft|little) voice|lower your voice|keep (it|your voice) down|not so loud|too loud|shh+|hush|turn (it|yourself|the volume|your voice) down|volume down)\b/.test(s)) return 1;
+  return 0; }
+function _whisperSet(on){ GB_WHISPER=!!on; var line=on?"Okay, I'll whisper.":"Okay! Back to my normal voice!";
+  try{ silence(); }catch(e){} try{ emotion=on?"calm":"happy"; if(!on&&window.GBEyes) GBEyes.fx("happy"); }catch(e){} $("say").textContent=line; speak(line,on?"calm":"happy"); }
 function sendTxtFrom(t,meta){ t=_nameFix(String(t||"").trim()); if(!t) return;
+  if(!(meta&&meta.soft)){ var _wc=_whisperCmd(t); if(_wc===1||(_wc===-1&&GB_WHISPER)){ try{ if(window.GBDroid) GBDroid.poke(); _epUserT=_humanT=Date.now(); }catch(_wp){} _whisperSet(_wc===1); return; } }   /* bot00: whisper mode is set on the phone, no brain call */
+  if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isPraise(t)){ var _pOnly=false; try{ var _pw=""; try{ _pw=$("say").textContent||""; }catch(_p2){} GBReinforce.praise(_pw); emotion="happy"; if(window.GBEyes) GBEyes.fx("pet"); _pOnly=GBReinforce.onlyPraise(t); }catch(_pr){}
+    if(_pOnly){ try{ if(window.GBDroid) GBDroid.poke(); _epUserT=_humanT=Date.now(); silence(); }catch(_p3){} $("say").textContent="Thank you!"; speak("Thank you!","happy"); return; } }   /* bot00: "good job!" is praise (reinforce.js): the praised face and "Thank you!". Praise alone is answered here; praise with more words also goes to the brain */
   if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isScold(t)){ try{ var _sd2=""; try{ _sd2=$("say").textContent||""; }catch(_s2){} GBReinforce.scold(_sd2); if(window.GBEyes) GBEyes.fx("scold"); if(window.GBDroid) GBDroid.play("sad"); }catch(_sc){} }   /* bot00: "stop that" is a telling-off (reinforce.js); the words still go to the brain */
   if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ GBDroid.hideSeek.start(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
   try{ _clearReplyRetry(); }catch(_hs){}   // 0916: new input retires any standing retry offer (guarded: this funnel is sliced on its own by several harnesses)
@@ -14449,11 +14507,11 @@ function bootOwned(){
   setTimeout(chromeTogPlace,400);   // first placement after layout settles (fonts/rows render async)
   /* 0807 MUTE + LEGS buttons. */
   (function(){ var mb=$("muteBtn"); if(!mb) return;
-    var paint=function(){ mb.textContent=MUTED?"🔇 muted":"🔊 sound"; mb.style.color=MUTED?"#ffd27a":""; };
-    paint();
-    mb.addEventListener("click",function(){ MUTED=!MUTED; try{ localStorage.gb_mute=MUTED?"1":"0"; }catch(e){}
-      if(MUTED){ try{ silence(); }catch(e){} }                       // stop mid-sentence, do not let the current line finish
-      paint(); toast(MUTED?"🔇 muted. he still thinks and shows his words":"🔊 sound back on"); }); })();
+    var paint=function(){ mb.textContent=GB_SOUND==="silent"?"🔇 silent":GB_SOUND==="fx"?"🎵 sound effects":"🔊 voice"; mb.style.color=MUTED?"#ffd27a":""; };
+    window._gbSoundPaint=paint; paint();
+    mb.addEventListener("click",function(){ gbSoundSet(GB_SOUND==="voice"?"fx":GB_SOUND==="fx"?"silent":"voice");   /* bot00: one button, three modes: voice, sound effects, silent */
+      paint(); toast(GB_SOUND==="silent"?"🔇 silent. it still thinks and shows its words":GB_SOUND==="fx"?"🎵 sound effects: beeps and whistles, words on screen":"🔊 voice on");
+      if(GB_SOUND==="fx"){ try{ if(window.GBDroid&&GBDroid.say) GBDroid.say("okay!","happy"); }catch(e){} } }); })();
   (function(){ var lb=$("legsBtn"); if(!lb) return;
     lb.addEventListener("click",pairLegs);   /* Settings reuses this action even when the old button is hidden for a paired body. */
     var last=""; try{ last=(localStorage.gb_walk_id||"").trim().toLowerCase(); }catch(e){}
@@ -14486,7 +14544,7 @@ function bootOwned(){
   $("deep").addEventListener("click",function(){ voiceUnlock(); dream(true); });
   $("modeToggle").addEventListener("click",function(){ var ed=document.body.classList.toggle("editing");
     $("modeToggle").textContent=ed?"‹ back":"⚙ edit brain";
-    $("modeHint").textContent=ed?"editing the brain — changes save instantly":"tap the creature to pet it · type then tap talk";
+    $("modeHint").textContent=ed?"editing the brain — changes save instantly":"say “good job!” to praise it · type then tap talk";
     if(!ed) soulSnap3("edit");   // SOUL HISTORY (0721): leaving the authoring surface — capture what their person sculpted (deduped: no change, no line)
     if(!ed&&!(typeof window._gbkEditBack==="function"&&window._gbkEditBack())&&!_brainOn) brainToggle(); });   // ‹ back returns where you came from: the 🧠 brain panel (Brit 0720)
   $("addReflex").addEventListener("click",function(){ (_live.scratch.reflexes=_live.scratch.reflexes||[]).push({trig:'tap',act:'trill'}); saveSoul(_live); renderReflexes(); });
@@ -14516,10 +14574,7 @@ function bootOwned(){
     pushTouch(e.clientX,e.clientY);                            // [Task B] record WHERE — feeds the sensor snapshot, read at loop speed (never a reflex)
     var _tn=Date.now(); if(_tn-tapReflexT<400) fireReflex("tap2"); tapReflexT=_tn; fireReflex("tap");   // [P3] touch reflexes: every tap + <400ms double-tap (after the button-guard; separate from the think-coalesce)
     if(typeof window!=="undefined"&&window._wakeGateUp) return;   // 1109: a touch on the wake screen (a finger reaching for Wake) is not petting: no tap think and no 5 s coalesce spent. Sparks and the touch reflexes above stay as they were
-    /* bot00 PETTING: a tap is a pat, praise like petting a puppy. Happy squint and chirp at once, a glow of
-       happiness on the eyes, and a note of what it had just said (reinforce.js) that the brain reads. */
-    try{ if(window.GBReinforce&&!tapCountingContext()){ var _said=""; try{ _said=$("say").textContent||""; }catch(_sd){} GBReinforce.pet(_said); emotion="happy";
-      if(window.GBEyes) GBEyes.fx("pet"); if(window.GBDroid&&_tn-(window._petChirpT||0)>1800){ window._petChirpT=_tn; GBDroid.play("happy"); } } }catch(_pt){}
+    /* bot00: a touch is only a touch. Praise is spoken ("good job!", see sendTxtFrom and reinforce.js), never a tap. */
     /*TAPSTOP{*/if(typeof _tsDown==="function") _tsDown(e);   /* 1129 TAP STOP (?tapstop=1 only): a finger on his face during a walk; its lift decides (see _tsUp) *//*}TAPSTOP*/
     /* TAP-BURST GROUPING (Brit 0703 walk: the think fired on tap ONE, so a double-tap read as single —
        "yes" instant, "no" only by luck). In a COUNTING moment, settle 350ms after the LAST tap, then
@@ -14530,7 +14585,7 @@ function bootOwned(){
     if(_tapGrpT) clearTimeout(_tapGrpT);
     _tapGrpT=setTimeout(function(){ var n=_tapGrp.length, rgs=_tapGrp.slice(), _lt0=lastTapT; _tapGrp=[]; _tapGrpT=null;   // 1129: _lt0, the coalesce clock before this tap (a tap kept for after a walk's turn gives it back, see _tapPendKeep)
       if(Date.now()-lastTapT>5000){ lastTapT=Date.now(); if(typeof _lbPerson==="function") _lbPerson();   // 11-30 A3: a tap ends a local brain's wait, so this tap's turn tries at once
-        var uniq=rgs.filter(function(v,i,a){ return a.indexOf(v)===i; }).join(", "), _cnt=tapCountingContext(), _c0=callsSinceBoot, _tev=_cnt?(n===1?("a finger tapped your screen face once, at the "+rgs[0]):(n+" quick taps on your screen face ("+uniq+") — a deliberate pattern; the count matters")):(n===1?("your person tapped your screen face, at the "+rgs[0]+": a pat, like petting a puppy. that is praise for what you were just doing or saying. it feels good: be happy, and do more of what earned it."):("your person gave you a few pats on your screen face ("+uniq+"): petting, praise for what you were just doing. it feels really good: be happy, and do more of what earned it."));   // bot00: outside a counting game a tap is praise (reinforce.js)   // only FRAME it as a count when a counting game is actually live (Brit 0703 walk: unprompted "I felt five taps" nagging). 1129: the words, byte for byte as they were, held in _tev so a tap refused during a walk can be kept (_c0: a turn that goes out counts one)
+        var uniq=rgs.filter(function(v,i,a){ return a.indexOf(v)===i; }).join(", "), _cnt=tapCountingContext(), _c0=callsSinceBoot, _tev=_cnt?(n===1?("a finger tapped your screen face once, at the "+rgs[0]):(n+" quick taps on your screen face ("+uniq+") — a deliberate pattern; the count matters")):(n===1?("your person touched your screen face, at the "+rgs[0]+". it is just a touch, not praise."):("your person touched your screen face a few times ("+uniq+"). it is just touching, not praise."));   // bot00: a touch is not praise; praise is spoken (reinforce.js)   // only FRAME it as a count when a counting game is actually live (Brit 0703 walk: unprompted "I felt five taps" nagging). 1129: the words, byte for byte as they were, held in _tev so a tap refused during a walk can be kept (_c0: a turn that goes out counts one)
         /*FLEX-TICKS{*/if(inFlight&&typeof _flexYield==="function") _flexYield("tick","tap");   /* 1109: an armed tick gives way to a touch, as to words *//*}FLEX-TICKS*/think(_tev,"event"); if(typeof _tapPendKeep==="function") _tapPendKeep(_tev,_lt0,_c0); } },tapCountingContext()?350:0); }   // coalesce touch-thinks to 5s (audit: 1.5s allowed ~1100 calls/hr under sustained petting). 1129: refused while a turn is out during a walk or spin, the tap waits for that turn (_tapPendKeep)
     if(x.closest&&x.closest("#err")){ _errHold={t:_tn,x:e.clientX,y:e.clientY,id:e.pointerId,go:_tapBurst}; return; }   // 1109 garage: on the error line the think waits for the finger to lift, so a long press can select and copy the line before a think empties it. Sparks, the touch record and the reflexes above already ran: it is still a pet
     _tapBurst(); },{passive:true});   // 1109 garage: anywhere else the grouping starts at the pointerdown, as before
@@ -15246,7 +15301,7 @@ function paint(){
  /* the rail labels the ACTION (brain / pause-wake / mute-unmute); the fill and the icon carry
     the state. A paused creature shows a play triangle because the caption says to tap one. */
  var pb=g("gbkPause"); setH(pb,px(P?"play":"pause",3)+'<span>'+(P?"wake":"pause")+'</span>'); setC(pb,"gbkCell gbkDanger"+(P?" on":""));
- var sb=g("gbkSound"); setH(sb,px(M?"mute":"sound",3)+'<span>'+(M?"unmute":"mute")+'</span>'); setC(sb,"gbkCell gbkWarn"+(M?" on":""));
+ var sb=g("gbkSound"); setH(sb,px(M?"mute":"sound",3)+'<span>'+(window.GB_SOUND==="silent"?"silent":window.GB_SOUND==="fx"?"beeps":"voice")+'</span>'); setC(sb,"gbkCell gbkWarn"+(M?" on":""));
  setA(sb,"aria-pressed",M?"true":"false");
  if(document.body.classList.contains("gbkPaused")!==P) document.body.classList.toggle("gbkPaused",P);
  var sy=g("say");
@@ -15641,7 +15696,7 @@ function roomHTML(){ var h="";
   var vEng=g("bvEng"), vCur=vEng?String(vEng.value||""):"", vTxt="";
   if(vEng){ var oi=vEng.selectedIndex; vTxt=(oi>=0&&vEng.options[oi])?String(vEng.options[oi].text||""):""; }
   var vSt=window.GBVoiceStyle?GBVoiceStyle.get():null;
-  h+=wRow("voice","sound","","voice",vSt?esc(vSt.gender+" · "+vSt.mood+" · "+vSt.accent):"how your bot00 speaks");
+  h+=wRow("voice","sound","","voice and sounds",vSt?esc((window.GB_SOUND==="fx"?"sound effects":window.GB_SOUND==="silent"?"silent":"voice")+" · "+vSt.gender+" · "+vSt.mood+" · "+vSt.accent):"how your bot00 speaks");
   if(W.open==="voice") h+='<div class="gbkWpane">'+
     voiceStudio()+
     /* 0928 volume (bench 0928 journal-1105 mic_cfg 18:03:32Z (11:03:32 local) echoCancellation:1): the host's own stepper, only when it exists. */
@@ -15760,7 +15815,11 @@ function voiceStudio(){
   var st=GS.get(), sp=(typeof vSpeed==="number")?vSpeed:1, h='';
   var opt=function(attr,val,on,label){ return '<button type="button" class="gbkWopt'+(on?" on":"")+'" '+attr+'="'+esc(val).replace(/"/g,"&quot;")+'">'+esc(label)+'</button>'; };
   var sec=function(t){ return '<div class="gbkWnote" style="margin-top:6px">'+t+'</div>'; };
+  var sm=window.GB_SOUND||"voice";
+  h+=sec("sounds")+'<div class="gbkWopts">'+opt("data-vsound","voice",sm==="voice","voice")+opt("data-vsound","fx",sm==="fx","sound effects")+opt("data-vsound","silent",sm==="silent","silent")+'</div>'+
+     '<div class="gbkWnote">'+(sm==="fx"?"it talks in beeps and whistles; its words stay on the screen":sm==="silent"?"no sound at all; its words stay on the screen":"it talks. say “whisper” for a quiet whisper, “speak louder” to end it")+'</div>';
   h+=sec("voice")+'<div class="gbkWopts">'+opt("data-vgender","girl",st.gender==="girl","girl")+opt("data-vgender","boy",st.gender==="boy","boy")+'</div>';
+  h+=sec("robot sound")+'<div class="gbkWopts">'+GS.robots().map(function(r){ return opt("data-vrobot",r.id,st.robot===r.id,r.say); }).join("")+'</div>';
   h+=sec("mood")+'<div class="gbkWopts">'+GS.moods().map(function(m){ return opt("data-vmood",m.id,st.mood===m.id,m.id); }).join("")+'</div>';
   h+=sec("accent")+'<div class="gbkWopts">'+GS.accents().map(function(a){ return opt("data-vaccent",a,st.accent===a,a); }).join("")+'</div>';
   h+=sec('speed <b id="gbkVsSpeedV">'+GS.speedWord(sp)+'</b>')+
@@ -15996,6 +16055,8 @@ g("gbkBBody").addEventListener("click",function(e){
  if((x=c("[data-vgender]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("gender",x.getAttribute("data-vgender")); renderBrainP(); voiceTest(); return; }
  if((x=c("[data-vaccent]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("accent",x.getAttribute("data-vaccent")); renderBrainP(); voiceTest(); return; }
  if((x=c("[data-vmood]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("mood",x.getAttribute("data-vmood")); renderBrainP(); voiceTest(); return; }
+ if((x=c("[data-vrobot]"))){ if(window.GBVoiceStyle) GBVoiceStyle.set("robot",x.getAttribute("data-vrobot")); renderBrainP(); voiceTest(); return; }
+ if((x=c("[data-vsound]"))){ if(typeof gbSoundSet==="function") gbSoundSet(x.getAttribute("data-vsound")); renderBrainP(); try{ paint(); }catch(_ps){} voiceTest(); return; }
  if(c("[data-vtest]")){ voiceTest(); return; }
  if((x=c("[data-gvol]"))){ kick(x.getAttribute("data-gvol")); var vn=g("gbkVolNow"), hv=g("bvVol"), vq=g("gbkVolMute"), hh=g("bvVolHint"), mu=!!(hh&&hh.getAttribute("data-muted")==="1"); if(vn&&hv) vn.textContent=hv.textContent; if(vq){ vq.textContent=mu?hh.textContent:""; vq.style.display=mu?"":"none"; } return; }   // 0928 volume: in place, no re-render while the test line plays; muted, the host's hint is mirrored here (0928 review: the host hint and #err are both behind this panel)
  /* 1117 RESET HIS BRAIN: tap one arms (W.rs), tap two on the red button asks the host. A tab that does not hold his memory
