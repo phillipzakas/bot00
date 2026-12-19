@@ -1,4 +1,4 @@
-/* bot00 EYES: "final" (round 3: the acting of "motion" on the gumdrop of "glow", finished to the reviewers' measurements).
+/* bot00 EYES: "final" (round 4: the acting of "motion" on the gumdrop of "glow", finished to the reviewers' measurements; the eyes now also keep themselves on the glass).
    Two soft glowing gumdrops on black. No pupils. Each eye is ONE closed outline made of two halves
    that always meet with upright sides: a round dome on top and a flatter base below that a cheek lifts
    from the inner side, drawn with a fat round pen. Lids never cut the shape: a lowering lid is the same dome pressed flatter, a lifting cheek is
@@ -46,7 +46,7 @@
   function snapSet(sp, tg, keys) { for (var i = 0; i < keys.length; i++) { sp[keys[i]].v = tg[keys[i]]; sp[keys[i]].vel = 0; } }
   function copyEye(a, b) { for (var i = 0; i < EK.length; i++) b[EK[i]] = a[EK[i]]; }
 
-  var layer = null, lctx = null, lastT = 0, trem = 0;
+  var layer = null, lctx = null, lastT = 0, trem = 0, tny = 0;      // tny: 1 on a small display (eye under about 50 px wide), 0 on a phone
   var blink = { t0: -1e9, next: 0, dbl: false };
   var sac = { x: 0, y: 0, roll: 0, next: 0, dir: 0 };
   var fx = { name: "", t0: 0, dur: 0 };
@@ -54,13 +54,19 @@
   var gz = { x: 0, y: 0, l: 0, useL: false };          // where the eyes look this frame (l: a stronger look than the travel, for the side-eye)
   var zs = [], zfade = 0;
   var SP = [{ x: 0, y: 0, r: 0, rot: 0, a: 0 }, { x: 0, y: 0, r: 0, rot: 0, a: 0 }];   // never more than two twinkles
-  var OL = { ex: 0, ey: 0, w: 1, h: 1, r: 1, cl: 0, sc: 1, hx: 0, area: 0, top: 0, bot: 0 }, OR = { ex: 0, ey: 0, w: 1, h: 1, r: 1, cl: 0, sc: 1, hx: 0, area: 0, top: 0, bot: 0 };
+  var OL = { ex: 0, ey: 0, w: 1, h: 1, r: 1, cl: 0, sc: 1, hx: 0, area: 0, top: 0, bot: 0, x0: 0, x1: 0, y0: 0 }, OR = { ex: 0, ey: 0, w: 1, h: 1, r: 1, cl: 0, sc: 1, hx: 0, area: 0, top: 0, bot: 0, x0: 0, x1: 0, y0: 0 };
   var N = 32, U = [], TY = [], BY = [];
   (function () { for (var i = 0; i <= N; i++) { U.push(-Math.cos(PI * i / N)); TY.push(0); BY.push(0); } U[0] = -1; U[N] = 1; })();
   var KS = [1, 0.965, 0.86, 0.66, 0.4, 0.17, 0], COL = ["", "", "", "", "", "", ""], colKey = "";
 
   var FX_MS = { wow: 1100, tap: 380, ouch: 2300, uhoh: 1600, happy: 1300, sad: 2200, found: 1950, whistle: 1000, wake: 1000, pet: 1500, scold: 2800 };
-  function fire(name) { if (!FX_MS[name]) return; fx.name = name; fx.t0 = nowMs(); fx.dur = FX_MS[name]; blink.t0 = -1e9; G.stars.v = 0; G.stars.vel = 0; G.glint.v = 0; G.glint.vel = 0; }
+  function fire(name) {
+    if (!FX_MS[name]) return; fx.name = name; fx.t0 = nowMs(); fx.dur = FX_MS[name]; blink.t0 = -1e9; G.stars.v = 0; G.stars.vel = 0; G.glint.v = 0; G.glint.vel = 0;
+    if (name === "wake" && G.shut.v > 0.88) { wakeSoft(L); wakeSoft(R); }
+  }
+  /* waking from a shut eye: the round shoulders are set while the lids still hide them, so each eye opens straight into a soft pebble and is never a flat-lidded bowl on the way */
+  function wakeSoft(E) { E.cl.v = 1; E.cl.vel = 0; E.lt.v = 0.45; E.lt.vel = 0; E.sh.v = WSH; E.pl.v = WPL; E.nt.v = 2.1; E.nb.v = 2; E.ck.v = 0; E.cs.v = 0; E.sh.vel = E.pl.vel = E.nt.vel = E.nb.vel = E.ck.vel = E.cs.vel = 0; }
+  var WSH = 0.6, WPL = 0.1, WTOP = 0.6, wkT = 0;      // wkT: 1 while waking, fading out after (so an interrupted wake cannot pop)
 
   function metrics(W, H) {
     var ew = Math.min(W * 0.25, H * 0.26);
@@ -70,7 +76,7 @@
   /* ---------- poses: all of them are settings of the one gumdrop ---------- */
   function gum(q) { q.lt = 0; q.nt = NT0; q.tau = 0; q.skew = 0; q.hb = HB0; q.nb = NB0; q.ck = CK0; q.bow = 0; q.rot = LEAN; q.wn = 0; q.cl = 0; q.sh = SH0; q.cs = CS0; q.pl = 0; q.w = 1; q.h = H0; }
   /* the open smile: eyes stay open and on you; the cheek pushes the whole base up as one deep round arc from one fat round end to the other */
-  function smileOpen(q, k) { gum(q); q.h = 1.03; q.lt = 0.02; q.nt = 2.4; q.hb = 0.1; q.nb = 2.8; q.ck = 0.33 + 0.1 * k; q.cs = 0; q.w = 1.18; q.rot = 0.01; }
+  function smileOpen(q, k) { gum(q); q.h = 1.03; q.lt = 0.045; q.nt = 2.4; q.hb = 0.38; q.nb = 2.2; q.ck = 0.53 + 0.1 * k; q.cs = 0; q.w = 1.18; q.rot = 0.01; }
   /* the peak: the outline bows into a thick crescent with round tips */
   function arcs(q) { gum(q); q.h = 1; q.cs = 0; q.bow = 1; q.w = 1.2; q.rot = 0; }
   /* sorry eyes: the dome wilts from the inner shoulder toward the outer side (inner end up = sad, never the angry V) */
@@ -124,7 +130,8 @@
     if (emo === "sleepy" || emo === "tired" || s.sleepy) {      // nodding off: the lids sink slowly, the pair sags, then catches itself and re-opens; one eye is heavier
       if (ent.doze < 0) ent.doze = t; e = (t - ent.doze) % 5200; k = ss(e, 300, 3300) * (1 - ss(e, 3300, 3620));
       if (emo !== "sleepy" && emo !== "tired" && !sadk && sm <= 0 && !peak) { drowsy(a, 0.5); drowsy(b, 0.5); }
-      a.lt += 0.07 * k; b.lt += 0.07 + 0.09 * k; a.y += 0.05 * k; b.y += 0.05 * k + 0.012; doze = k;
+      k *= 1 + 0.5 * tny;                                       // a small display needs a deeper nod to show it
+      a.lt += 0.07 * k; b.lt += 0.07 + 0.09 * k; a.y += 0.05 * k; b.y += 0.05 * k + 0.012; doze = k; if (b.nb < 2.6 && b.sh > 0.3) { b.nb = 2.6; b.hb += 0.03; }      // the heavier eye: a slightly fuller base, so its lower tips stay fat
     } else ent.doze = -1;
     if (peak && !s.closed) { var tw = t % 2000; twinkle(0, -1.5, -0.86, 0.17, tw, 0, 1150); twinkle(1, 1.52, -0.72, 0.14, (tw + 1000) % 2000, 0, 1150); }
 
@@ -138,27 +145,27 @@
       var side = Math.floor(e / 3400) % 2 ? 1 : -1;
       gx = 0.3 * side + 0.035 * Math.sin(e / 900); gy = -0.34 + 0.03 * Math.sin(e / 1300); g.roll = 0.06 * side;
       q = side > 0 ? a : b;
-      if (!peak) { q.s *= 0.955; q.lt = Math.max(q.lt, sm > 0 ? 0.1 : 0.27); q.tau *= 0.4; q.skew *= 0.4; }                // with the look's own size rule the far eye is about 89% of the near one
+      if (!peak) { q.s *= 0.955; q.lt = Math.max(q.lt, sm > 0 ? 0.1 : 0.18); q.tau *= 0.4; q.skew *= 0.4; }                // with the look's own size rule the far eye is about 89% as wide and 72% as tall as the near one
     } else ent.think = -1;
     if (s.looking) {                                            // searching: tall and narrow, a big sweep with a clear dwell at each side
       if (ent.look < 0) ent.look = t; e = (t - ent.look) % 2200;
       gx = 0.45 * (e < 1100 ? lerp(-1, 1, ss(e, 0, 300)) : lerp(1, -1, ss(e, 1100, 1400))); gy = -0.05; g.roll = gx * 0.1;
       if (!peak && sm <= 0) { for (i = 0; i < 2; i++) { q = i ? b : a; q.h *= 1.15; q.w *= 0.85; q.lt = 0; q.tau = 0; q.skew = 0; q.y -= 0.04; q.nt = 2.4; q.rot = 0.02; } g.halo = Math.max(g.halo, 1.25); }
     } else ent.look = -1;
-    if (s.sneaky) {                                             // playful side-eye: a level soft lid, one cheek arc, slide, hold, dart
+    if (s.sneaky) {                                             // playful side-eye: the gumdrop half-lidded under a soft dome, a shallow smile base, slide, hold, dart
       if (ent.sneak < 0) ent.sneak = t; e = t - ent.sneak;
       if (e < 600) k = ss(e, 0, 600); else { e = (e - 600) % 3400; k = e < 1400 ? 1 : e < 2800 ? -1 : lerp(-1, 1, ss(e, 2800, 3400)); }
-      gx = 0.21 * k; gy = 0.02; gz.l = 0.45 * k; gz.useL = true; g.roll = 0.07 * k; g.warm = Math.max(g.warm, 0.35); g.bright = Math.max(g.bright, 1.08); g.halo = 1.1;
+      gx = 0.21 * k; gy = 0.02; gz.l = 0.45 * k; gz.useL = true; g.roll = 0.09 * k; g.warm = Math.max(g.warm, 0.35); g.bright = Math.max(g.bright, 1.08); g.halo = 1.1;
       for (i = 0; i < 2; i++) {
         q = i ? b : a; sd = i ? 1 : -1;
-        var near = sd * k > 0 ? 1 : 0;                           // a knowing look: a soft level lid on top, one cheek arc below (the open smile, lidded); the eye away from the peek is clearly more shut
-        q.bow = 0; q.tau = 0; q.skew = 0; q.lt = near ? 0.09 : 0.21; q.sh = 0.5; q.pl = 0.55; q.nt = 2.6; q.hb = 0.14; q.nb = 3; q.ck = 0.32; q.cs = 0; q.w = 1.06; q.h = 1.03; q.y += near ? 0.01 : 0.04; q.rot = 0.02;
+        var near = sd * k > 0 ? 1 : 0;                           // a knowing look: a round dome for a lid (no level stretch: that made toast), its top leaning toward the peek; below it a shallow smile on two fat round ends; the eye away from the peek is clearly more shut
+        q.bow = 0; q.tau = 0; q.skew = 0; q.lt = near ? 0.13 : 0.33; q.sh = 0.55; q.pl = 0; q.nt = 2.1; q.hb = near ? 0.33 : 0.4; q.nb = 2.1; q.ck = near ? 0.32 : 0.34; q.cs = 0; q.w = 1.06; q.h = 1.03; q.y += near ? 0.01 : 0.04; q.rot = 0.02;
       }
     } else ent.sneak = -1;
     if (s.listen > 0) {                                         // attentive and warm: a little bigger, cheeks up, head on one side; the halo opens to 1.6x and breathes (1.5 to 1.7) (the mic is live)
       k = clamp(+s.listen || 0, 0, 1);
       for (i = 0; i < 2; i++) { q = i ? b : a; q.s *= 1 + 0.045 * k; q.y -= 0.03 * k; if (sm <= 0 && !peak && !sadk) { q.lt *= 1 - k; q.tau *= 1 - k; q.ck += 0.06 * k; q.hb -= 0.05 * k; } }
-      g.bright += 0.03 * k; g.warm += 0.3 * k * (g.warm < 0 ? 0.5 : 1); g.halo = lerp(g.halo, 1.6 + 0.1 * Math.sin(t / 430), k); g.roll += 0.075 * k;
+      g.bright += 0.03 * k; g.warm += 0.3 * k * (g.warm < 0 ? 0.5 : 1); g.halo = lerp(g.halo, 1.6 + 0.2 * tny + 0.1 * Math.sin(t / 430), k); g.roll += (0.075 + 0.03 * tny) * k;      // on a small display: 6 degrees and 1.8x, so it cannot be taken for neutral
     }
     if (s.shake > 0.01) { var sh = clamp(+s.shake || 0, 0, 1); for (i = 0; i < 2; i++) { q = i ? b : a; q.s *= 1 + 0.1 * sh; q.h *= 1 + 0.07 * sh * Math.sin(t / 48 + i); } }
     gz.x = gx; gz.y = gy + gyBias;
@@ -194,7 +201,7 @@
       q = i ? b : a; sd = i ? 1 : -1;
       if (n === "wow") {                                         // squash, then a big gumdrop that grows more in height than in width
         if (e < 90) { q.h = Math.min(q.h, 1) * 0.6; q.w *= 1.15; q.y += 0.06; }
-        else if (e < 830) { k = Math.exp(-(e - 90) / 330); gum(q); q.rot = 0.03; q.nt = 2.5; q.nb = 2.9; q.ck = 0.02; q.cs = 0; q.s = 1.22 + sd * 0.04 * Math.sin(e / 85) * k; q.h = 1.1 + 0.08 * Math.sin(e / 55) * k; q.w = 1 - 0.06 * Math.sin(e / 55) * k; q.y = -0.13; q.x = 0.02 * Math.sin(e / 40) * k; }
+        else if (e < 830) { k = Math.exp(-(e - 90) / 330); gum(q); q.rot = 0.03; q.nt = 2.5; q.s = 1.22 + sd * 0.04 * Math.sin(e / 85) * k; q.h = 1.16 + 0.08 * Math.sin(e / 55) * k; q.w = 1 - 0.06 * Math.sin(e / 55) * k; q.y = -0.13; q.x = 0.02 * Math.sin(e / 40) * k; }
       } else if (n === "tap") {                                  // a touched squish: a quick open smile, then a pop
         if (e < 120) { q.h = Math.min(q.h, 1) * 0.64; q.w *= 1.14; q.hb = Math.min(q.hb, 0.24); q.ck = Math.max(q.ck, 0.2); q.cs = 0; q.nt = Math.max(q.nt, 2.5); q.nb = 2.6; q.y += 0.05; }
         else if (e < 240) { q.h *= 1.07; q.w *= 0.97; q.y -= 0.03; }
@@ -215,7 +222,7 @@
         if (e < 700) { shutPose(q); q.wn = e > 50 ? 1 : 0; q.w = 0.9; q.s = 0.96; q.y = e < 130 ? 0.1 : 0; q.x = 0; }
         else if (e < 2080) {
           ph = e / 190 + (i ? PI : 0); gum(q);
-          q.h = 1; q.lt = 0.2 + 0.08 * Math.sin(ph); q.sh = 0.7; q.nt = 2; q.nb = 2.5; q.x = Math.cos(ph) * 0.1; q.y = 0.02 + Math.sin(ph) * 0.13; q.s = 0.9 + 0.1 * Math.sin(ph + 0.6);
+          q.h = 1; q.lt = 0.2 + 0.08 * Math.sin(ph); q.sh = 0.7; q.nt = 2; q.nb = 2.1; q.x = Math.cos(ph) * 0.1; q.y = 0.02 + Math.sin(ph) * 0.13; q.s = 0.9 + 0.1 * Math.sin(ph + 0.6);
         } else { q.x += 0.1 * Math.sin((e - 2080) / 28) * (1 - ss(e, 2080, 2300)); }
       } else if (n === "uhoh") {
         if (e < 110) { gum(q); q.h = 1.1; q.s = 1.05; q.y = -0.08; }
@@ -236,10 +243,10 @@
         if (e < 80) { q.h *= 0.85; q.y += 0.05; }
         else if (e < 860) { hop = Math.abs(Math.sin(PI * (e - 80) / 260)); gum(q); q.h = H0 * (1 + 0.07 * hop); q.s = 1.03; q.x = 0; q.y = -0.07 - 0.15 * hop; q.w = 0.97; }      // calling out: three bounces up
       } else if (n === "wake") {                                 // one eye first
-        if (e < 90) { shutPose(q); q.h = 0.9; q.w = 1.06; q.y = 0.06; q.x = 0; q.s = 1; }
-        else if (e < 560) {                                    // drowsy and soft; the second eye follows 150 ms behind
-          if (i && e < 240) { shutPose(q); q.w = 1.04; q.y = 0.08; } else { gum(q); drowsy(q, i ? 0.5 : 0.4); q.y = i ? 0.075 : 0.06; }
-          q.x = 0; q.s = 1;
+        if (e < 90) { shutPose(q); q.h = 0.9; q.w = 1.06; q.y = 0.06; q.x = 0; q.s = 1; q.sh = WSH; q.pl = WPL; q.nt = 2.1; q.nb = 2; q.ck = 0; q.cs = 0; q.lt = i ? 0.5 : 0.4; }
+        else if (e < 560) {                                    // drowsy and soft; the second eye follows 150 ms behind. A rounder dome than sleepy (less level lid), shoulders ready before the lids part
+          if (i && e < 240) { shutPose(q); q.w = 1.04; q.y = 0.08; q.lt = 0.5; } else { gum(q); drowsy(q, i ? 0.5 : 0.4); q.y = i ? 0.075 : 0.06; }
+          q.sh = WSH; q.pl = WPL; q.nt = 2.1; q.nb = 2; q.ck = 0; q.cs = 0; q.x = 0; q.s = 1;
         } else if (e < 800) { k = ss(e, 560, 780); gum(q); q.lt = (i ? 0.5 : 0.4) * (1 - ss(e, 560, 730)); q.h = H0 * (1 + 0.07 * k); q.w = 1 - 0.03 * k; q.s = 1 + 0.02 * k; q.y = 0.06 - 0.11 * k; q.x = 0; }      // a slow stretch, not a startle
       }
     }
@@ -337,18 +344,19 @@
     if (b.ey - b.h / 2 < -lim) b.ey = b.h / 2 - lim;
   }
 
-  function paint(c, o, E, sd, m, t, lx, ly, flat, glint) {
+  /* the outline of one eye this frame, in the eye's own frame: fills TY and BY (and SQ for the squeezed > <). Used twice a frame: once to learn how far the eye reaches, once to paint it */
+  var SQ = { on: 0, vx: 0, tx: 0, oy: 0, my: 0 }, sA = 0, sB = 0, sCl = 0, sF = 0, sTmin = 0, sBmax = 0;
+  function shape(o, E, sd, lx) {
     var r = o.r, A = Math.max(o.w / 2 - r, 1), B = Math.max(o.h / 2 - r, 1), cl = o.cl > 0 ? o.cl : 0;
     var slp = clamp(G.slp.v, 0, 1);
-    c.save(); c.translate(o.ex, o.ey); c.rotate(-sd * E.rot.v);
-    c.lineWidth = 2 * r; c.lineJoin = "round"; c.lineCap = "round";
+    sA = A; sB = B; sCl = cl; sF = 0; sTmin = 0; sBmax = 0;
     o.area = 0; o.top = 0; o.bot = 0;
 
     var wn = clamp(E.wn.v, 0, 1.2);
+    SQ.on = 0;
     if (wn > 0.08 && cl > 0.8) {                                // ouch: the shut line folds into a squeezed  > <
-      var vx = -sd * A * 0.62, tx = sd * A * 0.8, oy = A * 0.62 * wn, my = 0.3 * B;
-      c.lineWidth = 2 * r; c.strokeStyle = COL[2];
-      c.beginPath(); c.moveTo(tx, my - oy); c.lineTo(vx, my); c.lineTo(tx, my + oy); c.stroke(); c.restore(); return;
+      SQ.on = 1; SQ.vx = -sd * A * 0.62; SQ.tx = sd * A * 0.8; SQ.oy = A * 0.62 * wn; SQ.my = 0.3 * B;
+      return;
     }
 
     var lt = clamp(E.lt.v, 0, 1), nt = clamp(E.nt.v, 1.8, 5), tau = clamp(E.tau.v, -0.2, 0.7) * sd;
@@ -362,6 +370,7 @@
     var HT = Math.max(eq - apex, 0.02), HB = base - eq, ck = clamp(E.ck.v, 0, HB + 0.5 * HT);
     var low = clamp((HT + HB) / 1.2, 0.3, 1); tau *= low; kk *= low;          // a short eye cannot carry a steep wilt: keep it a pebble, never a wedge
     var it = 1 / nt, ib = 1 / nb, sag = 0.1 + 0.3 * slp, eC = 0.4;
+    var clT = cl * (1 - WTOP * wkT * (1 - cl));                            // waking: the dome leaves the shut line a little before the base does, so a half-open eye is a low dome, never a bowl
     var i, u, au, u2, ue, top, bot, bw, C, tmin = 1e9, bmax = -1e9, area = 0, px = 0, pt = 0, pb = 0;
     for (i = 0; i <= N; i++) {
       u = U[i]; au = u < 0 ? -u : u; u2 = u * u;
@@ -373,7 +382,7 @@
         bw = -0.66 + 2.3 * (1 - Math.sqrt(1 - 0.6 * u2));
         top = top + (bw - top) * f; bot = bot + (bw + 0.33 * (1 - 0.72 * u2) - bot) * f;
       }
-      if (cl > 0) { C = eC + sag * (0.4 - u2); top += (C - top) * cl; bot += (C - bot) * cl; }      // shutting: both edges melt into one line
+      if (cl > 0) { C = eC + sag * (0.4 - u2); top += (C - top) * clT; bot += (C - bot) * cl; }      // shutting: both edges melt into one line
       if (bot < top) top = bot = (top + bot) * 0.5;
       top *= B; bot *= B;
       if (top < tmin) tmin = top; if (bot > bmax) bmax = bot;
@@ -382,6 +391,38 @@
     }
     o.area = area + 2 * r * (2 * A + (bmax - tmin)) * 0.92 + PI * r * r;     // inner shape plus the pen around it (close enough to compare poses)
     o.top = tmin - r; o.bot = bmax + r;
+    sF = f; sTmin = tmin; sBmax = bmax;
+  }
+
+  /* how far one eye's outline reaches, pen included, measured from the pair's centre on the glass (the pair's roll and the eye's own lean applied) */
+  function reach(o, E, sd, lx, roll) {
+    shape(o, E, sd, lx);
+    var an = roll - sd * E.rot.v, co = Math.cos(an), si = Math.sin(an), cr = Math.cos(roll), sr = Math.sin(roll);
+    var ox = o.ex * cr - o.ey * sr, oy = o.ex * sr + o.ey * cr, x0 = 1e9, x1 = -1e9, y0 = 1e9, i, x, X, Y;
+    if (SQ.on) {
+      for (i = 0; i < 3; i++) { x = i === 1 ? SQ.vx : SQ.tx; Y = SQ.my + (i - 1) * SQ.oy; X = x * co - Y * si; Y = x * si + Y * co; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; }
+    } else {
+      for (i = 0; i <= N; i++) {
+        x = U[i] * sA;
+        X = x * co - TY[i] * si; Y = x * si + TY[i] * co; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y;
+        X = x * co - BY[i] * si; Y = x * si + BY[i] * co; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y;
+      }
+    }
+    o.x0 = ox + x0 - o.r; o.x1 = ox + x1 + o.r; o.y0 = oy + y0 - o.r;
+  }
+  /* room left before a margin, made soft: with more than k to spare nothing changes; with less, the pair is eased back and never crosses (it stops travelling, it does not bounce) */
+  function ease(d, k) { return d >= k ? d : k * Math.exp((d - k) / k); }
+
+  function paint(c, o, E, sd, m, t, lx, ly, flat, glint) {
+    var r = o.r, i;
+    c.save(); c.translate(o.ex, o.ey); c.rotate(-sd * E.rot.v);
+    c.lineWidth = 2 * r; c.lineJoin = "round"; c.lineCap = "round";
+    shape(o, E, sd, lx);
+    if (SQ.on) {
+      c.lineWidth = 2 * r; c.strokeStyle = COL[2];
+      c.beginPath(); c.moveTo(SQ.tx, SQ.my - SQ.oy); c.lineTo(SQ.vx, SQ.my); c.lineTo(SQ.tx, SQ.my + SQ.oy); c.stroke(); c.restore(); return;
+    }
+    var A = sA, B = sB, cl = sCl, f = sF, tmin = sTmin, bmax = sBmax, d;
 
     /* the gaze anchor: a broad soft core of brighter light that sits toward the look. Light only: no dark, no dot, no edge */
     var cyv = (tmin + bmax) * 0.5, hv = (bmax - tmin) * 0.5 + r, wv = A + r;
@@ -395,8 +436,8 @@
     for (i = N; i >= 0; i--) c.lineTo(U[i] * A, BY[i]);
     c.closePath(); c.fill(); c.stroke();
 
-    if (glint > 0.03 && bmax - tmin > B * 0.5 && f < 0.3 && cl < 0.3) {       // told off: one thin white glint along the lower rim, no fill, gone in a second
-      var u0 = -sd * 0.08 + 0.07 * Math.sin(t / 240), span = 0.6, th = 0.065 * o.h * glint, i0 = -1, i1 = -1, d;
+    if (glint > 0.03 && bmax - tmin > B * 0.5 && f < 0.3 && cl < 0.3) {       // told off: one thin short glint hugging the lower rim: a moist shine, not a tear; gone in a second
+      var u0 = -sd * 0.08 + 0.07 * Math.sin(t / 240), span = 0.4, th = 0.043 * o.h * glint, i0 = -1, i1 = -1, d;
       for (i = 0; i <= N; i++) { d = (U[i] - u0) / span; if (d > -1 && d < 1) { if (i0 < 0) i0 = i; i1 = i; } }
       if (i1 > i0) {
         c.fillStyle = "rgba(255,255,255," + (0.95 * glint).toFixed(3) + ")";
@@ -407,6 +448,15 @@
       }
     }
     c.restore();
+  }
+
+  /* twinkles, dizzy stars and z's stay wholly on the glass: a point given in the pair's frame is pulled back inside the left, right and top edges (result in KP.ox, KP.oy) */
+  var KP = { x: 0, y: 0, c: 1, s: 0, W: 0, pad: 0, ox: 0, oy: 0 };
+  function keep(x, y, rad) {
+    var X = KP.x + x * KP.c - y * KP.s, Y = KP.y + x * KP.s + y * KP.c, lo = rad + KP.pad;
+    if (X < lo) X = lo; else if (X > KP.W - lo) X = KP.W - lo;
+    if (Y < lo) Y = lo;
+    X -= KP.x; Y -= KP.y; KP.ox = X * KP.c + Y * KP.s; KP.oy = Y * KP.c - X * KP.s;
   }
 
   /* a soft four-point twinkle: round tips, same pen feel as the eyes */
@@ -438,14 +488,16 @@
     if (!ctx || !W || !H) return;
     s = s || {}; var t = now == null ? nowMs() : now;
     var first = !lastT, dt = first ? 16.7 : clamp(t - lastT, 0, 100); lastT = t;
+    var m = metrics(W, H);
+    tny = clamp((54 - m.ew) / 6, 0, 1);
     life(s, t);
     targets(s, t);
+    wkT = fx.name === "wake" ? 1 : Math.max(0, wkT - dt / 120);
     if (first) { snapSet(L, TA, EK); snapSet(R, TB, EK); snapSet(G, TG, GK); }
     else {
       var n = Math.max(1, Math.ceil(dt / 8.4)), h = dt / n / 1000, i;
       for (i = 0; i < n; i++) { stepSet(L, TA, EK, EW, h); stepSet(R, TB, EK, EW, h); stepSet(G, TG, GK, GW, h); }
     }
-    var m = metrics(W, H);
     var dpr = (ctx.getTransform && ctx.getTransform().a) || 1;
     if (!layer && root && root.document) { layer = root.document.createElement("canvas"); lctx = layer.getContext("2d"); }
     if (!layer) return;
@@ -454,30 +506,45 @@
     if (layer.width !== pw || layer.height !== ph) { layer.width = pw; layer.height = ph; }
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, pw, ph);
     var dx = m.ew * 0.0213 * Math.sin(t / 7300), dy = m.ew * 0.016 * Math.sin(t / 9100 + 1);                   // slow drift so a held pose never sits on the same pixels
-    c.setTransform(dpr, 0, 0, dpr, (m.cx + dx) * dpr, (m.cy + dy) * dpr - by);
+    if (m.ew < 45) dx = Math.round((m.cx + dx) * dpr) / dpr - m.cx;                                            // small display: the pair's centre line sits on a whole pixel, so the two eyes are drawn the same width
 
     var bright = G.bright.v, warm = clamp(G.warm.v, -1, 1), slp = clamp(G.slp.v, 0, 1);
     bright *= 1 - 0.22 * slp;
     var roll = G.roll.v;
-    if (Math.abs(roll) > 0.001) c.rotate(roll);
+    if (Math.abs(roll) <= 0.001) roll = 0;
     var shut = clamp(G.shut.v / 0.88, 0, 1), bl = blinkC(t), cl = shut > bl ? shut : bl;
     layout(OL, L, -1, m, t, s, cl); layout(OR, R, 1, m, t, s, cl);
     spacing(OL, OR, m, W);
+    var lx = clamp(G.lx.v, -0.6, 0.6), ly = clamp(G.ly.v, -0.6, 0.6), glint = clamp(G.glint.v, 0, 1);
+
+    /* stay on the glass: measure where the two outlines really reach this frame (pose, slide, gaze, roll, drift) and ease the pair back so that no part of an eye
+       comes within 3% of the screen width of the left, right or top edge. Only the pair's place changes: size, pose and the sliding gaze core are untouched,
+       and with room to spare nothing moves at all */
+    reach(OL, L, -1, lx, roll); reach(OR, R, 1, lx, roll);
+    var mg = 0.03 * W, kn = 0.04 * m.ew, gx0 = m.cx + dx, gy0 = m.cy + dy;
+    var dl = gx0 + Math.min(OL.x0, OR.x0) - mg, dr = W - mg - (gx0 + Math.max(OL.x1, OR.x1)), dt2 = gy0 + Math.min(OL.y0, OR.y0) - mg;
+    var sft = (ease(dl, kn) - dl) - (ease(dr, kn) - dr);
+    gx0 += sft + ((dr - dl) * 0.5 - sft) * clamp((2 * kn - dl - dr) / kn, 0, 1);      // (should the pair ever be as wide as the glass, it glides to the middle)
+    gy0 += ease(dt2, kn) - dt2;
+    KP.x = gx0; KP.y = gy0; KP.c = Math.cos(roll); KP.s = Math.sin(roll); KP.W = W; KP.pad = 0.012 * W;
+    c.setTransform(dpr, 0, 0, dpr, gx0 * dpr, gy0 * dpr - by);
+    if (roll) c.rotate(roll);
+
     var flat = Math.max(clamp((L.bow.v + R.bow.v) * 0.5, 0, 1), Math.max(OL.cl, 0) * 0.8);
     colours(bright, warm, flat, slp);
-    var lx = clamp(G.lx.v, -0.6, 0.6), ly = clamp(G.ly.v, -0.6, 0.6), glint = clamp(G.glint.v, 0, 1);
     paint(c, OL, L, -1, m, t, lx, ly, flat, glint);
     paint(c, OR, R, 1, m, t, lx, ly, flat, glint);
 
     var i2, p, ym = (OL.ey + OR.ey) * 0.5, xm = (OL.ex + OR.ex) * 0.5;
     c.fillStyle = c.strokeStyle = shade(1, warm * 0.5, 0);
-    for (i2 = 0; i2 < SP.length; i2++) { p = SP[i2]; if (p.a > 0.5) { star(c, xm + p.x * m.ew, ym + p.y * m.eh, p.r * m.ew, p.rot); } }
+    for (i2 = 0; i2 < SP.length; i2++) { p = SP[i2]; if (p.a > 0.5) { keep(xm + p.x * m.ew, ym + p.y * m.eh, p.r * m.ew); star(c, KP.ox, KP.oy, p.r * m.ew, p.rot); } }
     var stv = clamp(G.stars.v, 0, 1);
     if (stv > 0.5) {                                           // dizzy: stars circle overhead (three, or two on a small screen), never specks
       var ns = m.ew < 45 ? 2 : 3;
       for (i2 = 0; i2 < ns; i2++) {
         var an = t / 260 + i2 * PI * 2 / ns, dz = 0.5 + 0.5 * Math.sin(an);
-        star(c, xm + Math.cos(an) * m.ew * 0.95, ym - m.eh * 0.98 + Math.sin(an) * m.ew * 0.16, Math.max(6, m.ew * (0.13 + 0.035 * dz) * (0.7 + 0.3 * stv)), 0.3 * Math.sin(an * 0.5 + i2 * 2));
+        var sr2 = Math.max(6, m.ew * (0.13 + 0.035 * dz) * (0.7 + 0.3 * stv));
+        keep(xm + Math.cos(an) * m.ew * 0.95, ym - m.eh * 0.98 + Math.sin(an) * m.ew * 0.16, sr2); star(c, KP.ox, KP.oy, sr2, 0.3 * Math.sin(an * 0.5 + i2 * 2));
       }
     }
     c.globalAlpha = 1;
@@ -490,6 +557,7 @@
         var zp = (t - zs[i2].t0) / 3600, zk = ss(zp, 0, 0.09) * (1 - ss(zp, 0.88, 1)), zz = m.ew * (0.075 + zp * 0.075) * zk;
         if (zk < 0.5) continue;                                 // a z is drawn clearly or not at all: it pops in and out by size, never as a faint ghost
         var zx = OR.ex + m.ew * (0.5 + zp * 0.36) + Math.sin(zp * 6) * m.ew * 0.05, zy = OR.ey - m.eh * (0.2 + zp * 0.72);
+        keep(zx, zy, zz * 1.45); zx = KP.ox; zy = KP.oy;
         c.globalAlpha = 0.9 * clamp(zfade, 0, 1); c.lineWidth = zz * 0.62;
         c.beginPath(); c.moveTo(zx - zz, zy - zz); c.lineTo(zx + zz, zy - zz); c.lineTo(zx - zz, zy + zz); c.lineTo(zx + zz, zy + zz); c.stroke();
       }
