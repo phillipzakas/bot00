@@ -2135,12 +2135,13 @@ function fishSpeak(t,emo,onDone,first,vc){
   function mine(){ return owner===fishGen&&voiceOwner===_voiceGen; }
   function phone(){   // bot00: the server voice failed for this line, so the phone's own voice says it (never a silent line, never the robot)
     if(!mine()||!window.speechSynthesis){ callDone(); return; }
+    try{ _vlog({p:"phone"}); }catch(e){}   // bot00 1219: the server voice did not answer, the phone's own voice says this line
     try{ var u=vtDress(new SpeechSynthesisUtterance(t),emo,undefined,vc); u.onstart=started; u.onend=callDone; u.onerror=callDone; window.speechSynthesis.speak(u); }catch(e){ callDone(); } }
   function started(){ if(mine()){ _fishWait=0; _sayStart(_fishHit); if(typeof MIC_RAW!=="undefined"&&MIC_RAW){ var _f=Date.now()+t.length*140/vSpeed/(vc?_vcSlow(vc):1)+1200; if(_f>speakingUntil){ speakingUntil=_f; if(_chainBusy) _chainSU=_f; } } } }   // 1114 ?micraw=1 only: with no echo cancelling the mouth floor is dated again at the real audio start, as the device voice does (0928); a slow first-line fetch no longer opens the ear on his own voice
   function playEl(url,row){
-    pendingUrl=url; fishAud.src=url;
-    fishAud.onended=finish; fishAud.onerror=finish;
-    fishAud.play().then(row?function(){ if(mine()) row(); started(); }:started,finish);   // rejection = revoke + advance, same as any other end. row: only when the line went through fishWaPlay (the switch is on unless killed, 0928)
+    pendingUrl=url; fishAud.src=url; var _t0=0, _w=(typeof FISH_WA!=="undefined"&&FISH_WA)?_fishElWhy:"off";
+    fishAud.onended=function(){ try{ _vlog({p:"el",why:_w,dur:Math.round((fishAud.duration||0)*1000),wall:_t0?Date.now()-_t0:-1}); }catch(e){} finish(); }; fishAud.onerror=finish;   // bot00 1219: clip length against the time it took to play
+    fishAud.play().then(function(){ _t0=Date.now(); if(row){ if(mine()) row(); } started(); },finish);   // rejection = revoke + advance, same as any other end. row: only when the line went through fishWaPlay (the switch is on unless killed, 0928)
   }
   function play(url){
     if(owner!==fishGen||voiceOwner!==_voiceGen){URL.revokeObjectURL(url);callDone();return;}
@@ -2241,6 +2242,8 @@ var FISH_WA_TAIL=1200, _fishWaTail=0;   /* 0928 (tester mic-gap recheck): the mo
 function _fishWaWhy(){ try{   // "" = this line may take the Web Audio route; otherwise why it stays on fishAud
   if(typeof orCfg!=="undefined"&&orCfg&&orCfg.fishwa===0) return "cfg";   // 0928: the fleet kill from /api/config, checked first, so a killed line reads nothing of navigator, actx or the mic
   if(!navigator.audioSession) return "as";
+  if(_fishWaBadT&&Date.now()-_fishWaBadT<120000) return "slow";   // bot00 1219: a line on this route just played slower than real time; two minutes on the plain element
+  if(_ctxRate()<0.85) return "clock";                              // the context's clock is running slow right now: the line would play slow there
   if(typeof _iosSynth==="undefined"||!_iosSynth) return "desk";   // 0928 review of the default flip (a tester): Safari on a Mac has audioSession too, and the route was only ever heard on iPhones, so a Mac stays on fishAud; unknown (a slice without the load-time test) = not iOS
   if(document.hidden) return "hid";   // a hidden page never starts the second element (see the hide listener below)
   if(!(typeof micStream!=="undefined"&&micStream&&micHealthy())) return "mic";
@@ -2251,7 +2254,7 @@ function _fishWaWhy(){ try{   // "" = this line may take the Web Audio route; ot
 function fishWaPlay(url,cb){
   var arm=FISH_WA, t0=Date.now(), why=_fishWaWhy(), ln;
   function row(path,k,v){ try{ var d={path:path,arm:arm,gain:FISH_WA_GAIN,vol:(typeof GB_VOL==="number")?Math.round(GB_VOL*100):-1,ms:Date.now()-t0}; d[k]=v; logEv("fish_play",d); }catch(e){} }   // 0928 vol: the level this line played at (percent, -1 unknown); gain stays the route's constant, the line's real gain is gain times gbVolGain()
-  function el(w){ cb.el(url,function(){ row("el","why",w); }); }
+  function el(w){ _fishElWhy=w; cb.el(url,function(){ row("el","why",w); }); }
   if(why){ el(why); return; }
   ln={arm:arm,st:0,src:null,g:null,wd:0,fin:cb.finish}; _fishWaLn=ln;   // st: 0 preparing, 1 playing, 2 ended, 3 retired or fell back
   function off(){ clearTimeout(ln.wd); if(_fishWaLn===ln) _fishWaLn=null; try{ if(ln.g) ln.g.disconnect(); }catch(e){} }
@@ -2264,6 +2267,7 @@ function fishWaPlay(url,cb){
       var begin=function(){ if(ln.st!==0||stale()) return;
         try{ s.onended=function(){ _fishWaEnd(ln,0); }; s.start(0); }catch(e){ fb("start"); return; }
         ln.st=1; clearTimeout(ln.wd); var dur=Math.round(buf.duration*1000);
+        try{ ln.t0=performance.now(); ln.c0=actx.currentTime; ln.e0=(arm===1&&_fishWaEl)?_fishWaEl.currentTime:-1; ln.dur=dur; }catch(e){}
         ln.wd=setTimeout(function(){ _fishWaEnd(ln,1); },dur+1500);
         row("wa","dur",dur); cb.started(); };
       if(arm===1&&_fishWaEl.paused){ var p=_fishWaEl.play(); _fishWaTickOn(); if(p&&typeof p.then==="function") p.then(begin,function(){ fb("elplay"); }); else begin(); }
@@ -2274,8 +2278,43 @@ function fishWaPlay(url,cb){
       try{ var p=actx.decodeAudioData(ab,go,function(){ fb("decode"); }); if(p&&typeof p.catch==="function") p.catch(function(){}); }catch(e){ fb("decode"); } })
     .catch(function(){ fb("fetch"); });
   }catch(e){ fb("err"); } }
-function _fishWaOut(){ if(!_fishWaDest){ var d=actx.createMediaStreamDestination(), a=new Audio(); a.srcObject=d.stream; _fishWaDest=d; _fishWaEl=a; } return _fishWaDest; }
+/* bot00 1219: THE VOICE PLAYED SLOW, WARBLY AND CHOPPY ON AN iPHONE ("hello" took 2-4 s, "as if buffering"; the same
+   WAV is under 1 s and clean on a computer, and the beeps, which go straight to actx.destination, were fine). The
+   stream destination and its element used to be made ONCE and kept for the life of the page, but the microphone stream
+   is replaced many times (a mute, "my ears drifted off", a stop and start around the settings pane) and each new capture
+   can move the audio session and the context to another sample rate. A stream node made for the old rate then feeds
+   the element at the wrong rate. So the pair is made again whenever the context, its sample rate, the microphone
+   stream or the stream's own liveness has changed since it was made. Every played line is also reported to this
+   server's own log (_vlog below: numbers only, never words) so a slow line can be seen, not guessed. */
+var _fishWaSr=0, _fishWaMic=null, _fishWaBadT=0, _fishElWhy="";
+function _fishWaOut(){
+  var sr=Math.round(+actx.sampleRate)||0, mic=(typeof micStream!=="undefined")?micStream:null, live=true;
+  try{ if(_fishWaDest&&_fishWaDest.stream&&_fishWaDest.stream.active===false) live=false; }catch(e){}
+  if(_fishWaDest&&(_fishWaDest.context!==actx||sr!==_fishWaSr||mic!==_fishWaMic||!live)){
+    try{ _vlog({p:"remake",why:_fishWaDest.context!==actx?"ctx":sr!==_fishWaSr?"sr":mic!==_fishWaMic?"mic":"dead",rm:_fishWaSr}); }catch(e){}
+    try{ _fishWaEl.pause(); _fishWaEl.srcObject=null; }catch(e){} try{ _fishWaDest.disconnect(); }catch(e){}
+    _fishWaDest=null; _fishWaEl=null; }
+  if(!_fishWaDest){ var d=actx.createMediaStreamDestination(), a=new Audio(); a.srcObject=d.stream; _fishWaDest=d; _fishWaEl=a; _fishWaSr=sr; _fishWaMic=mic; }
+  return _fishWaDest; }
+/* How fast the context's clock runs against the wall clock (1 = real time), from two samples about a second apart.
+   A context that reports "running" but renders slower than real time plays every line slow. 1 when not known. */
+var _ckA=null, _ckB=null;
+function _ctxTick(){ try{ if(typeof actx==="undefined"||!actx||actx.state!=="running"){ _ckA=_ckB=null; return; }
+  var s={t:performance.now(),c:actx.currentTime,x:actx}; if(!_ckB||_ckB.x!==actx){ _ckA=null; _ckB=s; return; }
+  if(s.t-_ckB.t>=900){ _ckA=_ckB; _ckB=s; } }catch(e){} }
+function _ctxRate(){ try{ if(!_ckB||_ckB.x!==actx||actx.state!=="running") return 1; var now=performance.now(), a=(now-_ckB.t>=300)?_ckB:_ckA; if(!a) return 1;
+  var dt=(now-a.t)/1000; if(dt<0.3||dt>4) return 1; return (actx.currentTime-a.c)/dt; }catch(e){ return 1; } }
+try{ setInterval(_ctxTick,350); }catch(e){}
+var _vlogN=0;
+function _vlog(o){ try{ if(++_vlogN>400) return; var A=(typeof actx!=="undefined")?actx:null;
+  o.sr=(A&&A.sampleRate)?Math.round(A.sampleRate):0; o.cs=A?String(A.state).slice(0,11):"none"; o.cr=+(_ctxRate().toFixed(2));
+  o.mic=(typeof micStream!=="undefined"&&micStream)?1:0; o.as=(navigator.audioSession&&navigator.audioSession.type)?String(navigator.audioSession.type).slice(0,16):"";
+  o.ios=(typeof _iosSynth!=="undefined"&&_iosSynth)?1:0; var m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||""); if(m) o.os=m[1]+"."+m[2];
+  fetch('/api/voicelog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(function(){}); }catch(e){} }
 function _fishWaEnd(ln,wd){ if(ln.st!==1) return; ln.st=2; clearTimeout(ln.wd); if(_fishWaLn===ln) _fishWaLn=null;
+  try{ var _dt=(performance.now()-ln.t0)/1000, _rc=_dt>0.2?(actx.currentTime-ln.c0)/_dt:1, _re=(ln.e0>=0&&_fishWaEl&&_dt>0.2)?(_fishWaEl.currentTime-ln.e0)/_dt:-1;   // bot00 1219: did the line play in real time? rc = the context's clock, re = the stream element's
+    if(wd||_rc<0.85) _fishWaBadT=Date.now();
+    _vlog({p:"wa",arm:ln.arm,dur:ln.dur|0,wall:Math.round(_dt*1000),rc:+_rc.toFixed(2),re:+_re.toFixed(2),wd:wd?1:0,bad:_fishWaBadT?1:0}); }catch(e){}
   try{ ln.src.onended=null; if(wd) ln.src.stop(); }catch(e){} try{ ln.g.disconnect(); }catch(e){}
   if(wd){ try{ logEv("fish_wa",{w:"wd",arm:ln.arm,s:String(actx.state||"").slice(0,12)}); }catch(e){} }
   _fishWaTail=Date.now()+FISH_WA_TAIL;   // 0928: the element may still be playing this line's end (see FISH_WA_TAIL); set before fin() so the release sees it

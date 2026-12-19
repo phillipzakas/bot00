@@ -294,6 +294,21 @@ async function handleApi(req, res, url) {
     return res.end(out.wav);
   }
 
+  // How a voice line played on the phone (which route, clip length against real time, the audio clock).
+  // Numbers and short codes only, never words; one line in this server's own log. Nothing is stored.
+  if (p === '/api/voicelog' && req.method === 'POST') {
+    try {
+      const j = JSON.parse((await readBody(req, 1024)).toString('utf8')), out = [];
+      for (const k of ['p', 'why', 'arm', 'dur', 'wall', 'rc', 're', 'wd', 'bad', 'rm', 'sr', 'cs', 'cr', 'mic', 'as', 'ios', 'os']) {
+        const v = j[k];
+        if (typeof v === 'number' && Number.isFinite(v)) out.push(k + '=' + (+v.toFixed(2)));
+        else if (typeof v === 'string' && /^[\w .-]{1,20}$/.test(v)) out.push(k + '=' + v);
+      }
+      if (out.length) console.log('[voiceplay] ' + out.join(' '));
+    } catch { /* not worth an answer */ }
+    res.writeHead(204); return res.end();
+  }
+
   if (p === '/api/models') {
     try { return sendJson(res, 200, await modelCatalog()); }
     catch (e) { return sendJson(res, 502, { error: String(e.message) }); }
