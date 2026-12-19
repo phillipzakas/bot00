@@ -2229,13 +2229,18 @@ var FISH_WA=(function(){ var q=null;
   try{ q=new URLSearchParams(location.search).get("fishwa"); }catch(e){ return 0; }   // no location = a harness slice: off, as before 0928
   try{
   if(q==="0"){ try{ localStorage.gb_fishwa="0"; }catch(e){} return 0; }             // 0928 (a tester): ?fishwa=0 PERSISTS, the gb_asfix pattern: a kill must survive the next load
-  if(q==="1"){ try{ localStorage.removeItem("gb_fishwa"); }catch(e){} return 1; }    // and ?fishwa=1 clears it again
+  if(q==="1"){ try{ localStorage.gb_fishwa="1"; }catch(e){} return 1; }    // bot00 1219: ?fishwa=1 now turns the route ON and is kept (it is off by default, see below)
   if(q==="2"){ try{ localStorage.gb_fishwa="2:"+Date.now(); }catch(e){} return 2; }  // the control arm is still a 24 h bench
   var s=localStorage.gb_fishwa; if(s==="0") return 0;                               // a kept kill never lapses
+  if(s==="1") return 1;                                                             // bot00 1219: a kept ?fishwa=1
   var m=/^2:(\d+)$/.exec(String(s||"")), a=m?Date.now()-(+m[1]):-1;
   if(m&&a>=0&&a<FISH_WA_MS) return 2;
   if(s!=null){ try{ localStorage.removeItem("gb_fishwa"); }catch(e){} }             // a "1:<ms>" bench key, a lapsed or future arm 2, anything else: dropped, the default applies
-  return 1; }catch(e){ return 1; } })();   // 0928 DEFAULT ON (a tester: his Home Screen app never saw the Safari ?fishwa=1); only a kill turns it off, and storage that throws = on
+  return 0; }catch(e){ return 0; } })();   /* bot00 1219 DEFAULT OFF. On the owner's iPhone (iOS 18.7) this server's log showed the stream route
+   stumbling: 2 of 5 lines on it played 9-24% slower than real time (the context's clock stalled partway), while every line on
+   the plain element after the settle wait (_audioSettling) played in real time, and the owner chose the plain element for every
+   line. The route was built for a voice that was too quiet with the mic on; if that returns, ?fishwa=1 turns it back on and is
+   kept. (0928 had made it default on.) */
 var FISH_WA_GAIN=1, _fishWaLn=null, _fishWaDest=null, _fishWaEl=null, _fishWaIv=0;   // unity: the same level fishAud plays at, so the bench compares the ROUTE, not a boost
 var FISH_WA_TAIL=1200, _fishWaTail=0;   /* 0928 (tester mic-gap recheck): the mouth's release after a line that ended on this route. The
    source's onended is when actx finished RENDERING the line; with arm 1 the person hears it later, through the second element's
