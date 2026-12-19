@@ -433,9 +433,16 @@ server.on('upgrade', (req, socket, head) => {
   let role = null;
   if (k !== null) { if (OPEN || safeEq(k, RELAY_KEY)) role = 'chip'; }
   else if (hasAccess(req)) role = 'phone';
-  if (!role) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); socket.destroy(); return; }
+  if (!role) {
+    // Say so in the log (once a minute per code): a robot that cannot pair is nearly always one of these two.
+    const why = k !== null ? 'chip refused: its RELAY_KEY (firmware secrets.py) is not this server\'s' : 'phone refused: not signed in';
+    const at = refusedAt.get(code + why) || 0;
+    if (Date.now() - at > 60_000) { refusedAt.set(code + why, Date.now()); if (refusedAt.size > 200) refusedAt.clear(); console.log(`relay: ${code} ${why}`); }
+    socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); socket.destroy(); return;
+  }
   wss.handleUpgrade(req, socket, head, (ws) => (role === 'chip' ? onChip(ws, code) : onPhone(ws, code)));
 });
+const refusedAt = new Map();
 
 function onChip(ws, code) {
   const r = room(code);
@@ -474,6 +481,7 @@ function onChip(ws, code) {
 function onPhone(ws, code) {
   const r = room(code);
   r.phones.add(ws);
+  console.log(`relay: phone joined ${code} (its chip is ${r.chip && r.chip.readyState === 1 ? 'connected' : 'NOT connected'})`);
   ws.on('message', (data, isBinary) => {
     if (isBinary) return;
     const text = data.toString();
