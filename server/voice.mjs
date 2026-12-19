@@ -5,7 +5,8 @@
    is moved up to the same small-creature height (so it never sounds like an adult), and a light robot
    colour is laid on it. How much robot ("little", "some", "lot") is the phone's choice. In whisper
    mode the voicing is taken out (a real whisper) and the level is a quarter of normal.
-   The recipes below were picked by a design team and listening tests (see the commit that added them).
+   The recipes below were picked by a design team and listening tests, then corrected by a person's
+   ear: the AI listeners could not hear a loudness flutter, so measure (and listen) before trusting them.
    Nothing here is stored except a small in-memory cache of recent short lines. */
 import crypto from 'node:crypto';
 import { applyFx } from './voice-fx.mjs';
@@ -65,16 +66,18 @@ const CHARACTER = 'Voice of a tiny baby robot who behaves like an overjoyed pupp
   'When the line is calm, long or sad, stay the same small child: plain, earnest, a bit unsure, in short breaths, never a soothing or storytelling adult.';
 /* The effects for each amount of robot. shift.to is the speaking pitch (Hz) every line is moved to, so
    a line the model reads low is lifted more: the voice is the same small size on every line. The robot
-   colour is a quiet sawtooth "shadow" singing along on the line's own pitch (voc) and a slow flutter
-   (ring). In the listening tests "little" was heard as robotic about 1 in 10, the middle about 3. */
-const robot = (voc, ring, lp) => ({ shift: { to: 348, min: 1.1, max: 1.45 }, stretch: { keep: 0.97 }, hp: 260, lp,
-  ring: { hz: 34, mix: ring }, voc: { carrier: 'saw', tune: 1, bands: 20, mix: voc }, gain: 1 });
-export const ROBOT = { little: robot(0.26, 0.15, 9500), some: robot(0.44, 0.26, 9200), lot: robot(0.58, 0.32, 9000) };
+   colour is a quiet sawtooth "shadow" that sings the voice's own melody along with it (voc, follow).
+   The first version held the shadow on one note and added a 34 Hz flutter: a person heard that as
+   jittery and weird (the voice was off the held note most of the time, and the flutter shook the
+   loudness by a fifth), so both are gone. Nothing here may wobble the loudness. */
+const robot = (voc, lp) => ({ shift: { to: 348, min: 1.1, max: 1.45 }, stretch: { keep: 0.97 }, hp: 260, lp,
+  voc: { carrier: 'saw', tune: 1, follow: true, bands: 20, mix: voc }, gain: 1 });
+export const ROBOT = { little: robot(0.26, 9500), some: robot(0.44, 9200), lot: robot(0.58, 9000) };
 /* Whisper mode: the model whispers, then the voicing is replaced by breath noise shaped like the words
-   (a real whisper, not a quiet voice), the flutter is switched off, and the level is a quarter. */
+   (a real whisper, not a quiet voice), and the level is a quarter. */
 const WHISPER = {
   add: 'Whisper this whole line for real: only breath, no voice at all, as if someone is asleep nearby. Go a little slower, shape every consonant clearly, and stay the same small eager child, never a hushed grown-up.',
-  dsp: { shift: 1.28, stretch: { keep: 1.05 }, hp: 380, lp: 8500, ring: { hz: 34, mix: 0 }, voc: { carrier: 'noise', bands: 24, mix: 1 }, gain: 0.25 },
+  dsp: { shift: 1.28, stretch: { keep: 1.05 }, hp: 380, lp: 8500, voc: { carrier: 'noise', bands: 24, mix: 1 }, gain: 0.25 },
 };
 const BOY = { max: 1.6 };                 // a boy's voice starts lower: allow a larger shift to reach the same height
 /*}RECIPES*/

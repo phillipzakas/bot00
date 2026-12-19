@@ -12,12 +12,16 @@
      comb     {ms, fb, mix}  a short feedback delay: a small tin-body resonance. {tune: n} instead of ms
                              tunes it to n times the line's speaking pitch
      voc      {carrier, hz, bands, mix}   channel vocoder; carrier "saw" or "square" at hz is a robot
-                             note ({tune: n} instead of hz: n times the line's speaking pitch),
-                             "noise" takes the voicing out: a real whisper
+                             note ({tune: n} instead of hz: n times the line's speaking pitch;
+                             {follow: true}: the note follows the voice's own melody, so the two
+                             never clash), "noise" takes the voicing out: a real whisper
      crush    {bits, hold}   fewer bits, held samples: digital grit
      trem     {hz, depth}    amplitude wobble
      gain     0-1            final level (1 = full; whisper mode uses 0.25 or less)
-   applyFx(wavBuffer, dsp) returns a 16-bit mono WAV. */
+   applyFx(wavBuffer, dsp) returns a 16-bit mono WAV.
+   What makes a voice jittery (measured, then heard): a ring or trem below about 80 Hz at any real
+   mix is a loudness shake, and a robot note held on one pitch clashes with a voice that moves.
+   The voice recipes use neither: the robot note follows the voice. */
 
 function num(v, lo, hi, d) { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }
 
@@ -35,7 +39,7 @@ export function cleanDsp(d) {
   if (d.comb && typeof d.comb === 'object') o.comb = { ms: num(d.comb.ms, 0.5, 20, 3), tune: d.comb.tune != null ? num(d.comb.tune, 0.25, 4, 1) : 0, fb: num(d.comb.fb, 0, 0.9, 0.3), mix: num(d.comb.mix, 0, 1, 0.25) };
   if (d.voc && typeof d.voc === 'object') {
     const c = d.voc.carrier === 'noise' || d.voc.carrier === 'square' ? d.voc.carrier : 'saw';
-    o.voc = { carrier: c, hz: num(d.voc.hz, 60, 900, 260), tune: d.voc.tune != null ? num(d.voc.tune, 0.25, 4, 1) : 0, bands: Math.round(num(d.voc.bands, 6, 28, 16)), mix: num(d.voc.mix, 0, 1, 0.2) };
+    o.voc = { carrier: c, hz: num(d.voc.hz, 60, 900, 260), tune: d.voc.tune != null ? num(d.voc.tune, 0.25, 4, 1) : 0, bands: Math.round(num(d.voc.bands, 6, 28, 16)), mix: num(d.voc.mix, 0, 1, 0.2), follow: c !== 'noise' && !!d.voc.follow };
   }
   if (d.crush && typeof d.crush === 'object') o.crush = { bits: Math.round(num(d.crush.bits, 4, 16, 12)), hold: Math.round(num(d.crush.hold, 1, 8, 1)) };
   if (d.trem && typeof d.trem === 'object') o.trem = { hz: num(d.trem.hz, 0.5, 60, 8), depth: num(d.trem.depth, 0, 1, 0.2) };
@@ -98,6 +102,49 @@ function biquad(x, rate, type, f0, Q) {             // RBJ cookbook
 }
 function filt(x, rate, type, f0) { return biquad(biquad(x, rate, type, f0, 0.54), rate, type, f0, 1.31); }   // 4th order Butterworth
 
+/* Fast correlation. The stretch and the pitch readers compare one piece of the line against
+   hundreds of shifted pieces; done directly that took over a second for a long line. */
+const plans = new Map();
+function plan(n) {
+  let p = plans.get(n); if (p) return p;
+  const bits = Math.round(Math.log2(n)), rev = new Uint32Array(n), cos = new Float64Array(n >> 1), sin = new Float64Array(n >> 1);
+  for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b); rev[i] = r; }
+  for (let i = 0; i < n >> 1; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = Math.sin(2 * Math.PI * i / n); }
+  p = { rev, cos, sin, ur: new Float64Array(n), ui: new Float64Array(n), vr: new Float64Array(n), vi: new Float64Array(n) };
+  plans.set(n, p); return p;
+}
+function fft(re, im, p, inv) {
+  const n = re.length, rev = p.rev, cos = p.cos, sin = p.sin;
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1, step = n / len;
+    for (let i = 0; i < n; i += len) for (let k = 0; k < half; k++) {
+      const c = cos[k * step], s = inv ? sin[k * step] : -sin[k * step], a = i + k, b = a + half;
+      const tr = re[b] * c - im[b] * s, ti = re[b] * s + im[b] * c;
+      re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+    }
+  }
+}
+/* r[l] = the sum over i < N of x[su + i] * x[sv + i + l], for l = 0 .. L - N, where L samples of x
+   from sv are used. The result is a shared buffer: read it before the next call. */
+function xcorr(x, su, N, sv, L) {
+  let M = 1; while (M < L) M <<= 1;
+  const p = plan(M), ur = p.ur, ui = p.ui, vr = p.vr, vi = p.vi;
+  ur.fill(0); ui.fill(0);
+  for (let i = 0; i < N; i++) ur[i] = x[su + i];      // both real pieces go through ONE transform: one as the real part, one as the imaginary
+  for (let i = 0; i < L; i++) ui[i] = x[sv + i];
+  fft(ur, ui, p, false);
+  const q = 0.25 / M;
+  for (let k = 0; k < M; k++) {
+    const m = (M - k) & (M - 1), a = ur[k], b = ui[k], c = ur[m], d = ui[m];
+    const Ur = a + c, Ui = b - d, Vr = b + d, Vi = c - a;     // twice the transform of each piece
+    vr[k] = (Ur * Vr + Ui * Vi) * q; vi[k] = (Ur * Vi - Ui * Vr) * q;
+  }
+  fft(vr, vi, p, true);
+  return vr;
+}
+function squares(x) { const P = new Float64Array(x.length + 1); for (let i = 0; i < x.length; i++) P[i + 1] = P[i] + x[i] * x[i]; return P; }   // P[b] - P[a] = the energy of x[a..b)
+
 function shift(x, rate, f) {                         // read faster: pitch and formants up by f
   if (Math.abs(f - 1) < 0.005) return x;
   if (f > 1) x = filt(x, rate, 'lp', rate * 0.47 / f);
@@ -110,15 +157,17 @@ function stretch(x, rate, f) {                       // WSOLA: longer or shorter
   const N = Math.round(rate * 0.03) & ~1, Hs = N >> 1, tol = Math.round(rate * 0.008), Ha = Hs / f;
   const y = new Float32Array(Math.ceil(x.length * f) + 2 * N), ws = new Float32Array(y.length), win = new Float32Array(N);
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / N);
-  let prev = 0, end = 0;
+  let prev = 0, end = 0; const P = squares(x);
   for (let k = 0; ; k++) {
     let a = Math.round(k * Ha);
     if (k > 0) {
-      const tgt = prev + Hs; let best = 0, bc = -Infinity;
-      if (tgt + N < x.length) for (let d = -tol; d <= tol; d++) {
-        const s = a + d; if (s < 0 || s + N >= x.length) continue;
-        let c = 0; for (let i = 0; i < N; i += 2) c += x[s + i] * x[tgt + i];
-        if (c > bc) { bc = c; best = d; }
+      const tgt = prev + Hs, s0 = Math.max(0, a - tol), s1 = Math.min(a + tol, x.length - N - 1); let best = 0, bc = -Infinity;
+      if (tgt + N < x.length && s1 >= s0) {
+        const r = xcorr(x, tgt, N, s0, s1 - s0 + N);     // every piece from s0 to s1 against the piece that would follow naturally
+        for (let s = s0; s <= s1; s++) {
+          const c = r[s - s0] / Math.sqrt(P[s + N] - P[s] + 1e-9);   // the best ALIGNED piece, not the loudest one nearby
+          if (c > bc) { bc = c; best = s - a; }
+        }
       }
       a += best;
     }
@@ -141,17 +190,62 @@ function comb(x, rate, c) {
   return y;
 }
 function rms(x) { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, x.length)); }
+/* The voice's pitch every 10 ms in Hz (0 where it is not voiced): autocorrelation on 40 ms frames. */
+export function pitchTrack(x, rate) {
+  const N = Math.round(rate * 0.04), hop = Math.round(rate * 0.01), lo = Math.floor(rate / 800), hi = Math.ceil(rate / 80), out = [], c = new Float32Array(hi + 2), P = squares(x);
+  let gmax = 0; for (let s = 0; s + N < x.length; s += hop) gmax = Math.max(gmax, (P[s + N] - P[s]) / N);
+  for (let s = 0; s + N + hi < x.length; s += hop) {
+    const e = P[s + N] - P[s];
+    if (e / N < gmax * 0.01) { out.push(0); continue; }
+    const r = xcorr(x, s, N, s, N + hi + 1); let best = 0, bl = 0;
+    for (let l = lo; l <= hi; l++) { c[l] = r[l] / Math.sqrt(e * (P[s + l + N] - P[s + l]) + 1e-12); if (c[l] > best) { best = c[l]; bl = l; } }
+    if (best < 0.6 || bl <= lo || bl >= hi) { out.push(0); continue; }
+    for (let l = lo + 1; l < bl; l++) if (c[l] > 0.9 * best && c[l] >= c[l - 1] && c[l] >= c[l + 1]) { bl = l; break; }   // the shortest good lag: not an octave too low
+    const d = (c[bl - 1] - c[bl + 1]) / (2 * (c[bl - 1] - 2 * c[bl] + c[bl + 1]) || 1);
+    out.push(rate / (bl + Math.max(-0.5, Math.min(0.5, d))));
+  }
+  return out;
+}
+const mid = a => { const s = a.slice().sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; };
+/* A sawtooth that sings the voice's own melody: the pitch track with octave slips folded back, the
+   unvoiced gaps held, and a five-frame median to drop single bad frames. */
+function melody(x, rate, fallback) {
+  const tr = pitchTrack(x, rate), med = mid(tr.filter(Boolean)) || fallback, n = x.length, hop = Math.round(rate * 0.01), car = new Float32Array(n);
+  const g = tr.map(f => { if (!f) return 0; while (f > med * 1.75) f /= 2; while (f < med * 0.57) f *= 2; return f; });
+  let last = med; for (let i = 0; i < g.length; i++) if (g[i]) { last = g[i]; break; }
+  for (let i = 0; i < g.length; i++) { if (g[i]) last = g[i]; else g[i] = last; }
+  const sm = g.map((_, i) => mid(g.slice(Math.max(0, i - 2), i + 3)));
+  let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const p = (i - rate * 0.02) / hop, k = Math.max(0, Math.min(sm.length - 1, Math.floor(p))), k1 = Math.min(sm.length - 1, k + 1), a = Math.max(0, Math.min(1, p - k));
+    const hz = sm.length ? sm[k] * (1 - a) + sm[k1] * a : med;
+    ph += hz / rate; if (ph >= 1) ph -= 1; car[i] = 2 * ph - 1;
+  }
+  return car;
+}
 function voc(x, rate, v) {
-  const n = x.length, car = new Float32Array(n);
-  if (v.carrier === 'noise') { let s = 0x2545F491; for (let i = 0; i < n; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; car[i] = ((s >>> 0) / 4294967296) * 2 - 1; } }   // the same noise every time, so a line caches
+  const n = x.length, car = v.follow ? melody(x, rate, v.hz) : new Float32Array(n);
+  if (v.follow) { /* the carrier is the melody */ }
+  else if (v.carrier === 'noise') { let s = 0x2545F491; for (let i = 0; i < n; i++) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; car[i] = ((s >>> 0) / 4294967296) * 2 - 1; } }   // the same noise every time, so a line caches
   else { let ph = 0; const inc = v.hz / rate; for (let i = 0; i < n; i++) { ph += inc; if (ph >= 1) ph -= 1; car[i] = v.carrier === 'square' ? (ph < 0.5 ? 0.7 : -0.7) : 2 * ph - 1; } }
   const soft = v.carrier === 'noise';                      // a whisper: no low hum (breath has little below 300 Hz), and it must not follow each pulse of the voice
   const lo = soft ? 320 : 140, hi = Math.min(9500, rate * 0.45), ratio = Math.pow(hi / lo, 1 / v.bands), Q = Math.sqrt(ratio) / (ratio - 1);
   const wet = new Float32Array(n), ka = Math.exp(-1 / (rate * (soft ? 0.012 : 0.004))), kr = Math.exp(-1 / (rate * (soft ? 0.03 : 0.018)));
+  const band = new Float32Array(n);
   for (let b = 0; b < v.bands; b++) {
-    const fc = lo * Math.pow(ratio, b + 0.5), xb = biquad(biquad(x, rate, 'bp', fc, Q), rate, 'bp', fc, Q), cb = biquad(biquad(car, rate, 'bp', fc, Q), rate, 'bp', fc, Q);
-    const cr = rms(cb) || 1; let e = 0;
-    for (let i = 0; i < n; i++) { const a = Math.abs(xb[i]); e = a > e ? a + (e - a) * ka : a + (e - a) * kr; wet[i] += cb[i] / cr * e; }
+    // two band-pass stages on the voice and on the carrier, in one pass (the same filters as biquad 'bp')
+    const fc = Math.max(10, Math.min(rate * 0.49, lo * Math.pow(ratio, b + 0.5))), w = 2 * Math.PI * fc / rate, al = Math.sin(w) / (2 * Q), a0 = 1 + al, B = al / a0, A1 = -2 * Math.cos(w) / a0, A2 = (1 - al) / a0;
+    let x1 = 0, x2 = 0, m1 = 0, m2 = 0, o1 = 0, o2 = 0, c1 = 0, c2 = 0, n1 = 0, n2 = 0, p1 = 0, p2 = 0, e = 0, cc = 0;
+    for (let i = 0; i < n; i++) {
+      const xi = x[i], m = B * (xi - x2) - A1 * m1 - A2 * m2, o = B * (m - m2) - A1 * o1 - A2 * o2;
+      x2 = x1; x1 = xi; m2 = m1; m1 = m; o2 = o1; o1 = o;
+      const ci = car[i], nn = B * (ci - c2) - A1 * n1 - A2 * n2, pp = B * (nn - n2) - A1 * p1 - A2 * p2;
+      c2 = c1; c1 = ci; n2 = n1; n1 = nn; p2 = p1; p1 = pp;
+      const a = o < 0 ? -o : o; e = a > e ? a + (e - a) * ka : a + (e - a) * kr;
+      cc += pp * pp; band[i] = pp * e;
+    }
+    const cr = Math.sqrt(cc / Math.max(1, n)) || 1;
+    for (let i = 0; i < n; i++) wet[i] += band[i] / cr;
   }
   const g = (rms(x) || 1e-9) / (rms(wet) || 1e-9), y = new Float32Array(n);
   for (let i = 0; i < n; i++) y[i] = x[i] * (1 - v.mix) + wet[i] * g * v.mix;
@@ -173,12 +267,12 @@ function trem(x, rate, t) {
 export function medianF0(x, rate) {
   const k = rate >= 16000 ? 2 : 1, r = rate / k, n = Math.floor(x.length / k), y = new Float32Array(n);
   for (let i = 0; i < n; i++) y[i] = k === 2 ? (x[2 * i] + x[2 * i + 1]) / 2 : x[i];
-  const N = Math.round(r * 0.04), hop = Math.round(r * 0.02), lo = Math.floor(r / 800), hi = Math.ceil(r / 80), out = [], c = new Float32Array(hi + 2);
+  const N = Math.round(r * 0.04), hop = Math.round(r * 0.02), lo = Math.floor(r / 800), hi = Math.ceil(r / 80), out = [], c = new Float32Array(hi + 2), P = squares(y);
   for (let s = 0; s + N + hi < n; s += hop) {
-    let e = 0; for (let i = 0; i < N; i++) e += y[s + i] * y[s + i];
+    const e = P[s + N] - P[s];
     if (e / N < 1e-4) continue;
-    let best = 0, bl = 0;
-    for (let l = lo; l <= hi; l++) { let a = 0, b = 0; for (let i = 0; i < N; i++) { a += y[s + i] * y[s + i + l]; b += y[s + i + l] * y[s + i + l]; } c[l] = a / Math.sqrt(e * b + 1e-12); if (c[l] > best) { best = c[l]; bl = l; } }
+    const a = xcorr(y, s, N, s, N + hi + 1); let best = 0, bl = 0;
+    for (let l = lo; l <= hi; l++) { c[l] = a[l] / Math.sqrt(e * (P[s + l + N] - P[s + l]) + 1e-12); if (c[l] > best) { best = c[l]; bl = l; } }
     if (best < 0.6) continue;
     for (let l = lo + 1; l < bl; l++) if (c[l] > 0.9 * best && c[l] >= c[l - 1] && c[l] >= c[l + 1]) { bl = l; break; }   // the shortest good lag: not an octave too low
     out.push(r / bl);
