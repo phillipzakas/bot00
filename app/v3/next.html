@@ -2145,8 +2145,14 @@ function fishSpeak(t,emo,onDone,first,vc){
   }
   function play(url){
     if(owner!==fishGen||voiceOwner!==_voiceGen){URL.revokeObjectURL(url);callDone();return;}
-    if(typeof FISH_WA!=="undefined"&&FISH_WA){ pendingUrl=url; fishWaPlay(url,{mine:mine,finish:finish,started:started,el:playEl}); return; }   // 0925 bench switch, DEFAULT ON since 0928 (a tester); only a kill turns it off (see FISH_WA)
-    playEl(url);
+    var _h0=Date.now();
+    (function hold(){   // bot00 1219: not while iOS is still moving the audio session (see _audioSettling)
+      if(owner!==fishGen||voiceOwner!==_voiceGen){ try{ URL.revokeObjectURL(url); }catch(e){} callDone(); return; }
+      if(_audioSettling(Date.now()-_h0)){ setTimeout(hold,120); return; }
+      if(Date.now()-_h0>100){ try{ _vlog({p:"hold",wall:Date.now()-_h0}); }catch(e){} }
+      if(typeof FISH_WA!=="undefined"&&FISH_WA){ pendingUrl=url; fishWaPlay(url,{mine:mine,finish:finish,started:started,el:playEl}); return; }   // 0925 bench switch, DEFAULT ON since 0928 (a tester); only a kill turns it off (see FISH_WA)
+      playEl(url);
+    })();
   }
   if(fishCache[k]){
     var url=fishCache[k]; delete fishCache[k]; _fishHit=1;
@@ -2286,15 +2292,30 @@ function fishWaPlay(url,cb){
    the element at the wrong rate. So the pair is made again whenever the context, its sample rate, the microphone
    stream or the stream's own liveness has changed since it was made. Every played line is also reported to this
    server's own log (_vlog below: numbers only, never words) so a slow line can be seen, not guessed. */
-var _fishWaSr=0, _fishWaMic=null, _fishWaBadT=0, _fishElWhy="";
+var _fishWaSr=0, _fishWaMic=null, _fishWaBadT=0, _fishElWhy="", _fishWaKeep=null;
+/* bot00 1219 (same iPhone, the next report): "after speaking a sentence a repeating clip noise is heard, similar to the
+   last tone of the sentence". The phone's own log showed the line itself in real time (rc 1, re 1), so the fault is what
+   happens AFTER it: when the line's source ends, the stream destination has only silence coming in, WebKit stops
+   processing a node whose inputs are silent, the stream gets no more audio, and the element that plays it re-reads
+   its last buffer. So the stream is never left without audio: a 20 Hz tone a hundred decibels down (far below hearing
+   and below what a phone speaker can make) runs into it for as long as the pair lives. */
+function _fishWaFeed(d){ try{ var o=actx.createOscillator(), z=actx.createGain(); o.frequency.value=20; z.gain.value=0.00001; o.connect(z); z.connect(d); o.start(0); return {o:o,z:z}; }catch(e){ return null; } }
+function _fishWaUnfeed(){ var k=_fishWaKeep; _fishWaKeep=null; if(!k) return; try{ k.o.stop(); }catch(e){} try{ k.o.disconnect(); k.z.disconnect(); }catch(e){} }
+/* A voice line that starts while iOS is still moving the audio session plays slow and broken (the phone's log: the
+   wake greeting, an 825 ms clip, took 2594 ms with the context "interrupted" and the microphone not up yet). So on an
+   iPhone a line waits for a microphone request that is in flight (up to 4 s) and for an interrupted context (up to
+   0.8 s), then plays whatever the state. */
+function _audioSettling(ms){ try{ if(typeof _iosSynth==="undefined"||!_iosSynth) return false;
+  if(typeof _micInFlight!=="undefined"&&_micInFlight&&ms<4000) return true;
+  if(typeof actx!=="undefined"&&actx&&actx.state==="interrupted"&&ms<800) return true; }catch(e){} return false; }
 function _fishWaOut(){
   var sr=Math.round(+actx.sampleRate)||0, mic=(typeof micStream!=="undefined")?micStream:null, live=true;
   try{ if(_fishWaDest&&_fishWaDest.stream&&_fishWaDest.stream.active===false) live=false; }catch(e){}
   if(_fishWaDest&&(_fishWaDest.context!==actx||sr!==_fishWaSr||mic!==_fishWaMic||!live)){
     try{ _vlog({p:"remake",why:_fishWaDest.context!==actx?"ctx":sr!==_fishWaSr?"sr":mic!==_fishWaMic?"mic":"dead",rm:_fishWaSr}); }catch(e){}
-    try{ _fishWaEl.pause(); _fishWaEl.srcObject=null; }catch(e){} try{ _fishWaDest.disconnect(); }catch(e){}
+    try{ _fishWaEl.pause(); _fishWaEl.srcObject=null; }catch(e){} _fishWaUnfeed(); try{ _fishWaDest.disconnect(); }catch(e){}
     _fishWaDest=null; _fishWaEl=null; }
-  if(!_fishWaDest){ var d=actx.createMediaStreamDestination(), a=new Audio(); a.srcObject=d.stream; _fishWaDest=d; _fishWaEl=a; _fishWaSr=sr; _fishWaMic=mic; }
+  if(!_fishWaDest){ var d=actx.createMediaStreamDestination(), a=new Audio(); a.srcObject=d.stream; _fishWaDest=d; _fishWaEl=a; _fishWaSr=sr; _fishWaMic=mic; _fishWaKeep=_fishWaFeed(d); }
   return _fishWaDest; }
 /* How fast the context's clock runs against the wall clock (1 = real time), from two samples about a second apart.
    A context that reports "running" but renders slower than real time plays every line slow. 1 when not known. */
@@ -2309,12 +2330,14 @@ var _vlogN=0;
 function _vlog(o){ try{ if(++_vlogN>400) return; var A=(typeof actx!=="undefined")?actx:null;
   o.sr=(A&&A.sampleRate)?Math.round(A.sampleRate):0; o.cs=A?String(A.state).slice(0,11):"none"; o.cr=+(_ctxRate().toFixed(2));
   o.mic=(typeof micStream!=="undefined"&&micStream)?1:0; o.as=(navigator.audioSession&&navigator.audioSession.type)?String(navigator.audioSession.type).slice(0,16):"";
-  o.ios=(typeof _iosSynth!=="undefined"&&_iosSynth)?1:0; var m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||""); if(m) o.os=m[1]+"."+m[2];
+  o.ios=(typeof _iosSynth!=="undefined"&&_iosSynth)?1:0; o.mf=(typeof _micInFlight!=="undefined"&&_micInFlight)?1:0; var m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||""); if(m) o.os=m[1]+"."+m[2];
   fetch('/api/voicelog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(function(){}); }catch(e){} }
 function _fishWaEnd(ln,wd){ if(ln.st!==1) return; ln.st=2; clearTimeout(ln.wd); if(_fishWaLn===ln) _fishWaLn=null;
   try{ var _dt=(performance.now()-ln.t0)/1000, _rc=_dt>0.2?(actx.currentTime-ln.c0)/_dt:1, _re=(ln.e0>=0&&_fishWaEl&&_dt>0.2)?(_fishWaEl.currentTime-ln.e0)/_dt:-1;   // bot00 1219: did the line play in real time? rc = the context's clock, re = the stream element's
     if(wd||_rc<0.85) _fishWaBadT=Date.now();
-    _vlog({p:"wa",arm:ln.arm,dur:ln.dur|0,wall:Math.round(_dt*1000),rc:+_rc.toFixed(2),re:+_re.toFixed(2),wd:wd?1:0,bad:_fishWaBadT?1:0}); }catch(e){}
+    _vlog({p:"wa",arm:ln.arm,dur:ln.dur|0,wall:Math.round(_dt*1000),rc:+_rc.toFixed(2),re:+_re.toFixed(2),wd:wd?1:0,bad:_fishWaBadT?1:0});
+    if(ln.arm===1&&_fishWaEl){ var _el=_fishWaEl, _e1=_el.currentTime, _t1=performance.now();   // two seconds on: is the stream's element still running in real time (fed), or stalled (starved)?
+      setTimeout(function(){ try{ if(_fishWaLn||_el!==_fishWaEl) return; _vlog({p:"tail",re:+(((_el.currentTime-_e1)/((performance.now()-_t1)/1000)).toFixed(2)),pz:_el.paused?1:0,fed:_fishWaKeep?1:0}); }catch(e){} },2000); } }catch(e){}
   try{ ln.src.onended=null; if(wd) ln.src.stop(); }catch(e){} try{ ln.g.disconnect(); }catch(e){}
   if(wd){ try{ logEv("fish_wa",{w:"wd",arm:ln.arm,s:String(actx.state||"").slice(0,12)}); }catch(e){} }
   _fishWaTail=Date.now()+FISH_WA_TAIL;   // 0928: the element may still be playing this line's end (see FISH_WA_TAIL); set before fin() so the release sees it

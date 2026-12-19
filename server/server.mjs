@@ -299,7 +299,7 @@ async function handleApi(req, res, url) {
   if (p === '/api/voicelog' && req.method === 'POST') {
     try {
       const j = JSON.parse((await readBody(req, 1024)).toString('utf8')), out = [];
-      for (const k of ['p', 'why', 'arm', 'dur', 'wall', 'rc', 're', 'wd', 'bad', 'rm', 'sr', 'cs', 'cr', 'mic', 'as', 'ios', 'os']) {
+      for (const k of ['p', 'why', 'arm', 'dur', 'wall', 'rc', 're', 'wd', 'bad', 'rm', 'sr', 'cs', 'cr', 'mic', 'mf', 'pz', 'fed', 'as', 'ios', 'os']) {
         const v = j[k];
         if (typeof v === 'number' && Number.isFinite(v)) out.push(k + '=' + (+v.toFixed(2)));
         else if (typeof v === 'string' && /^[\w .-]{1,20}$/.test(v)) out.push(k + '=' + v);
