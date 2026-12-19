@@ -111,7 +111,9 @@ Go to **https://bot.container23.com**, type your `ACCESS_KEY` once, and the app 
 
 ## 7. Flash the robot
 
-The installer at bot.container23.com/build sets up firmware that talks to *their* relay, so flash by hand instead. See [firmware/README.md](firmware/README.md). In `firmware/secrets.py`:
+Easiest: `firmware/install-chip.sh` on a Mac or Linux computer with the Pico on USB. With no arguments it sets up the direct link (the phone drives the chip over your Wi-Fi, with no server in between; it also makes the trust profile the phone needs). With `--relay root@your-server` it sets up the relay kind and reads the key from the server. See [firmware/README.md](firmware/README.md).
+
+The installer at bot.container23.com/build sets up firmware that talks to *their* relay, so do not use it. By hand, for the relay kind, in `firmware/secrets.py`:
 
 ```python
 WIFI_SSID = "your-wifi"

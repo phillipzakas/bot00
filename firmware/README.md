@@ -14,6 +14,24 @@ What runs on the robot's chip. These are the files [bot.container23.com/build](h
 
 ## Install
 
+### Direct link: the phone drives the chip itself
+
+No server sits between the phone and the legs. The chip listens on your own Wi-Fi at `wss://<pairing code>.local` and the app dials it. The app is a secure page (it has to be, for the microphone), and a secure page may only open a secure connection to a certificate the phone trusts, so the chip carries a certificate from your own small authority and the phone gets a trust profile once.
+
+On a Mac or Linux computer, with the Pico on USB and MicroPython already on it (step 1 below):
+
+```
+./install-chip.sh
+```
+
+It asks for your Wi-Fi name and password, checks the chip can join, makes the authority (kept in `~/.bot00/ca`, able to vouch only for `.local` names and home-network addresses), gives the chip its certificate (825 days, the longest an iPhone accepts), copies the program, checks the secure link from the computer, and prints the four phone steps: send `~/.bot00/bot00-trust.mobileconfig` to the phone, install it, switch it on under Certificate Trust Settings, and open `https://<pairing code>.local` in Safari to see "the secure link works". After that the app's status line reads `robot gb-xxxxxx ✓ direct`.
+
+The app tries the chip first and falls back to the relay when no robot answers there, so one app works with both kinds of install. `?direct=0` keeps to the relay, `?direct=<name or address>` dials another host, `?direct=1` returns to automatic. Only a page from your own site may connect to the chip; other devices on your Wi-Fi are not kept out. The brain and the voice still come from your server.
+
+`./install-chip.sh --relay root@your-server` installs the relay kind instead and reads `RELAY_KEY` from the server.
+
+### Through the relay
+
 Easiest: step 02 of [bot.container23.com/build](https://bot.container23.com/build), in Chrome or Edge on a computer. It installs all of this over USB and saves your Wi-Fi.
 
 By hand:

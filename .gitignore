@@ -39,3 +39,6 @@ my-walk-qr.svg
 # PPO checkpoints, if train/ppo.py is pointed at a folder outside runs/
 checkpoint.zip
 model.zip
+
+# the chip installer's copy tool (firmware/install-chip.sh)
+firmware/.venv-chip/

@@ -23,3 +23,8 @@ WIFI_PASSWORD = "your-wifi-password"
 # bot00: your own relay. RELAY_KEY must match RELAY_KEY in the server's .env.
 RELAY_HOST = "bot.container23.com"
 RELAY_KEY = "paste-your-relay-key-here"
+
+# bot00 DIRECT link: the phone drives the chip itself over your Wi-Fi, no relay. It needs the two
+# certificate files install-chip.sh makes (direct_cert.der, direct_key.der), so use that script rather
+# than setting this by hand. RELAY_HOST is then the one website allowed to connect; RELAY_KEY is unused.
+# DIRECT = True

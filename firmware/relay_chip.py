@@ -35,7 +35,20 @@
 #   5. a hardware watchdog — armed at the FIRST relay connect, unarmed before that so a
 #      no-wifi boot idles calmly — reboots the chip if the firmware itself ever freezes
 # The walk dead-man below is a FEATURE (limp on pose silence) and is separate from this.
-import network, socket, ssl, os, json, time, binascii, select, machine
+#
+# ===== bot00 DIRECT LINK (secrets.py: DIRECT = True) =====
+# No server in the body link: the chip LISTENS on port 443 of your own Wi-Fi and the phone app dials
+# it straight, at wss://<pairing code>.local/d/<pairing code>. The page the phone runs is https (it
+# must be, for the microphone), and a browser lets an https page open only a SECURE socket to a
+# certificate the phone trusts, so the chip carries a certificate (direct_cert.der, direct_key.der)
+# signed by your own authority, whose profile is installed on the phone once. firmware/install-chip.sh
+# makes all of that. The frames are the same ones as above. What the relay used to say, the chip
+# says itself: {"t":"status","awake":1,"boot"} when the phone connects or attaches, and
+# {"t":"alive","quiet_ms":0} every HB_MS. One phone at a time: when a second connection arrives the
+# chip pings the first, and the newcomer takes over only if no answer comes. Only a page from your own site may connect (the Origin header), so no other website
+# open on a phone in the house can move the legs; other DEVICES on your Wi-Fi are not kept out.
+# Without DIRECT, or if the certificate will not load, everything below is the relay client as before.
+import network, socket, ssl, os, json, time, binascii, select, machine, hashlib
 import PicoRobotics
 from act_engine import ActEngine
 
@@ -47,7 +60,24 @@ except ImportError:
     _sec = None
 HOST = getattr(_sec, "RELAY_HOST", None) or "bot.container23.com"
 RELAY_KEY = getattr(_sec, "RELAY_KEY", "") or ""
-if not RELAY_KEY:
+DIRECT = bool(getattr(_sec, "DIRECT", False))
+DIRECT_ORIGIN = getattr(_sec, "DIRECT_ORIGIN", None) or ("https://" + HOST)   # the one website allowed to connect
+DIRECT_CERT, DIRECT_KEY = "direct_cert.der", "direct_key.der"
+DIRECT_PORT = 443
+_tls = None
+if DIRECT:
+    try:
+        with open(DIRECT_CERT, "rb") as _f:
+            _c = _f.read()
+        with open(DIRECT_KEY, "rb") as _f:
+            _k = _f.read()
+        _tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        _tls.load_cert_chain(_c, _k)
+        del _c, _k
+    except Exception as e:
+        print("DIRECT off: the certificate did not load (%r); using the relay" % (e,))
+        DIRECT = False; _tls = None
+if not RELAY_KEY and not DIRECT:
     print("WARNING: no RELAY_KEY in secrets.py; the relay will refuse this robot")
 # Each board self-assigns a stable, unique pairing code from its hardware id, so two
 # robots never collide on the relay. To pin a custom code, set DEVID = "yourcode" instead.
@@ -57,6 +87,8 @@ PATH = "/d/" + DEVID + "?k=" + "".join(c if (c.isalpha() or c.isdigit() or c in 
 print("\n========================================")
 print("  PAIRING CODE:  " + DEVID)
 print("  Enter this code in the bot00 app.")
+if DIRECT:
+    print("  DIRECT LINK: https://%s.local" % DEVID)
 print("========================================\n")
 
 try:
@@ -87,6 +119,11 @@ WDT_MS = 8000             # hardware watchdog period (rp2 hardware caps near 8.3
 # (Brit's robot over USB: power save stalled 2 of 4 connects ~3 s on a lost SYN; off, 22-81 ms).
 WIFI_POWERSAVE = False
 
+if DIRECT:
+    try:
+        network.hostname(DEVID)   # before the radio starts: the name it answers to on your Wi-Fi, <code>.local
+    except Exception as e:
+        print("hostname err:", e)
 wlan = network.WLAN(network.STA_IF)
 
 try:
@@ -268,6 +305,9 @@ def ws_open():
 def send_text(s, txt):
     p = txt.encode()
     n = len(p)
+    if DIRECT:                          # the chip is the SERVER here: its frames go out unmasked (a browser
+        s.write((bytes([0x81, n]) if n < 126 else bytes([0x81, 126, (n >> 8) & 0xFF, n & 0xFF])) + p)   # drops a masked one)
+        return
     mask = os.urandom(4)
     if n < 126:
         hdr = bytes([0x81, 0x80 | n])
@@ -277,6 +317,9 @@ def send_text(s, txt):
     for i in range(n):
         mp[i] = p[i] ^ mask[i & 3]
     s.write(hdr + mask + bytes(mp))
+
+def send_ctl(s, op):                    # an empty ping (0x9) or pong (0xA)
+    s.write(bytes([0x80 | op, 0x00]) if DIRECT else bytes([0x80 | op, 0x80]) + os.urandom(4))
 
 def recvn(s, n):
     b = b""
@@ -346,6 +389,10 @@ def _handle(s, pl):
     except Exception:
         return None
     t = m.get("t")
+    if t == "attach":
+        if DIRECT:
+            send_text(s, status_msg())                  # what the relay answers an attach with
+        return None
     if t == "wifi_status":
         rid = m.get("rid")
         if not isinstance(rid, int) or isinstance(rid, bool) or not 0 <= rid <= 2147483647:
@@ -404,6 +451,14 @@ def hello_msg():
     return json.dumps({"t": "hello", "id": DEVID, "caps": ["hb"],
                        "boot": {"reset": _RESET_CAUSE, "up_ms": time.ticks_ms(), "fw": FW_TAG}})
 
+def status_msg():                                       # DIRECT: the chip says what the relay said for it
+    return json.dumps({"t": "status", "awake": 1,
+                       "boot": {"reset": _RESET_CAUSE, "up_ms": time.ticks_ms(), "fw": FW_TAG}})
+
+ALIVE = '{"t":"alive","quiet_ms":0}'
+TAKEOVER_QUIET_MS = 2000  # DIRECT: a newcomer takes over when the current phone leaves a ping unanswered this long
+TAKEOVER_ASK_MS = 5000    # ...and while a newcomer waits, the current phone is asked again this often
+
 # 0923 TLS POLL (Codex review; MOTION BENCH read the v1.28.0 source). The RAW fd used to be polled and
 # the TLS object read. A TLS record carrying TWO WebSocket frames leaves the second one decrypted inside
 # mbedTLS while the raw fd reads empty, so it waited for the next packet, possibly forever. The TLS
@@ -411,10 +466,17 @@ def hello_msg():
 # Once TLS has failed it answers NVAL on every poll: NVAL, ERR and HUP mean re-dial, never "readable".
 POLL_DEAD = select.POLLERR | select.POLLHUP | getattr(select, "POLLNVAL", 0x20)
 
-def serve(s, raw):
+def serve(s, raw, ls=None):
+    # ls: DIRECT only, the listening socket. When a second connection is waiting on it (the page was
+    # reloaded, or the phone slept and came back without closing), this one is pinged: a live phone's
+    # browser answers at once and keeps the link; no answer in TAKEOVER_QUIET_MS hands over. So a stray
+    # connection never throws a working phone off, and a dead link is replaced in about 2 s, not 25.
     global _wdt
     poll = select.poll(); poll.register(s, select.POLLIN)
-    send_text(s, hello_msg())
+    waiting = False; probe_t = None
+    if ls is not None:
+        poll.register(ls, select.POLLIN)
+    send_text(s, status_msg() if DIRECT else hello_msg())
     print("hello sent; walk + gesture lanes ready (dead-man %dms)" % DEADMAN_MS)
     if _wdt is None:
         _wdt = machine.WDT(timeout=WDT_MS)              # last-resort self-heal: reboots a truly frozen
@@ -432,15 +494,28 @@ def serve(s, raw):
         b0 = None
         try:
             ready = poll.poll(POLL_MS)
-            if ready and ready[0][1] & POLL_DEAD:
-                print("read err: poll", ready[0][1]); return
-            if ready:
+            ev = 0
+            for r in ready:
+                if ls is not None and r[0] is ls:
+                    waiting = True
+                    poll.unregister(ls)                 # it stays readable until accepted: stop asking
+                else:
+                    ev = r[1]
+            if ev & POLL_DEAD:
+                print("read err: poll", ev); return
+            if ev:
                 b0 = s.read(1)
+            if waiting and not b0:
+                t = time.ticks_ms()
+                if probe_t is None or time.ticks_diff(t, probe_t) > TAKEOVER_ASK_MS:
+                    send_ctl(s, 0x9); probe_t = t       # still there?
+                elif time.ticks_diff(t, probe_t) > TAKEOVER_QUIET_MS and time.ticks_diff(last_rx, probe_t) < 0:
+                    print("another connection is waiting and this one did not answer: handing over"); return
             if time.ticks_diff(time.ticks_ms(), last_hb) >= HB_MS:
-                send_text(s, HB); last_hb = time.ticks_ms()
+                send_text(s, ALIVE if DIRECT else HB); last_hb = time.ticks_ms()
         except OSError as e:                            # a real socket/ssl error → drop & let main() re-dial
             print("read err:", e); return
-        if b0 == b"":                                   # empty read = relay closed the socket
+        if b0 == b"":                                   # empty read = the other end closed the socket
             print("conn closed by relay"); return
         if b0:
             op, pl = _frame_after(s, b0)                # rest of the frame: blocking (s is always blocking now)
@@ -448,7 +523,7 @@ def serve(s, raw):
                 print("conn closed by relay"); return
             last_rx = time.ticks_ms()                   # any frame (incl. pongs) proves the link is alive
             if op == 0x9:                               # ping -> pong
-                s.write(bytes([0x8A, 0x80]) + os.urandom(4))
+                send_ctl(s, 0xA)
             elif op == 0x1:
                 kind = _handle(s, pl)
                 if kind == "pose":
@@ -470,7 +545,7 @@ def serve(s, raw):
                 _link["link_dead"] += 1
                 print("link dead: nothing heard for %ds, re-dialing" % (LINK_DEAD_MS // 1000)); return
             if time.ticks_diff(now, last_rx) > PING_MS and time.ticks_diff(now, last_ping) > PING_MS:
-                s.write(bytes([0x89, 0x80]) + os.urandom(4))    # ping; the pong refreshes last_rx
+                send_ctl(s, 0x9)                        # ping; the pong refreshes last_rx
                 last_ping = now
         eng.tick()                                      # glide any queued gesture (~50Hz)
         if arm is not None:
@@ -478,6 +553,104 @@ def serve(s, raw):
         if walk_on and not eng.active and time.ticks_diff(time.ticks_ms(), last_pose) > DEADMAN_MS:
             _act_release(); walk_on = False             # WALK dead-man: relax on silence
             print("dead-man: walk limp (silence)")
+
+# ---- DIRECT: the phone dials the chip ----
+_WS_GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+def _http(s, code, body):
+    b = body.encode()
+    s.write(("HTTP/1.1 %s\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: %d\r\n"
+             "Connection: close\r\n\r\n" % (code, len(b))).encode() + b)
+
+def direct_upgrade(s):
+    """Read the phone's request on a fresh secure socket. True = it is now a WebSocket."""
+    req = b""
+    t0 = time.ticks_ms()
+    while b"\r\n\r\n" not in req:
+        feed()
+        if len(req) > 2048 or time.ticks_diff(time.ticks_ms(), t0) > 8000:
+            return False
+        c = s.read(1)
+        if not c:
+            return False
+        req += c
+    lines = req.decode("utf-8", "ignore").split("\r\n")
+    first = lines[0].split(" ")
+    h = {}
+    for ln in lines[1:]:
+        i = ln.find(":")
+        if i > 0:
+            h[ln[:i].strip().lower()] = ln[i + 1:].strip()
+    path = first[1].split("?")[0] if len(first) > 1 else ""
+    if h.get("upgrade", "").lower() != "websocket" or "sec-websocket-key" not in h:
+        # a plain visit (https://<code>.local in the phone's browser): proof the phone trusts the certificate
+        _http(s, "200 OK", "bot00 body %s: the secure link works.\n" % DEVID)
+        print("direct: plain visit answered")
+        return False
+    origin = h.get("origin")
+    if origin is not None and origin != DIRECT_ORIGIN:
+        _http(s, "403 Forbidden", "only %s may connect\n" % DIRECT_ORIGIN)
+        print("direct: refused a page from", origin[:60])
+        return False
+    if path.lower() != "/d/" + DEVID.lower():
+        _http(s, "404 Not Found", "this body is %s\n" % DEVID)
+        print("direct: refused the wrong pairing code")
+        return False
+    acc = binascii.b2a_base64(hashlib.sha1(h["sec-websocket-key"].encode() + _WS_GUID).digest()).strip().decode()
+    s.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+             "Sec-WebSocket-Accept: %s\r\n\r\n" % acc).encode())
+    return True
+
+def direct_session():
+    """Own the link while Wi-Fi is up: wait for the phone, serve it, wait again. Returns when Wi-Fi drops
+    or the listening socket breaks; main() then heals Wi-Fi and comes back, exactly as after a lost relay."""
+    ls = socket.socket()
+    try:
+        ls.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        ls.bind(("0.0.0.0", DIRECT_PORT))
+        ls.listen(2)
+        lp = select.poll(); lp.register(ls, select.POLLIN)
+        print("direct: waiting for the phone at https://%s.local (%s)" % (DEVID, wlan.ifconfig()[0]))
+        while True:
+            feed()
+            if not wlan.isconnected():
+                _link["wifi_drops"] += 1
+                print("wifi dropped"); return
+            ready = lp.poll(250)
+            if not ready:
+                continue
+            if ready[0][1] & POLL_DEAD:
+                print("listen err: poll", ready[0][1]); return
+            s = raw = None
+            try:
+                raw = ls.accept()[0]
+                raw.settimeout(NET_TIMEOUT_S)           # bounds the handshake and every later read/write
+                feed()
+                s = _tls.wrap_socket(raw, server_side=True)
+                feed()
+                if direct_upgrade(s):
+                    print("direct: phone connected")
+                    serve(s, raw, ls)                   # returns when this phone's link ends
+            except Exception as e:                      # a refused certificate (profile not installed yet) lands here
+                print("direct: link ended:", e)
+            for x in (s, raw):
+                try:
+                    if x:
+                        x.close()
+                except Exception:
+                    pass
+            eng.clear()
+            try:
+                _act_release()                          # no phone = limp
+            except Exception:
+                pass
+            if arm is not None:
+                arm.limp()
+    finally:
+        try:
+            ls.close()
+        except Exception:
+            pass
 
 _recovery = None
 _recovery_initialized = False
@@ -587,12 +760,15 @@ def main():
                     fails = 0                           # 1022 review: the grace's knocks are not relay failures
                 _home_grace = False                     # 1022: the grace ends with the outage it extended
                 _home_seen = None
-                s, raw = ws_open()
-                if s:
-                    serve(s, raw)                       # only returns when the link died
-                    if time.ticks_diff(time.ticks_ms(), t0) > 30000:
-                        fails = 0                       # a session that lived a while = healthy link
-                        route_fails = -1
+                if DIRECT:
+                    direct_session()                    # only returns when Wi-Fi dropped or the listener broke
+                else:
+                    s, raw = ws_open()
+                    if s:
+                        serve(s, raw)                   # only returns when the link died
+                if (DIRECT or s) and time.ticks_diff(time.ticks_ms(), t0) > 30000:
+                    fails = 0                           # a session that lived a while = healthy link
+                    route_fails = -1
         except Exception as e:
             print("loop err:", e)
         for x in (s, raw):                              # re-dialing is routine now — never leak sockets

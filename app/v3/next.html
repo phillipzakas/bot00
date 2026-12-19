@@ -3384,6 +3384,36 @@ function pairLegs(){ var pre=""; try{ pre=(localStorage.gb_walk_id||"").trim().t
     try{ var _cur=new URLSearchParams(location.search); if(/[?&]spinstall=0(&|$)/.test(String(location.search||"")))_pq.set("spinstall","0"); else if(_cur.get("spinstall")==="1")_pq.set("spinstall","1"); if(_cur.get("express")==="bench") _pq.set("express","bench"); if(_cur.get("sound")==="bench") _pq.set("sound","bench"); if(_cur.get("imitate")==="bench") _pq.set("imitate","bench"); /*LAB-GETUP{*/if(_cur.get("getup")==="wire") _pq.set("getup","wire");/*}LAB-GETUP*/ if(_cur.get("getupnamed")!=null) _pq.set("getupnamed",_cur.get("getupnamed")); if(_cur.get("getupauto")==="1") _pq.set("getupauto","1"); /*FLEX-TICKS{*/if(_cur.get("flex")==="1") _pq.set("flex","1"); /*}FLEX-TICKS*//*GETUP-SPEED{*/if(_cur.get("getupspeed")==="1") _pq.set("getupspeed","1"); /*}GETUP-SPEED*//*STOCK-DIR{*/if(_cur.getAll("stockdir").indexOf("0")>=0) _pq.set("stockdir","0"); else if(_cur.get("stockdir")==="1") _pq.set("stockdir","1"); /*}STOCK-DIR*/["imulog","wheels","facetrack","legslew","diygait","spinwire","forwardwalk","normalspin","ftflow","ftworker","ftresponse","ftdebug"].forEach(function(_k){ var _v=_cur.get(_k); if(_v!=null) _pq.set(_k,_v); }); }catch(_qe){}   // 1014: spinstall=0 joins (the default-on stall switch opt-out is read from the URL at spin time and never stored, so this reload is its only carrier), carried by the same raw-query rule runNormalSpin and normalSpinTruth read, so an encoded or duplicate key cannot flip it across pairing. 1006: normalspin joins (the ?normalspin=0 R3 rollback is read from the URL at spin time and never stored, so this reload is its only carrier). 0925: legslew joins too — a bench ?legslew= URL paired from this door quietly fell back to 240 (it is read at load and never stored, so the reload is its only carrier). // 0917: facetrack joins the list for the same reason — pairing from this door dropped the preview flag and silently returned the tester to the ordinary agent. // 0822 (Brit field, minutes after P11 shipped): pairing rebuilt the query from scratch and DROPPED ?imulog — the capture URLs didn't survive the normal add-legs flow. WHITELIST, not blanket-preserve: carrying ?fresh=1 through would re-wipe the creature on every pairing reload, and ?code= is already scrubbed-and-stashed at load.
     _pq.set("id",id); _pq.set("mode","legs");
     location.href=location.pathname+"?"+_pq.toString(); }catch(e){} }
+/* bot00 1219 DIRECT LINK. The body link no longer has to pass through the server: a chip installed with DIRECT
+   (firmware/install-chip.sh) listens on the house Wi-Fi at wss://<pairing code>.local, with a certificate this phone
+   trusts once the owner has installed the trust profile. The ONE RelayBody stays (relay-transport.js is untouched: it
+   reads .relay afresh on every connect()), and this only chooses where it dials: the chip itself first, and when no
+   robot has answered there for 9 s the relay for 6 s, and round again, until one of them has the robot awake. It stays
+   on the route that works, starts next time on the one that worked last (gb_route), and after losing the robot gives
+   that same route its window again first. While the direct route is up nothing about the body touches the server.
+   ?direct=0 keeps to the relay only and is kept; ?direct=<name or address> dials that host instead of <code>.local
+   and is kept; ?direct=1 goes back to automatic. The server's playback log gets p=body (which route woke the robot,
+   after how many ms) and at most 8 p=bodyx rows (a route gave no robot), numbers and codes only. */
+var _br=null;
+function _directHost(id){ var q=null, v=null;
+  try{ q=new URLSearchParams(location.search).get("direct"); }catch(e){}
+  try{ if(q==="1") localStorage.removeItem("gb_direct"); else if(q!==null&&q!=="") localStorage.gb_direct=q; v=localStorage.gb_direct; }catch(e){ v=q; }
+  if(v==="0") return "";
+  if(v&&/^[A-Za-z0-9.\-]{1,80}(:\d{1,5})?$/.test(v)) return v;
+  return /^[A-Za-z0-9\-]{1,40}$/.test(String(id||""))?String(id).toLowerCase()+".local":""; }
+function _bodyRouteInit(relayUrl){ var b=window._body, host=_directHost(relayId); if(!b||!host) return;
+  var last=null; try{ last=localStorage.gb_route; }catch(e){}
+  _br={ direct:"wss://"+host, relay:relayUrl, cur:(last==="relay"?"relay":"direct"), since:Date.now(), t0:Date.now(), up:0, miss:0 };
+  b.relay=_br[_br.cur];
+  setInterval(_bodyRouteTick,1000); }
+function _bodyRouteTick(){ var b=window._body, r=_br, now=Date.now(); if(!b||!r) return;
+  if(b.awake===1){ if(!r.up){ r.up=1; try{ localStorage.gb_route=r.cur; }catch(e){} try{ _vlog({p:"body",why:r.cur,wall:now-r.t0}); }catch(e){} } r.since=now; return; }
+  if(r.up){ r.up=0; r.since=now; r.t0=now; return; }                    // just lost: the same route gets its window again first
+  if(document.hidden||!b._want){ r.since=now; return; }                 // a page in the background has its sockets frozen: no verdict from that
+  if(now-r.since<(r.cur==="direct"?9000:6000)) return;
+  if(r.miss<8){ r.miss++; try{ _vlog({p:"bodyx",why:r.cur,wall:now-r.since}); }catch(e){} }
+  r.cur=(r.cur==="direct"?"relay":"direct"); r.since=now; b.relay=r[r.cur];
+  try{ b.connect(); }catch(e){} }
 function legsInit(){ if(!relayId){ var _rt=$("relayTxt"); if(_rt){ _rt.textContent="phone-only";
     /* 0813 (a tester: "v3 didn't have a spot to enter my legs code? So no legs."). He was right and it was structural: relayId came ONLY from ?id= in the URL, v3 had no input anywhere, and the 🦿 legs button is gated `if(MODE==="legs"||relayId||!last) return` — that `!last` requires localStorage.gb_walk_id to ALREADY exist, so it could never help a FIRST-TIME kit owner. The only pairing input in the whole product was /tester, i.e. you had to leave the app to use the legs you paid for. A code comment dated 0807 already said "bot.container23.com has no ?id=" and it sat there for a week until a customer hit it. THE LABEL IS THE DOOR rather than a new button: a kit owner sees a status line that is factually WRONG about their setup and taps it; phone-only users go on ignoring a label they already ignore. Zero new surface, which fits less-is-more better than a button, and it reuses the navigation the button already performs. */
     }
@@ -3394,7 +3424,7 @@ function legsInit(){ if(!relayId){ var _rt=$("relayTxt"); if(_rt){ _rt.textConte
     window._body=new m.RelayBody(relayId,{onStatus:function(awake,boot){
       try{ if(awake) _bodyBootStatus(boot); }catch(_be){}   // 1027: observation only; a delayed hello never changes a motion outcome.
       _bodyRxT=awake?Date.now():0;   /* 0925 (field session nx-mt7or): ASLEEP IS NOT ALIVE. This used to stamp on EVERY status frame, and the relay answers each phone attach with awake:0 when no robot is there, so every boot read as 25 s of "recent_traffic": body_connection ages 7540/461/844 ms were exactly the time since the awake:0 frames at 18:30:34.384, 18:33:33.441 and 18:34:15.039, the fall reflex at 18:34:32.450 logged act r:"ok" and commands_sent_unverified at a robot that was off, and the 18:34:40.212 "unavailable" row (age 25173) was only that window running out. Now awake:1 stamps and awake:0 CLEARS. Clearing (the stricter option) rather than just not stamping, because under relay c75d077 awake:0 means no live chip socket is left (attach with none, the last chip closed or errored, or a heartbeat chip went silent 45 s), and relay-transport sends it itself when the phone's own socket closes: in every case no command can reach the chip, so the traffic before it is no longer evidence. F-4 is kept: an ack or an alive frame after this stamps again at once, and on this relay any chip message keeps the chip live, so the old "flag dies mid-walk while acks stream" awake:0 cannot happen. */
-      $("dRelay").classList.toggle("on",!!awake); $("relayTxt").textContent="robot "+relayId+(awake?" ✓":" …");
+      $("dRelay").classList.toggle("on",!!awake); $("relayTxt").textContent="robot "+relayId+(awake?" ✓":" …")+(awake&&_br&&_br.cur==="direct"?" direct":"");
       try{ if(typeof _bfTick==="function") _bfTick(); if(awake&&typeof _bhTick==="function") _bhTick(); }catch(_bf){}   // 1129 FAULT-ONLY PILL: every status frame settles it at once (awake:1 takes it away, no wait); BODY HELP: an answering robot takes the "robot not answering" card away
       if(awake) _bodyPingSaid=false; if(awake) _fallHeld=false;   /* 0925 (field fixes r2, review B3): the robot answering ends a no-robot fall wait, so the next wait writes its own reflex_held */   // 0815 tester: the body coming UP re-arms the one-time "isn't answering" line for the NEXT outage
       if(awake){ _bodyUpT=Date.now(); _fallGraceSaid=false; }
@@ -3406,6 +3436,7 @@ function legsInit(){ if(!relayId){ var _rt=$("relayTxt"); if(_rt){ _rt.textConte
       onAlive:function(m){ if(typeof _travelFwMark==='function') _travelFwMark(relayId,1);
         if(!_bodyAlive(1)){ _bodyUpT=Date.now(); _fallGraceSaid=false; } _bodyRxT=Date.now(); }});   /* 0925 (field fixes r3, review B4): the FIRST alive frame for a body that read dead starts the get-up grace too; the ones every 30 s after it do not */   /* 0925 (field session nx-mt7or): the relay's {t:"alive"} (every 30 s while a heartbeat chip is watched; relay-transport has delivered it since 1726139) is proof of life that needs no motion. No page listened for it. */
 /*WHEELDEV{*/    if(typeof _wireLogBody==="function") _wireLogBody(window._body);   // 11-25 ?wirelog=1 (see _wireLogBody): wrapped before connect and before _trimBody, so raw and trimmed sends both print once/*}WHEELDEV*/
+    _bodyRouteInit(m.RELAY_DEFAULT);   // bot00 1219: the chip itself first, the relay as the fallback (see _bodyRouteInit)
     window._body.connect();
     setInterval(_bodyOnTick,500);   // 0929 the body rule: stand when it is on (see _bodyStand)
     _trimBody(window._body);   // 1006 TRIM ON EVERY MOVE: every leg pose and act gets the by-eye trim at send time (see _trimBody). Same synchronous block as the connect, so nothing is ever sent untrimmed
