@@ -1370,7 +1370,10 @@ function _botStatusText(){ if(window._wakeGateUp) return "";
     try{ if(typeof actOn!=="undefined"&&actOn&&typeof actWhy==="string"&&actWhy) s+=": "+actWhy.slice(0,60);
       else if(window._gbThought&&Date.now()-(window._gbThoughtT||0)<180000) s+=" · thinking: "+window._gbThought; }catch(e){} }
   var tag=GB_SOUND==="fx"?"sound effects":GB_SOUND==="silent"?"silent":(GB_WHISPER?"whisper mode":"");
-  return s+(tag?" · "+tag:""); }
+  /* the body link, on the main screen (the "robot gb-… ✓" line sits in edit brain, which play hides): with a robot paired,
+     "legs: direct" = this phone drives the chip itself, "legs: server" = through the relay, "legs: off" = no robot answering */
+  var lk=""; try{ if(MODE==="legs"&&relayId){ var bd=window._body; lk=(bd&&bd.awake===1)?((typeof _br!=="undefined"&&_br&&_br.cur==="direct")?"legs: direct":"legs: server"):"legs: off"; } }catch(e){}
+  return s+(tag?" · "+tag:"")+(lk?" · "+lk:""); }
 setInterval(function(){ try{ var el=$("botStatus"); if(!el) return; var t=_botStatusText(); if(el.textContent!==t) el.textContent=t; }catch(e){} },350);
 var _expressionAudio=null, _expressionInputGen=0;
 var SOUND_COMPOSE_DEFAULT=false; // 1027: sound can be tested without enabling body expressions.
