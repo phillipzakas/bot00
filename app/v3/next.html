@@ -205,7 +205,7 @@
 <script src="/v3/eyes.js?v=1219b"></script>
 <script src="/v3/voice-style.js?v=1219c"></script>
 <script src="/v3/reinforce.js?v=1219c"></script>
-<script src="/v3/droid.js?v=1219d"></script>
+<script src="/v3/droid.js?v=1220a"></script>
 <script src="/v3/visual-memory.js?v=1217b"></script>
 <script src="/v3/visual-memory-ui.js?v=1217b"></script>
 <script src="/v3/soul.js?v=1218b" onerror="window.__loadErr=(window.__loadErr||'')+'soul.js '"></script>
@@ -1307,7 +1307,8 @@ function _imitationBoot(){if(!_imitationBench)return;
 if(_imitationBench)window.addEventListener("load",_imitationBoot);
 /* END IMITATION BENCH */
 
-function blip(kind){ if(MUTED){ try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]); }catch(e){} return; }
+function blip(kind){ if(typeof _hsGame==="function"&&_hsGame()) return;   // hide-and-seek: no sounds
+  if(MUTED){ try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]); }catch(e){} return; }
   if(_soundBench()&&kind&&typeof kind==="object")return _expressionSound(kind); // invalid compositions fail silent, never a random beep
   if(_soundBench()&&typeof GBExpression!=="undefined"&&GBExpression.soundName(kind))return _expressionSound(kind);
   try{ speakingUntil=Math.max(speakingUntil,Date.now()+700); }catch(e){}   /* 0904 PART B, THE SELF-TRIGGER LOOP, fixed at SOURCE. blip is 2-4 swept oscillator notes at 200-1400Hz straight to the speakers — a PITCHED TONE by any measure — and it was the one self-sound that never extended the ear guard (playSing already does, :478 "her own song must not trigger her own ear"). With a `tone` reflex that omission closes a loop: tone fires -> act "beep"/"trill" calls blip -> the mic hears a pitched tone -> tone fires again. The notes span at most ~310ms (n<=4, 70ms apart, last stops +100ms); 700ms covers the tail and the room. K3 asked for a separate audioOutUntil; speakingUntil IS that window and every ear consumer already respects it, so a second timer would be a second thing to forget. */   // 0807: muted keeps the HAPTIC (a buzz is not a noise) and drops the sound
@@ -1330,8 +1331,39 @@ function blip(kind){ if(MUTED){ try{ if(kind&&VIBE[kind]) vibe(VIBE[kind]); }cat
 }catch(e){} }
 
 /* Named synth sounds share volume and the existing ear guard; the sung-note floor stays in singNote. */
+/* bot00 HIDE-AND-SEEK (the owner's rules, 1220). Told to play, it starts whispering and whispers HS_INTRO. From then to the
+   end of the game it is silent and still: no voice lines, no beeps, no thinking (so no brain-made moves), no reflexes; droid.js
+   whistles hi-low every 30 s once it is hidden. Picked up (or tapped) while hidden, it says HS_FOUND at once in its normal
+   voice at normal volume: that line is fetched when the game starts, before the whisper switch, so it is ready to play.
+   _hsGame() = a game is on. _hsSay = this call to speak() is the game's own line. Words it hears in a game are dropped,
+   except a short "stop" / "game over" / "I give up", which ends the game. */
+var HS_INTRO="Okay, let's play hide and seek! Hide me, and five seconds after you put me down, I'll wait to be found.";
+var HS_FOUND="Congrats, you found me!", HS_OVER="Okay, game over!";
+var _hsSay=0;
+function _hsGame(){ try{ return !!(window.GBDroid&&GBDroid.hideSeek&&GBDroid.hideSeek.state()); }catch(e){ return false; } }
+function _hsLine(t,emo){ try{ $("say").textContent=t; }catch(e){} _hsSay=1; try{ speak(t,emo||"happy"); }catch(e){} _hsSay=0; }
+function _hsPrefetch(t){ try{ if(GB_SOUND!=="voice"||vtEngine!=="fish"||typeof fishPrefetch!=="function") return; var w=GB_WHISPER; GB_WHISPER=false;
+  try{ fishPrefetch(speakable(speakSafe(t)),"happy"); }finally{ GB_WHISPER=w; } }catch(e){} }   // the voice request reads GB_WHISPER as it is sent, so the normal-voice clip is asked for with whisper off
+function _hideSeekStart(){ if(_hsGame()) return;
+  try{ silence(); }catch(e){} try{ stopMotion("superseded"); }catch(e){}
+  _hsPrefetch(HS_FOUND);
+  try{ _epUserT=_humanT=Date.now(); }catch(e){}
+  GB_WHISPER=true; try{ emotion="happy"; }catch(e){}
+  try{ GBDroid.hideSeek.start(); }catch(e){}
+  _hsLine(HS_INTRO,"happy"); }
+function _hideSeekFound(){ GB_WHISPER=false; try{ silence(); }catch(e){} try{ emotion="happy"; if(window.GBEyes) GBEyes.fx("found"); }catch(e){}
+  try{ _epUserT=_humanT=Date.now(); }catch(e){}
+  try{ $("say").textContent=HS_FOUND; }catch(e){} speak(HS_FOUND,"happy"); }
+function _hideSeekOver(){ GB_WHISPER=false; }   // the game ended without a find: back to the normal voice, nothing said
+function _hsHeard(t){ var w=String(t||"").toLowerCase().replace(/[^a-z' ]+/g," ").replace(/\s+/g," ").trim();   // true = these words were the game's to handle (always, while a game is on)
+  if(!_hsGame()) return false;
+  if(w&&w.split(" ").length<=8&&/\b(stop|game over|i give up|we give up|give up|end the game|quit|no more)\b/.test(w)){
+    try{ GBDroid.hideSeek.stop(); }catch(e){} try{ silence(); }catch(e){} try{ $("say").textContent=HS_OVER; }catch(e){} speak(HS_OVER,"happy"); }
+  return true; }
 /* bot00 DROID wiring (droid.js): its sounds use this page's audio output, volume and mute, and its own beeps hold the ear closed */
 if(window.GBDroid) GBDroid.init({
+  hsFound:function(){ _hideSeekFound(); },
+  hsEnd:function(){ _hideSeekOver(); },
   ctx:function(){ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); return actx; },
   out:function(){ return (typeof _gbOut==="function"&&_gbOut())||null; },
   muted:function(){ return !!MUTED; },
@@ -2929,7 +2961,7 @@ function _voiceNote(reason){ _voiceEvents[reason]=(_voiceEvents[reason]||0)+1; }
 function _voiceFlush(){ if(Object.keys(_voiceEvents).length){ try{logEv("voice_outcome",_voiceEvents);}catch(e){} _voiceEvents={}; } }
 function _speechBusy(){ return _voiceActive||Date.now()<speakingUntil||_chainBusy||_chainQ.length>0||!!_sayQ; }
 function _voiceDrain(gen){ if(gen!==_voiceGen)return; _drainSay(); }
-function speakNow(text,emo,replyLang){ if(window._wakeGateUp) return;   // WAKE SCREEN IS SILENT (Brit 0726: creature audible behind the gate) — dream-wake, reflexes, energy lines all route through the mouth, so the mouth itself honors the gate; the wake tap clears the flag and speech flows
+function speakNow(text,emo,replyLang){ if(window._wakeGateUp) return; if(_hsGame()&&!_hsSay) return;   // hide-and-seek (see speak)   // WAKE SCREEN IS SILENT (Brit 0726: creature audible behind the gate) — dream-wake, reflexes, energy lines all route through the mouth, so the mouth itself honors the gate; the wake tap clears the flag and speech flows
   var guard=arguments[3];if(guard){try{if(!guard())return;}catch(e){return;}} var vc=arguments[4];   // 1117 ?voicectl=1: this reply's voice field ({p,s,l} or none, see VOICE_CTL)
   if(!text) return; var t=speakable(speakSafe(text)); if(!t) return; _sayCap=Date.now();   // 0902 F-17: buffered lane — the caption was written in this same tick by the caller (:3799-style sites)
   _voiceGen++; _voiceActive=true; _voiceGuard=guard||null; _sayQ=null; var vg=_voiceGen, ended=false; _voiceNote("requested");
@@ -2966,6 +2998,7 @@ function speakNow(text,emo,replyLang){ if(window._wakeGateUp) return;   // WAKE 
    the mouth is free. Reflex sounds bypass this entirely (blip/fireReflex) — they stay instant. */
 var _sayQ=null, _sayQT=0;
 function speak(text,emo,replyLang){ if(window._wakeGateUp||MUTED){_voiceNote("caption_only");return;}
+  if(_hsGame()&&!_hsSay){ _voiceNote("caption_only"); return; }   // hide-and-seek: only the game's own lines are spoken
   if(GB_SOUND==="fx"){ _voiceNote("fx"); try{ if(window.GBDroid&&GBDroid.say) GBDroid.say(String(text||""),emo); }catch(_fx){} return; }   /* bot00 sound-effects mode: the line is said in droid beeps shaped by its words; the caption carries the words */   // 0807: muted = no voice; the caption still says it, so nothing is lost, only quieted   // gate-silent (see speakNow)
   var guard=arguments[3];if(guard){try{if(!guard())return;}catch(e){return;}}
   if(!text) return; if(typeof replyLang!=="string") replyLang=_replyLanguage()||vtLang();
@@ -7629,7 +7662,7 @@ var _chainSU=0;   /* 0928 THE MIC-RETURN GAP (a tester, iPhone, 0928: with the F
    over a streaming reply: the stale-cut solo, or one that lands in a mid-reply stall (the chain has freed the floor, so it goes
    straight to speakNow). Parity, not new: 0d4b6bd reached the same cut through the stale-cut branch (0928 recheck Mode C). */
 var _sayCap=0,_fishHit=-1,_sayLag={n:0,ms:[],hit:[],est:[]};   /* 0902 F-17 CAPTION-BEFORE-VOICE INSTRUMENT (public promise, Brit in #general 0901 15:54Z; instrument only, no fix). _sayCap = when the caption for the sentence about to play was written (streaming: the queue item carries it; buffered: speakNow entry, the caption write is the same tick). _sayStart(hit) runs at the moment the ENGINE actually starts (fish: play() resolved; device: onstart; meSpeak: at the call — it has no start event) and records the lag; hit = fish cache 1/0, -1 for the other engines. ONE say_lag row per reply, flushed by _drainSay (both lanes end there), arrays capped at 8 — never a row per sentence (ring law). */
-function _sayStart(hit,est){ _voiceNote(est?"engine_requested":"started"); try{ if(typeof _ysVoice==="function") _ysVoice(); }catch(_ys){} if(est){ try{ if(typeof _msAudCall==="function") _msAudCall(); }catch(_ma){} } try{ var lag=_sayCap?Math.max(0,Date.now()-_sayCap):-1; _sayLag.n++; if(_sayLag.ms.length<8){ _sayLag.ms.push(lag); _sayLag.hit.push(hit); _sayLag.est.push(est?1:0); } }catch(e){} }   /* 0903 F-17 est: 1 = this stamp is the moment we CALLED the engine, not the moment audio began, i.e. a LOWER BOUND. Only meSpeak needs it: its playWebSound starts the source inside an async decodeAudioData callback (v2/mespeak.js:109-111) and exposes no start hook, so synthesis+decode time is invisible to us and that time is exactly what a slow phone spends. fish (its play() promise) and the device synth (onstart) both report REAL audio start and pass 0. 0903 measurement: 624 of 898 field rows were the meSpeak lane, so WITHOUT this flag 69% of the corpus was a lower bound being averaged with real starts, and any single fleet number was fiction. NEVER average est:1 with est:0. */
+function _sayStart(hit,est){ try{ _bgAudT=Date.now()+(est?250:0); }catch(_bg){} _voiceNote(est?"engine_requested":"started"); try{ if(typeof _ysVoice==="function") _ysVoice(); }catch(_ys){} if(est){ try{ if(typeof _msAudCall==="function") _msAudCall(); }catch(_ma){} } try{ var lag=_sayCap?Math.max(0,Date.now()-_sayCap):-1; _sayLag.n++; if(_sayLag.ms.length<8){ _sayLag.ms.push(lag); _sayLag.hit.push(hit); _sayLag.est.push(est?1:0); } }catch(e){} }   /* 0903 F-17 est: 1 = this stamp is the moment we CALLED the engine, not the moment audio began, i.e. a LOWER BOUND. Only meSpeak needs it: its playWebSound starts the source inside an async decodeAudioData callback (v2/mespeak.js:109-111) and exposes no start hook, so synthesis+decode time is invisible to us and that time is exactly what a slow phone spends. fish (its play() promise) and the device synth (onstart) both report REAL audio start and pass 0. 0903 measurement: 624 of 898 field rows were the meSpeak lane, so WITHOUT this flag 69% of the corpus was a lower bound being averaged with real starts, and any single fleet number was fiction. NEVER average est:1 with est:0. */
 function _sayFlush(){ try{ if(_sayLag.n){ var _sr={n:_sayLag.n,ms:_sayLag.ms,hit:_sayLag.hit,est:_sayLag.est,eng:vtEngine,vol:(typeof GB_VOL==="number")?Math.round(GB_VOL*100):-1,str:_streamSaid?1:0,plat:String((navigator&&navigator.platform)||"").slice(0,24)}; try{ if(typeof _msAudRow==="function") _msAudRow(_sr); }catch(_ma){} try{ if(typeof _fsRow==="function") _fsRow(_sr); }catch(_fr){} logEv("say_lag",_sr); } }catch(e){} _sayLag={n:0,ms:[],hit:[],est:[]}; }   /* 0903: plat rides the row because caption-before-voice is a PHONE promise and the 0902 corpus was not phones — 71% of the device-lane rows were three macOS Firefox sessions. A fleet median over that says nothing about the thing Brit promised to fix in #general. Filter to phones before quoting any number. */
 var _msAud={s:[],d:[],e:[],m:[]}, _msPend=null;   /* 1129 T-11 ROBOT VOICE AUDIO STAMPS (log only; internal notes T-11: the robot voice's real start was invisible, so its say_lag ms is a lower bound, est 1). meSpeak starts its sound inside an async decode callback (mespeak.js playWebSound: source.start(0)) and has no start hook, so the page wraps createBufferSource on meSpeak's OWN context (_msCtx, the one handle the page already holds, never born here) once: the node it returns calls the real start unchanged, and the call is stamped first. Per robot sentence (cap 8 per reply, on that reply's say_lag row): as = ms from the engine call (_sayStart est 1) to the real audio start (synthesis + decode + resume), ad = the decoded audio length, ae = ms from the real start to the node's ended event (under ad = cut short by a stop; far over ad = started on a suspended context), am = the mic floor set for that line (speakingUntil at the call) minus the real end: how much of the post-speech pad was really needed, so the 1,200 ms pad can be tightened later without self-echo. A buffer under 50 ms is not a sentence and is not stamped. Nothing here changes what is said, when, or the floor. */
 function _msAudHook(){ var c=(typeof _msCtx!=="undefined")?_msCtx:null; if(!c||c.__gbAud||typeof c.createBufferSource!=="function") return; var mk=c.createBufferSource; c.__gbAud=1; c.createBufferSource=function(){ var n=mk.apply(c,arguments); try{ var go=n.start; if(typeof go==="function") n.start=function(){ try{ _msAudGo(n); }catch(e){} return go.apply(n,arguments); }; }catch(e){} return n; }; }
@@ -7665,7 +7698,7 @@ function _chainNext(){
   try{ if(window.speechSynthesis){ if(typeof vtGuardUnbacked==="function"&&vtGuardUnbacked(replyLang,done)) return; var u=vtDress(new SpeechSynthesisUtterance(t),emo,replyLang,vc); u.onend=done; u.onerror=function(){_voiceNote("failed");done();}; u.onstart=function(){ if(vg===_voiceGen){ var _f=Date.now()+t.length*(vtEngine==="device"?95:vtEngine==="fish"?140:75)/vSpeed/(vc?_vcSlow(vc):1)+1200; if(_f>speakingUntil){ speakingUntil=_f; _chainSU=_f; } } }; window.speechSynthesis.speak(u); return; } }catch(e){}   // 0818: this last-resort path had NO voice and NO lang — the purest form of the English-mouth bug. 0928 round 3 (tester mic-gap): no cancel() here either, so the device lane's onstart re-date, at this lane's own queue-time rate (the robot before its voices load 75, Fish with no larynx 140)
   _voiceNote("unavailable"); done();                            // no TTS available → drain without audio
 }
-function speakStream(text,emo,replyLang){ if(window._wakeGateUp||_noVoice()){_voiceNote("caption_only");return;}   // gate-silent (see speakNow). 0808 REVIEW CATCH: streaming is the DEFAULT voice path (:325) and the 0807 mute only gated speak() — so a muted creature stayed quiet on buffered turns, reflexes and dreams, then talked right through the mute on every streamed sentence. The caption still carries the words.
+function speakStream(text,emo,replyLang){ if(window._wakeGateUp||_noVoice()||_hsGame()||(_bgMuteFlight&&inFlight&&_flightT===_bgMuteFlight)){_voiceNote("caption_only");return;}   // gate-silent (see speakNow). 0808 REVIEW CATCH: streaming is the DEFAULT voice path (:325) and the 0807 mute only gated speak() — so a muted creature stayed quiet on buffered turns, reflexes and dreams, then talked right through the mute on every streamed sentence. The caption still carries the words.
   if(!text) return; var t=speakable(speakSafe(text)); if(!t) return;
   _voiceNote("queued"); _chainQ.push({t:t,emo:emo,lang:typeof replyLang==="string"?replyLang:(_replyLanguage()||vtLang()),cap:Date.now(),vc:arguments[3]}); if(!_chainBusy) _chainNext();
   else if(typeof FISH_PRE!=="undefined"&&FISH_PRE&&vtEngine==="fish"&&_chainQ.length===1){ var h0=_chainQ[0]; fishPrefetch(h0.t,h0.emo,h0.vc); } }   // ?fishpre=1 (see FISH_PRE): the next sentence fetches now, while the line before it is still loading or playing   // 0902 F-17: the caption for this sentence is written by onSayStream in this same tick — stamp it on the queue item
@@ -9102,21 +9135,51 @@ function vadCancel(){ vadOn=false;
    stops every engine + clears queues, logEv("barge_in") for tuning, nothing enters memory; the freed
    mouth lets vadTick capture what the human is saying ~350ms later. Kill switch: localStorage
    gb_bargein = "0" (re-read at each speech episode start). */
-var _bgEpi=0,_bgLearnMs=0,_bgSelf=0,_bgHits=[],_bgCool=0,_bgOn=true;
+/* bot00 INTERRUPT (the owner, 1220: "bot00 should stop speaking and immediately switch to listen mode when it is
+   interrupted"). The watcher above is kept in shape and retuned, because as written it could not fire on an iPhone:
+   - it learned its own-voice level only from sound well above the room, and a phone that cancels its own echo never
+     shows that, so the learning never ended and nothing was ever counted. It now also ends 700 ms after the voice
+     really starts (_bgAudT, stamped by _sayStart), whatever the level;
+   - it needed 13 loud ticks in 3 s (1.6 s of shouting over it). It now needs 4 ticks in the last 7 (about half a
+     second of talking over it), at a bar the echo-cancelled case can reach: clearly above the room AND 1.5x the
+     loudest it has heard itself in this line;
+   - the level is the last 120 ms of the microphone (the PCM ring) when that is running, not one 43 ms snapshot, so
+     one loud syllable of its own does not look like a person.
+   On a hit, or a tap on the face while it talks, _bargeYield: every voice engine and the droid sounds stop, the rest
+   of a reply still streaming is not voiced, the ear opens at once and a clip starts now (its first 600 ms are what
+   the microphone already heard, so the interrupting words are in it). One [voiceplay] row per line that was
+   watched says what the levels were (numbers only), so the bar can be set from the phone's own numbers.
+   Kill switch as before: localStorage gb_bargein = "0". */
+var _bgEpi=0,_bgLearnMs=0,_bgSelf=0,_bgHits=[],_bgCool=0,_bgOn=true,_bgAudT=0,_bgCal=0,_bgMx=0,_bgOvN=0,_bgRows=0,_bgMuteFlight=0;
+function _bgLevel(){ try{ if(_pcmNode&&_pcmRing&&_pcmRing.length){ var L=_pcmRing.length, n=Math.min(L,Math.round(_pcmRate*0.12)), q=0, i, v;
+    for(i=1;i<=n;i++){ v=_pcmRing[(_pcmW-i+2*L)%L]; q+=v*v; } v=Math.sqrt(q/n); if(v>0) return v; } }catch(e){} return micRms; }
+function _bgRow(why){ try{ if(_bgRows<40&&(why!=="end"||_bgCal)){ _bgRows++;   // one row per watched line: self level, room floor, loudest tick, ticks over the bar (all x1000 but the count)
+    _vlog({p:"barge",why:why,dur:Date.now()-_bgEpi,rc:Math.round(_bgSelf*1000),re:Math.round(noiseFloor*1000),wd:Math.round(_bgMx*1000),bad:_bgOvN}); } }catch(e){} }
+function _bargeYield(why){ var now=Date.now();
+  try{ logEv("barge_in",{why:why,lvl:+(_bgLevel()).toFixed(3),self:+_bgSelf.toFixed(3),floor:+noiseFloor.toFixed(3)}); }catch(e){}
+  if(_bgEpi) _bgRow(why); _bgCool=now+1500; _bgHits=[]; _bgEpi=0;
+  try{ _bgMuteFlight=(typeof inFlight!=="undefined"&&inFlight&&_flightT)?_flightT:0; }catch(e){ _bgMuteFlight=0; }   // a reply still streaming says no more aloud
+  try{ silence(); }catch(e){} try{ if(window.GBDroid&&GBDroid.hush) GBDroid.hush(); }catch(e){}
+  try{ _epUserT=_humanT=now; if(window.GBDroid) GBDroid.poke(); }catch(e){}
+  if(why==="voice"){ speakingUntil=now-750;                                                  // the ear is open now, and the clip may reach back the full 600 ms: the words that interrupted it are there
+    try{ if(listenMode&&micStream&&!vadOn&&!recording&&!paused&&!document.hidden){ vadStart(); _nearMx=0; } }catch(e){} }   // a person is talking: the clip starts this instant
+  else { speakingUntil=now-400; try{ _pcmFenceT=now; }catch(e){} } }                         // a tap: the ear is open now, and the next clip starts after its own last word, not in it
+function _bargeTap(){ try{ if(window._wakeGateUp||paused||!_speechBusy()) return false; if(typeof _hsGame==="function"&&_hsGame()) return false;
+    try{ if(localStorage.gb_bargein==="0") return false; }catch(e){} _bargeYield("tap"); return true; }catch(e){ return false; } }
 function bargeTick(){ var now=Date.now();
-  if(now>=speakingUntil||!listenMode||paused||document.hidden||recording){ _bgEpi=0; return; }   // GUARDS: creature actually speaking (speakingUntil covers every engine incl. song/stream floors) + ears ON (the user opted into 🎧) + page live + no held clip
-  if(!_bgEpi){ _bgEpi=now; _bgLearnMs=0; _bgSelf=0; _bgHits=[];                                  // new speech episode → fresh calibration
-    try{ _bgOn=localStorage.gb_bargein!=="0"; }catch(e){ _bgOn=true; } return; }                 // kill switch: gb_bargein="0" disables
+  if(now>=speakingUntil||!listenMode||paused||document.hidden||recording){ if(_bgEpi){ _bgRow("end"); _bgEpi=0; } return; }   // GUARDS: it is speaking (speakingUntil covers every engine) + ears on + page live + no held clip
+  if(!_bgEpi){ _bgEpi=now; _bgLearnMs=0; _bgSelf=0; _bgHits=[]; _bgCal=0; _bgMx=0; _bgOvN=0; if(_bgAudT<now-200) _bgAudT=0;   // a new line: learn its own level again (an audio-start stamp from just now is this line's)
+    try{ _bgOn=localStorage.gb_bargein!=="0"; }catch(e){ _bgOn=true; } return; }
   if(!_bgOn||now<_bgCool) return;
-  if(_bgLearnMs<500){ if(micRms>noiseFloor+0.05){ _bgLearnMs+=120; if(micRms>_bgSelf) _bgSelf=micRms; } return; }   // calibrate on the first real sound of the episode (audio-gated, not clock-gated: engine startup silence must not teach a near-floor self level)
-  var selfBar=Math.max(_bgSelf,noiseFloor+0.08);                                                 // K3 0727 F5: floor the bar — a whisper-quiet utterance start learned a hair-trigger self level and one excited crescendo sentence could self-barge
-  var over = micRms>noiseFloor+0.10 && micRms>selfBar*1.6+0.02;                                  // clearly louder than both the room and its own voice
-  if(!over){ if(micRms>_bgSelf) _bgSelf=micRms; }                                                // its own crescendos raise the bar instead of tripping it
-  else{ _bgHits.push(now); }
-  _bgHits=_bgHits.filter(function(t){ return now-t<3000; });
-  if(_bgHits.length>=13){ _bgCool=now+6000; _bgHits=[]; _bgEpi=0;
-    logEv("barge_in",{lvl:+micRms.toFixed(3),self:+_bgSelf.toFixed(3),floor:+noiseFloor.toFixed(3)});
-    silence(); } }                                                                               // yield: stop every engine + clear queues; nothing written to memory
+  var lv=_bgLevel(); if(lv>_bgMx) _bgMx=lv;
+  if(!_bgCal){ if(lv>noiseFloor+0.03){ _bgLearnMs+=120; } if(lv>_bgSelf) _bgSelf=lv;                 // learning: the loudest it hears of itself...
+    if(_bgLearnMs>=600||(_bgAudT>=_bgEpi-200&&now-_bgAudT>700)) _bgCal=1;                            // ...over 600 ms of real sound, or 700 ms after the voice began (an echo-cancelled phone hears almost none of it)
+    return; }
+  var selfBar=Math.max(_bgSelf,noiseFloor+0.02);
+  var over = lv>noiseFloor+0.045 && lv>selfBar*1.5+0.015;                                           // clearly above the room and above its own voice
+  if(over){ _bgHits.push(now); _bgOvN++; } else if(lv>_bgSelf) _bgSelf=lv;                           // its own crescendos raise the bar instead of tripping it
+  _bgHits=_bgHits.filter(function(t){ return now-t<860; });
+  if(_bgHits.length>=4) _bargeYield("voice"); }
 var camV=null,camC=null,camCtx=null,camStream=null,prevL=null,frameDiff=0,faceAPI=null,faceSeen=false,eyeC=null;
 var _lastLook=null;   // 0828: {j,t,lum,fd,eye} — the newest frame that rode a think; local view only (see the tee in think assembly)
 var _eyeFreezeN=0,_eyeHealN=0,_eyeHealthyN=0,_eyeHealUntil=0,_eyeStaleLogged=false,_softMoveN=0,_softSeenT=0;   // _softMoveN/_softSeenT (0815): the quiet-motion accumulator and its 40s grant throttle — see camTick and the _nf line   /* _eyeHealUntil (0811 K3 F2): SIGHT IS STILL EXPECTED across a heal. stopCam sets camOn=false for the ~1-2s of the re-acquire, and the cannot-see marker is gated on camOn — so a think landing inside a heal window used to attach no image AND no marker, which is precisely root cause #2 reopened at the worst moment (the user picks the phone up and asks "can you see me?" exactly when it just tore the camera down). This timestamp survives stopCam so the marker still fires. 0810 FROZEN-EYE detector (tester field: "stuck on the initial picture of my face when he wakes... I move the phone away and he still thinks he can see me"). iOS can freeze a video element with NO mute/ended event; drawImage then serves the SAME frame forever — the mic had this exact disease (0805 "the tap must DIE with the stream"). The tell: a frozen element diffs EXACTLY 0.0 between samples, while a live camera always carries sensor noise even on a still scene. 16 consecutive zero-diff ticks (~4s visible) = frozen → re-acquire, max 3 auto-heals before handing the human the eye button. */
@@ -9391,6 +9454,7 @@ function _getUpCapFull(now){
 var _rfxWait=null, _rfxTalkHeld=false, _vadCapT=0, RFX_ONCE=/^(face|dark|bright|upright|wash|tone)$/, RFX_WAIT_MS=12500, RFX_NOISE_MS=60000;   /* 1114 F1 r2: the reflex hold. _rfxWait = one one-shot reflex held while the person talked (its caller latched the trigger and will not call again), fired by _rfxLate from earTick once their clip is over, if within RFX_WAIT_MS (a clip is at most 12 s). _vadCapT: see vadTick */
 function _rfxLate(){ if(!_rfxWait||(vadOn&&vadVoiceT-vadStartT>350)) return; var w=_rfxWait; _rfxWait=null; if(Date.now()-w.t<RFX_WAIT_MS) fireReflex(w.trig); }
 function fireReflex(trig){
+  if(_hsGame()) return "busy";   // hide-and-seek: no reflex sounds or moves
   if(trig==='loud'&&typeof _getupAutoLoud==='function'&&_getupAutoLoud())return;
   if(trig==="fall"&&typeof _getupAutoTry==="function")_getupAutoTry();
   if(!_live||!Array.isArray(_live.scratch.reflexes)||!_live.scratch.reflexes.length) return;
@@ -12246,6 +12310,7 @@ function _runGait(spec,attempt){
 
 /* ---- THE FAST LOOP (slow table — LLM reasons over full memory, drives legs) ---- */
 function think(event,kind,extra){
+  if(_hsGame()) return;   // hide-and-seek: it hides, it does not think (no words, no moves)
   if(typeof _autoRec==='object'&&_autoRec.pending)return;
   if(typeof vmBusy==="function"&&vmBusy()) return;
   if(!soulOwned()) return;   // MEMORY OWNERSHIP: a tab that does not own the soul neither thinks nor dreams (its saves would refuse)    // extra: reserved for cadence ports (watch ticks, beats) — unused today
@@ -13651,11 +13716,12 @@ function _whisperCmd(t){ var s=String(t||"").toLowerCase().replace(/[^a-z' ]+/g,
 function _whisperSet(on){ GB_WHISPER=!!on; var line=on?"Okay, I'll whisper.":"Okay! Back to my normal voice!";
   try{ silence(); }catch(e){} try{ emotion=on?"calm":"happy"; if(!on&&window.GBEyes) GBEyes.fx("happy"); }catch(e){} $("say").textContent=line; speak(line,on?"calm":"happy"); }
 function sendTxtFrom(t,meta){ t=_nameFix(String(t||"").trim()); if(!t) return;
+  if(_hsHeard((meta&&meta.soft)?"":t)) return;   /* bot00: a game of hide-and-seek is on: it stays hidden and quiet whatever it hears, and "stop" / "game over" ends the game */
   if(!(meta&&meta.soft)){ var _wc=_whisperCmd(t); if(_wc===1||(_wc===-1&&GB_WHISPER)){ try{ if(window.GBDroid) GBDroid.poke(); _epUserT=_humanT=Date.now(); }catch(_wp){} _whisperSet(_wc===1); return; } }   /* bot00: whisper mode is set on the phone, no brain call */
   if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isPraise(t)){ var _pOnly=false; try{ var _pw=""; try{ _pw=$("say").textContent||""; }catch(_p2){} GBReinforce.praise(_pw); emotion="happy"; if(window.GBEyes) GBEyes.fx("pet"); _pOnly=GBReinforce.onlyPraise(t); }catch(_pr){}
     if(_pOnly){ try{ if(window.GBDroid) GBDroid.poke(); _epUserT=_humanT=Date.now(); silence(); }catch(_p3){} $("say").textContent="Thank you!"; speak("Thank you!","happy"); return; } }   /* bot00: "good job!" is praise (reinforce.js): the praised face and "Thank you!". Praise alone is answered here; praise with more words also goes to the brain */
   if(window.GBReinforce&&!(meta&&meta.soft)&&GBReinforce.isScold(t)){ try{ var _sd2=""; try{ _sd2=$("say").textContent||""; }catch(_s2){} GBReinforce.scold(_sd2); if(window.GBEyes) GBEyes.fx("scold"); if(window.GBDroid) GBDroid.play("sad"); }catch(_sc){} }   /* bot00: "stop that" is a telling-off (reinforce.js); the words still go to the brain */
-  if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ GBDroid.hideSeek.start(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
+  if(window.GBDroid&&!(meta&&meta.soft)){ GBDroid.poke(); if(/\bhide\W{0,3}(?:and|an|n|&)?\W{0,3}(?:go\W{0,2})?seek\b/i.test(t)){ _hideSeekStart(); return; } }   /* bot00: hide-and-seek runs on the phone, no brain call (droid.js, _hideSeekStart) */ if(!(meta&&meta.soft)&&typeof _getupAutoInput==="function")_getupAutoInput(meta); try{if(!(meta&&meta.soft)&&typeof _expressionIncoming==="function")_expressionIncoming();if(!(meta&&meta.soft)&&typeof _expressionPerson==="function")_expressionPerson(t);if(!(meta&&meta.soft)&&typeof _bvPerson==="function")_bvPerson(t);}catch(e){} if(typeof vmInvalidate==="function") vmInvalidate("user_input"); _epUserT=_humanT=Date.now(); /*QUIET-SETTLE{*/if(!(meta&&meta.soft)) _quietWordT=_humanT; /*}QUIET-SETTLE*/if(!(meta&&meta.soft)) try{ _live.scratch.pt=(+_live.scratch.pt||0)+1; if(!(+_live.scratch.dreamAt>0)) _live.scratch.dreamAt=_dreamBootT; }catch(_pt){}   // 1021: one more turn toward the next dream (_dreamDue); a sound clip is not a turn. A soul's first real turn stamps its dream clock from this page's start (final check: kept only in memory, a newborn restarted the clock on every reload); a turn already makes the soul lived, so the unlived-sprout check is unaffected   // 0925 (field session nx-mt7or): _humanT = the person's last turn, for the dream's 30 s wait (maybeDream)   // EPISODES (0801): the ONE funnel for typed+transcribed input — stamps when the human responded
   try{ _clearReplyRetry(); }catch(_hs){}   // 0916: new input retires any standing retry offer (guarded: this funnel is sliced on its own by several harnesses)
   _languagePerson(t,meta);
   var _bsnd=!!(meta&&meta.soft), _sw=_seekWords(t);   // 0925 body sounds (round 2): _bsnd = heardText delivered this clip as a SOUND (_bodySound wrote its body_sound row, which stands in for the user row below); _sw = the hunt words, read once by their pure reader
@@ -14669,6 +14735,7 @@ function bootOwned(){
     var x=e.target; if(x.closest&&x.closest("input,textarea,select,button,#fmStep,#editPanels,#feed,#modebar,#motionSilent,#gbNewHere,#brainPanel,#sgNudge,#bkNudge,#expressionBench")) return;  // controls/edit/trace/brain-tab/storage line/new-here line = not a touch; tapping the CREATURE is (audit: brain-panel touches were petting). 1106: the motion-silent line takes a tap to go away, like #sgNudge, so that tap is not a pet either
     try{ var _tr=$("typeRow"); if(_tr&&_tr.classList.contains("open")) typeRowSet(false,false); }catch(_e){}   // [0726 item 1] tapping elsewhere folds the type row (transient; the closest() guard above already spared taps on the row itself + the ⌨ button)
     var r=cv.getBoundingClientRect(), nx=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1))), ny=Math.max(0,Math.min(1,(e.clientY-r.top)/(r.height||1)));   // the touch point in the creature's screen space
+    if(typeof _bargeTap==="function"&&_bargeTap()) return;    // bot00: a tap while it talks interrupts it: it stops and listens
     if(window.GBEyes) GBEyes.fx("tap");                       // bot00: the eyes squish at a touch
     spawnSparks(nx,ny,34,null,2.6);                           // instant visual feedback AT the finger — sparks bloom where you touch, not centered (v2 parity)
     if(typeof _getupAutoTouch==='function')_getupAutoTouch();
@@ -16546,7 +16613,7 @@ body{background:#000!important}
         body:b, bodyId:relayId, video:v, now:performance.now(),
         online:!!(b&&b.ready&&_bodyAlive()&&bodyHeardRecently()),
         camera:!!(camOn&&camFacing==="user"&&v&&v.readyState>=2&&!v.paused&&t&&t.readyState==="live"&&!t.muted),
-        blocked:!!(paused||document.hidden||dreaming||_wheels||MODE!=="legs"),
+        blocked:!!(paused||document.hidden||dreaming||_wheels||MODE!=="legs"||(typeof _hsGame==="function"&&_hsGame())),
         busy:!!_motion||!!(typeof _wireWait==="object"&&_wireWait)/*LAB-GETUP{*/||!!(typeof _holdRec==="object"&&_holdRec&&_holdIv)||!!(typeof _recWait==="object"&&_recWait)/*}LAB-GETUP*/,                              /* something is actually MOVING (1113 G1: or a get-up waiting for its motion window, WIRE_WAIT_MS: no detection meanwhile, the tracker yields) */
         holding:!!(_holdIv&&!_holdIdle),             /* a posture is being MAINTAINED — not a movement */
         epoch:_motionGen,

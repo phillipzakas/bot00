@@ -6,13 +6,15 @@
 
    GBDroid.init(hooks)   hooks, all optional: { ctx(), out(), muted(), guard(ms), eyes(name), caption(text),
                                   awake(), speaking(), active(),
+                                  hsFound()  the hidden robot was picked up or tapped (the app says its line)
+                                  hsEnd()    the game ended any other way (stopped, or half an hour passed)
                                   mode()     "voice" | "fx" | "silent"   (missing = "voice"; "silent" = nothing plays)
                                   whisper()  true = every sound at 25 % level, bright edge softened
                                   mind()     { emo: "curious"|"happy"|"calm"|"alert"|"scared"|"sleepy"|"tired",
                                                moving: bool, looking: bool, asleep: bool } }
    GBDroid.play(name)    plays a phrase now, returns its length in ms (0 = nothing played). Names:
                          tap, chatter, trill, happy, sad, wow, error, uhoh, question, alarm, purr, sleep, snore,
-                         wake, whistle, found, hello, thanks, yes, no, giggle, sigh, curious, scan, hm, explore,
+                         wake, whistle, hs_whistle, found, hello, thanks, yes, no, giggle, sigh, curious, scan, hm, explore,
                          hum_walk, hum_afraid, hum_bored
    GBDroid.say(text, emo)   speaks a line as droid sounds: about one note per syllable, pauses at commas, a rise
                          for "?", bright and fast for "!", and emo (the mind() names, or "sad") sets register and
@@ -29,10 +31,14 @@
    GBDroid.mood(emotion, valence)   happy / sad / uh-oh beeps when the brain's mood turns
    GBDroid.trouble()     uh-oh
    GBDroid.poke()        the person did something: resets the 60 s sleep timer (and wakes it), stops any hum
-   GBDroid.hideSeek.start() / .stop()
+   GBDroid.hideSeek.start() / .stop() / .state()
    Reactions it runs itself: shake = "wow!!!", dropped (free fall) = error + dizzy eyes,
-   60 s with nobody using it or battery under 15 % = sleep sounds,
-   hide-and-seek = a whistle at 90, 120, 150 s and every 30 s after, until it is picked up.
+   60 s with nobody using it or battery under 15 % = sleep sounds.
+   Hide-and-seek (the owner's rules, 1220): from start() to the end of the game this file makes NO sound of its
+   own (no beeps when carried, put down, dropped or lying there, no hums, no snores), except a short hi-low
+   whistle every 30 s once it is hidden. The app speaks the game's two lines (hooks hsFound and hsEnd; a line
+   said in sound-effects mode still comes through say()). "placing": the person carries it off; 5 s after it is
+   put down and still (and the opening line is over) it is "hidden". Picked up or tapped while hidden = found.
    Ambient life, only when nobody is interacting (not speaking nor for 3 s after, the microphone not capturing,
    no poke() for 20 s, no phrase playing nor for 1.5 s after, not hiding, awake() not false, the page showing):
    asleep (mind().asleep, or its own doze) = a soft snore every 5-8 s; afraid (emo "scared") = a nervous hum
@@ -58,8 +64,8 @@
   function mode() { var m = call("mode"); return m === "fx" || m === "silent" ? m : "voice"; }
   function audible() { return mode() !== "silent" && !call("muted"); }
   /* In voice mode the beeps stop while a person is carrying or moving the robot (the owner's rule, 1219): it has a
-     voice then, and chirping in someone's hands is noise. They go on when it stands on its own, and all through a
-     game of hide-and-seek. "In hand" = the phone's motion sensor has shown steady movement for a third of a second
+     voice then, and chirping in someone's hands is noise. They go on when it stands on its own. (A game of
+     hide-and-seek has its own, stricter rule: see launch.) "In hand" = the phone's motion sensor has shown steady movement for a third of a second
      (one tap or bump is not carrying) that the robot's own legs did not make, and for 2.5 s after it stops. With no
      motion sensor (a desktop, or motion not switched on) it never counts as in hand. */
   var CARRY_LIN = 0.8, CARRY_ROT = 20, CARRY_FOR_MS = 300, CARRY_GAP_MS = 400, CARRY_HOLD_MS = 2500, SELF_TAIL_MS = 1200;
@@ -94,8 +100,8 @@
   }
   function dst(ac) { return sink || out(ac); }
   // each phrase goes through its own level: 1, or a quarter with a softened edge in whisper mode
-  function makeSink(ac) {
-    var g = ac.createGain(), w = !!call("whisper"), sh;
+  function makeSink(ac, full) {                          // full = at its own level even in whisper mode (the hide-and-seek whistle)
+    var g = ac.createGain(), w = !full && !!call("whisper"), sh;
     g.gain.value = w ? WHISPER : 1;
     if (w) { sh = ac.createBiquadFilter(); sh.type = "highshelf"; sh.frequency.value = 2600; sh.gain.value = -4; g.connect(sh); sh.connect(out(ac)); }
     else g.connect(out(ac));
@@ -295,6 +301,10 @@
       t = tone(ac, t, [[0, 1500], [0.18, 2900]], 0.18, "sine", FAR) + 0.07;
       return tone(ac, t, [[0, 2900], [0.12, 3000], [0.42, 1700]], 0.42, "sine", FAR, [9, 40]);
     },
+    hs_whistle: function (ac, t) {                       // hide-and-seek's hint: two plain notes, high then low ("yoo-hoo")
+      t = tone(ac, t, [[0, 2080], [0.05, 2120], [0.3, 2100]], 0.3, "sine", FAR, null, 0.02, 0.05) + 0.06;
+      return tone(ac, t, [[0, 1600], [0.06, 1570], [0.46, 1540]], 0.46, "sine", FAR, [5.5, 14], 0.02, 0.12);
+    },
     found: function (ac, t) { t = PHRASES.wow(ac, t) + 0.1; return PHRASES.happy(ac, t); },
     hello: function (ac, t) {                            // "hel-LO!" and a little flourish
       t = bp(ac, t, rnd(1350, 1500), 0.08) + 0.03;
@@ -382,7 +392,7 @@
     }
   };
 
-  var DOING = { whistle: "whistling", trill: "whistling", snore: "snoring", sleep: "powering down", purr: "purring", giggle: "giggling", sigh: "sighing",
+  var DOING = { whistle: "whistling", hs_whistle: "whistling", trill: "whistling", snore: "snoring", sleep: "powering down", purr: "purring", giggle: "giggling", sigh: "sighing",
     hum_walk: "humming as it goes", hum_afraid: "humming nervously", hum_bored: "humming to itself",
     explore: "beeping as it explores", curious: "beeping as it explores", scan: "beeping as it explores", hm: "beeping as it explores", alarm: "sounding the alarm" };
 
@@ -407,6 +417,7 @@
   function launch(fn, name, label, ambient, queue) {
     var ac, n = now(), t0, end, wait = 0, ms, total, s, p;
     if (!fn || !audible() || quietInHand()) return 0;
+    if (hs.on && name !== "hs_whistle" && name !== "say") return 0;   // hide-and-seek: silent but for its whistle (and a line the app speaks in beeps)
     ac = call("ctx"); if (!ac) return 0;
     try { if (ac.state !== "running") { p = ac.resume(); if (p && p["catch"]) p["catch"](function () {}); } } catch (e) {}
     t0 = ac.currentTime + 0.02;
@@ -416,7 +427,7 @@
       if (wait > SAY_WAIT_MAX_MS) return 0;
       t0 = endAt + 0.07;
     }
-    try { s = { g: makeSink(ac), ac: ac, until: 0, amb: !!ambient }; } catch (e) { return 0; }
+    try { s = { g: makeSink(ac, name === "hs_whistle"), ac: ac, until: 0, amb: !!ambient }; } catch (e) { return 0; }
     sink = s.g;
     try { end = fn(ac, t0); } catch (e) { sink = null; fade(s); return 0; }
     sink = null;
@@ -675,13 +686,13 @@
     if (lin > 1.5 || rot > 40) { lastActive = t; if (dozing && lin > 2.5) poke(); }
     if (lin < 0.5 && rot < 12) { if (!mo.stillSince) mo.stillSince = t; } else mo.stillSince = 0;
     if (!call("awake")) return;
+    if (hs.on) { mo.falling = 0; mo.fallN = 0; hsMotion(t, lin, rot); return; }   // the game: no drop or shake sounds, only "was I picked up?"
     // dropped: near-weightless for a moment, then the bump
     if (mag < 2.2) { mo.fallN++; if (mo.fallN >= 4 && !mo.falling) mo.falling = t; }
     else {
       if (mo.falling && t - mo.dropT > 3000) { mo.dropT = t; mo.falling = 0; mo.peaks = []; play("error"); call("eyes", "ouch"); }
       mo.falling = 0; mo.fallN = 0;
     }
-    if (hs.on) { hsMotion(t, lin, rot); return; }
     // shaken: three strong jolts within a second
     if (mag - 9.81 > 9 && !mo.fallN && t - mo.dropT > 2000) {   // hard jolts only: a fall's weightless moment is not a shake
       mo.peaks.push(t); mo.peaks = mo.peaks.filter(function (p) { return t - p < 1000; });
@@ -690,32 +701,49 @@
   }
 
   /* ---------------- hide-and-seek ---------------- */
-  var hs = { on: false, phase: "", t0: 0, next: 90, timer: 0, started: 0 };
+  var HS_STILL_MS = 5000, HS_EVERY_S = 30, HS_NO_MOVE_MS = 120000, HS_MAX_S = 1800;
+  var hs = { on: false, phase: "", t0: 0, next: HS_EVERY_S, timer: 0, started: 0, freeT: 0, quietUntil: 0 };
   function hsStart() {
-    hs.on = true; hs.phase = "placing"; hs.started = now(); hs.t0 = 0; hs.next = 90;
-    poke(); play("chatter"); call("eyes", "happy");
-    call("caption", "hide-n-seek! hide me, then go. I'll whistle to help them find me.");
+    hush();                                               // whatever was sounding stops: the game is quiet from here
+    hs.on = true; hs.phase = "placing"; hs.started = now(); hs.t0 = 0; hs.next = HS_EVERY_S; hs.freeT = 0; hs.quietUntil = 0;
+    lastActive = now(); dozing = false; amb.lastPokeT = amb.lastHumanT = lastActive;
+    call("eyes", "happy");
     clearInterval(hs.timer); hs.timer = setInterval(hsTick, 250);
   }
   function hsStop(found) {
     if (!hs.on) return; hs.on = false; clearInterval(hs.timer);
-    lastActive = now();
-    if (found) { play("found"); call("eyes", "found"); call("caption", "you found me!!"); }
+    lastActive = now(); amb.lastPokeT = amb.lastHumanT = lastActive;
+    if (found) {
+      if (H.hsFound) call("hsFound");
+      else { play("found"); call("eyes", "found"); call("caption", "you found me!!"); }
+    } else call("hsEnd");
   }
+  function hsHide(t) { hs.phase = "hidden"; hs.t0 = t; hs.next = HS_EVERY_S; }
   function hsTick() {
-    var t = now();
+    var t = now(), s, ms;
+    if (!hs.on) return;
     if (hs.phase === "placing") {
+      if (call("speaking")) { hs.freeT = 0; return; }     // its opening line first
+      if (!hs.freeT) hs.freeT = t;
       var noSensor = !mo.seen || t - mo.seen > 2000;
-      if ((noSensor && t - hs.started > 4000) || (mo.stillSince && t - mo.stillSince > 4000)) { hs.phase = "hidden"; hs.t0 = t; call("caption", ""); }
-      else if (t - hs.started > 120000) { hs.phase = "hidden"; hs.t0 = t; }
+      if (noSensor) { if (t - hs.freeT > HS_STILL_MS) hsHide(t); }                       // no motion sensor: it cannot tell, so it just waits 5 s
+      else if (carry.t > hs.started && mo.stillSince && t - Math.max(mo.stillSince, hs.freeT) >= HS_STILL_MS) hsHide(t);   // carried off, then put down and still for 5 s
+      else if (t - hs.started > HS_NO_MOVE_MS) hsHide(t);                                // never moved: it hides where it stands
       return;
     }
-    var s = (t - hs.t0) / 1000;
-    if (s >= hs.next) { hs.next += 30; play("whistle"); call("eyes", "whistle"); }
-    if (s > 1800) hsStop(false);                         // half an hour: give up quietly
+    s = (t - hs.t0) / 1000;
+    if (s >= hs.next) {
+      hs.next += HS_EVERY_S;
+      ms = play("hs_whistle"); call("eyes", "whistle");
+      hs.quietUntil = t + ms + 500;                       // the speaker shakes the phone a little: that is not a pick-up
+    }
+    if (s > HS_MAX_S) hsStop(false);                      // half an hour: give up quietly
   }
   function hsMotion(t, lin, rot) {
-    if (hs.phase === "hidden" && t - hs.t0 > 1500 && (lin > 2.5 || rot > 90)) hsStop(true);
+    var since;
+    if (hs.phase !== "hidden" || t - hs.t0 < 1500 || t < hs.quietUntil) return;
+    since = Math.max(hs.t0 + 500, hs.quietUntil);
+    if (lin > 2.5 || rot > 90 || carry.t > since) hsStop(true);   // a jolt, or the steady movement of being carried
   }
 
   /* ---------------- wiring ---------------- */
@@ -740,7 +768,7 @@
     inHand: inHand,
     dozing: function () { return dozing; },
     batteryLow: function () { return battLow; },
-    hideSeek: { start: hsStart, stop: function () { hsStop(false); }, state: function () { return hs.on ? { phase: hs.phase, seconds: hs.t0 ? Math.round((now() - hs.t0) / 1000) : 0, nextWhistle: hs.next } : null; } },
+    hideSeek: { start: hsStart, stop: function () { hsStop(false); }, found: function () { hsStop(true); }, state: function () { return hs.on ? { phase: hs.phase, seconds: hs.t0 ? Math.round((now() - hs.t0) / 1000) : 0, nextWhistle: hs.next } : null; } },
     PHRASES: Object.keys(PHRASES),
     _test: { onMotion: onMotion, carry: carry, quietInHand: quietInHand, tickSleep: tickSleep, tickAmbient: tickAmbient, hsTick: hsTick, setSleepAfter: function (ms) { SLEEP_AFTER_MS = ms; }, hs: hs, setLastActive: function (v) { lastActive = v; },
       amb: amb, sayPlan: sayPlan, parseText: parseText, setDozing: function (v) { dozing = !!v; },
