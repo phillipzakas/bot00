@@ -38,7 +38,7 @@ PLA or PETG, 0.2 mm layers, 3 walls, 15% infill. The base takes about 75 cm³ of
 1. Push each servo into a window from the outside, wire end first, with the output shaft toward the nearer end of the base. The tabs rest on the outside of the wall. Fix each with two screws.
 2. Press the wheels on.
 3. Turn the base over. Tape the battery holder and the board to the underside of the deck, in the middle, and run the servo leads to the board. Everything is reached by turning the robot over: no lid.
-4. Bolt the cradle to the deck with the lip toward the front. Holes are 50 mm apart front to back and 80 mm apart side to side, so it fits anywhere on the grid. Start with the front screws two rows behind the front axle and move it if the robot tips.
+4. Bolt the cradle to the deck with the lip toward the front. Holes are 50 mm apart front to back and 80 mm apart side to side, so it fits anywhere on the grid. Start with the front screws in the first row of holes behind the front axle, and move it if the robot tips.
 5. Loop a rubber band through the two notches in the back rest to hold the phone.
 
 ## Things to check on the first print
