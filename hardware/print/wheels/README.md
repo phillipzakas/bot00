@@ -2,30 +2,36 @@
 
 A flat base on four wheels, to replace the two-leg body. Each wheel has its own FS90R continuous-rotation servo, so the base steers like a tank and can turn on the spot. Nothing hangs under the deck. The top is a LEGO-compatible stud plate, so you can build on it with ordinary bricks, and it keeps a grid of screw holes for anything that must not come loose.
 
-**Status: third draft. Not printed or driven yet.** Sizes come from the FS90R data sheet, not from a test fit, and the stud size is the nominal one until the fit test below has been printed. The four-wheel firmware is written and tested on a computer, not yet on the chip: see [the firmware notes](../../../firmware/README.md#wheels-instead-of-legs).
+**Status: third draft. Only the first fit-test strips have been printed; the robot parts have not.** Servo sizes come from the FS90R data sheet, not from a test fit, and the stud and socket sizes are estimates from the first fit test until the second one below has been printed. The four-wheel firmware is written and tested on a computer, not yet on the chip: see [the firmware notes](../../../firmware/README.md#wheels-instead-of-legs).
 
 ![preview](preview_v3.png)
 
-## Print the fit test first
+## Print the second fit test first
 
-Printed studs only grip if they come out the right size, and that depends on the printer and the filament. Two small strips find the size before you print the big plate:
+Printed studs only grip if they come out the right size, and that depends on the printer and the filament. Small strips find the size before you print the big plates.
+
+**Round 1 (printed 2026-12-21).** Studs of 4.7 to 5.0 mm: a brick only held on the largest, and loosely, so the printer makes studs come out small. Round sockets of 4.8 to 5.1 mm: the largest let a LEGO stud in but was a little loose. A bigger socket is a looser one, so the fix for the sockets is a smaller size, not a larger one. A round hole also grips over a very narrow range of sizes, so the sockets changed shape: four flat sides with relieved corners, which touch the stud along four thin lines and forgive a little print error.
+
+**Round 2** is two new strips:
 
 ![fit test](preview_fit_test.png)
 
-1. Print `bot00_lego_fit_test_studs.stl` and `bot00_lego_fit_test_sockets.stl` flat, as saved, in the filament you will use for the robot.
-2. Each strip has four sections. The notches on one edge count the section, 1 to 4.
-3. Studs strip: press a real LEGO brick onto each section. Note the section that grips like real LEGO.
-4. Sockets strip: press each section down onto the studs of a real LEGO plate. Note the section that grips best.
-5. Put those two sizes into `STUD_D` and `SOCKET_D` at the top of `gen_wheel_base.py` and run it again.
+1. Print `bot00_lego_fit_test2_studs.stl` and `bot00_lego_fit_test2_sockets.stl` flat, as saved, in the filament you will use for the robot. The socket strip prints with its sockets facing the bed, the same way the shelf does, so the test matches the real part.
+2. Each strip has four sections, named by the notches on one edge.
+3. Studs strip, sections 5 to 8 (a wide notch counts five, each narrow notch adds one): press a real LEGO brick onto each section. More notches is a bigger stud and a tighter grip. Note the section that grips like real LEGO.
+4. Sockets strip, sections 1 to 4: turn it over and press each section onto the studs of a real LEGO plate. **Fewer notches is a smaller socket and a tighter grip.** Note the section that grips best.
+5. Put those two sizes into `STUD_D` and `SOCKET_FLAT` at the top of `gen_wheel_base.py` and run it again.
 
-| Section (notches) | Stud size | Socket size |
-|---|---|---|
-| 1 | 4.7 mm | 4.8 mm |
-| 2 | 4.8 mm | 4.9 mm |
-| 3 | 4.9 mm | 5.0 mm |
-| 4 | 5.0 mm | 5.1 mm |
+| Studs strip section | Stud size | | Sockets strip section | Socket size (flat to flat) |
+|---|---|---|---|---|
+| 5 | 5.1 mm | | 1 | 4.8 mm |
+| 6 | 5.2 mm | | 2 | 4.9 mm |
+| 7 | 5.3 mm | | 3 | 5.0 mm |
+| 8 | 5.4 mm | | 4 | 5.1 mm |
 
-The files in this folder use 4.8 mm studs and 5.0 mm sockets.
+The files in this folder use 5.2 mm studs and 5.0 mm sockets. Those are estimates from round 1, not test results: print round 2 before the stud plate and the shelves.
+
+The phone cradle is bolted down, so its sockets are plain round clearance holes (0.6 mm wider than the studs) that only make room for the studs. It does not depend on the fit test.
 
 ## Files
 
@@ -33,11 +39,11 @@ The files in this folder use 4.8 mm studs and 5.0 mm sockets.
 |------|------------|------:|---------------|
 | `bot00_wheel_base_v3.stl` | The base: flat deck with four servo brackets | 1 | Deck down, as saved |
 | `bot00_stud_plate_v3.stl` | LEGO-compatible top plate, 20 × 14 studs | 1 | Studs up, as saved |
-| `bot00_phone_cradle_v3.stl` | Phone cradle, with stud sockets underneath | 1 | On its side, as saved |
+| `bot00_phone_cradle_v3.stl` | Phone cradle, with clearance holes for the studs underneath | 1 | On its side, as saved |
 | `bot00_shelf_v3.stl` | LEGO-compatible shelf, 12 × 10 studs | 1 per level | Flat, studs up, as saved |
 | `bot00_post_20mm_v3.stl` | Spacer post, 20 mm | 4 per level | Upright |
 | `bot00_post_30mm_v3.stl` | Spacer post, 30 mm | 4 per level | Upright |
-| `bot00_lego_fit_test_*.stl` | The two fit-test strips | 1 each | Flat |
+| `bot00_lego_fit_test2_*.stl` | The two fit-test strips, round 2 | 1 each | Flat, as saved |
 | `gen_wheel_base.py` | The model as code. Every size is a named number at the top | | `python gen_wheel_base.py --preview` |
 
 Nothing needs supports. The parts fill two P1S beds.

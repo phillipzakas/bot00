@@ -74,11 +74,21 @@ POST_LENGTHS = (20.0, 30.0)
 # ---- LEGO-compatible top plate and fit test ---------------------------------------------
 STUD_PITCH = 8.0
 STUD_H = 1.7
-STUD_D = 4.8          # set this from the fit test: the stud section a real brick grips best
-SOCKET_D = 5.0        # set this from the fit test: the socket section that grips real studs best
+STUD_D = 5.2          # set this from the fit test: the stud section a real brick grips best
+SOCKET_FLAT = 5.0     # set this from the fit test: the socket section that grips real studs best
+# A socket is a hole with four flat sides, SOCKET_FLAT apart, and relieved corners. A stud touches the
+# four flats along thin lines, which give a little, so the grip survives a tenth of a millimetre of
+# print error. (Round holes, tried first, went from "will not go on" to "loose" inside one step.)
+SOCKET_RELIEF = 0.5   # the corners are cut back to a circle this much wider than the flats
+SOCKET_CHAMFER = 0.4  # lead-in at the mouth; also takes up the squashed first layer on the bed
+CLEAR_SOCKET_D = STUD_D + 0.6   # the cradle is bolted, so its sockets only make room for the studs
 PLATE_T = 2.0         # thickness of the stud plate under the studs
-FIT_STUD_D = (4.7, 4.8, 4.9, 5.0)     # sections marked with 1, 2, 3, 4 notches
-FIT_SOCKET_D = (4.8, 4.9, 5.0, 5.1)   # same marking
+# Fit test, round 2. Round 1 (studs 4.7 to 5.0 as notches 1 to 4, round sockets 4.8 to 5.1) found:
+# studs still loose at 5.0, round sockets a little loose at 5.1.
+FIT_STUD_D = (5.1, 5.2, 5.3, 5.4)
+FIT_STUD_MARK = (5, 6, 7, 8)          # carries on from round 1: a wide notch counts five, each narrow one adds one
+FIT_SOCKET_FLAT = (4.8, 4.9, 5.0, 5.1)
+FIT_SOCKET_MARK = (1, 2, 3, 4)        # fewer notches = smaller = tighter
 FIT_SOCKET_DEPTH = 1.9
 FIT_PER = (3, 2)                      # studs per section: along the strip, across it
 
@@ -185,6 +195,18 @@ def stud_spots(lx, ly):
             for i in range(int(round(lx / STUD_PITCH))) for j in range(int(round(ly / STUD_PITCH)))]
 
 
+def socket_cut(x, y, flat=None, depth=None):
+    """The shape cut out for one gripping socket, mouth at z = 0, opening downward (the part's underside)."""
+    flat = SOCKET_FLAT if flat is None else flat
+    depth = FIT_SOCKET_DEPTH if depth is None else depth
+    h = flat / 2.0
+    hole = box(-h, h, -h, h, -1, depth) ^ cyl_z(0, 0, -1, depth, flat + SOCKET_RELIEF, 48)
+    c = SOCKET_CHAMFER
+    lead = Manifold.cylinder(c + 0.01, h + c, h, 48).translate([0, 0, -0.01]) + cyl_z(0, 0, -1, 0, 2 * (h + c), 48)
+    lead = lead ^ box(-h - c, h + c, -h - c, h + c, -1, c + 0.01)
+    return (hole + lead).translate([x, y, 0])
+
+
 def make_stud_plate():
     """LEGO-compatible top for the deck, bottom at z = 0. Same holes as the deck, so anything can still be bolted through."""
     plate = rounded_rect(DECK_L, DECK_W, CORNER_R).extrude(PLATE_T)
@@ -198,7 +220,7 @@ def make_shelf():
     plate = rounded_rect(SHELF_L, SHELF_W, 4.0).extrude(SHELF_T)
     spots = stud_spots(SHELF_L, SHELF_W)
     studs = [cyl_z(x, y, SHELF_T - 0.1, SHELF_T + STUD_H, STUD_D, 48) for x, y in spots]
-    cuts = [cyl_z(x, y, -1, FIT_SOCKET_DEPTH, SOCKET_D, 32) for x, y in spots]
+    cuts = [socket_cut(x, y) for x, y in spots]
     cuts += [cyl_z(i * GRID, j * GRID, -1, SHELF_T + 1, GRID_D)
              for i in range(-SHELF_NX, SHELF_NX + 1) for j in range(-SHELF_NY, SHELF_NY + 1)]
     return plate + union(studs) - union(cuts)
@@ -209,16 +231,20 @@ def make_post(length):
     return Manifold.cylinder(length, r, r, 6) - cyl_z(0, 0, -1, length + 1, POST_BORE)
 
 
-def _fit_strip(thick):
+def _fit_strip(thick, marks):
     nx, ny = FIT_PER
-    n = len(FIT_STUD_D)
+    n = len(marks)
     lx, ly = STUD_PITCH * nx * n, STUD_PITCH * ny
     strip = box(-lx / 2, lx / 2, -ly / 2, ly / 2, 0, thick)
     notches, spots = [], []
     for k in range(n):
         x0 = -lx / 2 + k * STUD_PITCH * nx
-        for m in range(k + 1):                    # k + 1 notches name the section
-            notches.append(box(x0 + 3.2 + 4.0 * m, x0 + 4.8 + 4.0 * m, ly / 2 - 1.0, ly / 2 + 1, -1, thick + 1))
+        at, count = x0 + 3.2, marks[k]            # the notches name the section
+        if count >= 5:                            # one wide notch counts five
+            notches.append(box(at, at + 4.8, ly / 2 - 0.8, ly / 2 + 1, -1, thick + 1))
+            at, count = at + 4.8 + 2.4, count - 5
+        for m in range(count):
+            notches.append(box(at + 4.0 * m, at + 1.6 + 4.0 * m, ly / 2 - 0.8, ly / 2 + 1, -1, thick + 1))
         for i in range(nx):
             for j in range(ny):
                 spots.append((k, x0 + STUD_PITCH * (i + 0.5), -ly / 2 + STUD_PITCH * (j + 0.5)))
@@ -227,14 +253,15 @@ def _fit_strip(thick):
 
 def make_fit_studs():
     """Strip of studs in four sizes: press a real LEGO brick on each section."""
-    strip, spots = _fit_strip(2.0)
+    strip, spots = _fit_strip(2.0, FIT_STUD_MARK)
     return strip + union([cyl_z(x, y, 1.9, 2.0 + STUD_H, FIT_STUD_D[k], 48) for k, x, y in spots])
 
 
 def make_fit_sockets():
-    """Strip of round sockets in four sizes: press each section onto the studs of a real LEGO plate."""
-    strip, spots = _fit_strip(3.2)
-    return strip - union([cyl_z(x, y, 3.2 - FIT_SOCKET_DEPTH, 4.2, FIT_SOCKET_D[k], 48) for k, x, y in spots])
+    """Strip of sockets in four sizes, mouths on the bed exactly as the shelf prints them:
+    turn it over and press each section onto the studs of a real LEGO plate."""
+    strip, spots = _fit_strip(SHELF_T, FIT_SOCKET_MARK)
+    return strip - union([socket_cut(x, y, FIT_SOCKET_FLAT[k]) for k, x, y in spots])
 
 
 def cradle_profile():
@@ -274,7 +301,7 @@ def make_cradle():
         for hy in CR_HOLES_Y:
             cuts.append(cyl_z(hx, hy, -1, CR_BASE_T + 1, GRID_D))
     for x, y in stud_spots(CR_BASE_X1 - CR_BASE_X0, CR_W):      # sockets so the base sits down over the studs
-        cuts.append(cyl_z(x + (CR_BASE_X0 + CR_BASE_X1) / 2, y, -1, FIT_SOCKET_DEPTH, SOCKET_D, 32))
+        cuts.append(cyl_z(x + (CR_BASE_X0 + CR_BASE_X1) / 2, y, -1, FIT_SOCKET_DEPTH, CLEAR_SOCKET_D, 32))
     up, nl, nd = CR_BAND_NOTCH
     for sy in (1, -1):
         y0, y1 = (CR_W / 2 - nd, CR_W / 2 + 1) if sy > 0 else (-CR_W / 2 - 1, -CR_W / 2 + nd)
@@ -423,7 +450,7 @@ def main():
            ("bot00_phone_cradle_%s.stl" % VER, cradle_print), ("bot00_shelf_%s.stl" % VER, shelf)]
     out += [("bot00_post_%dmm_%s.stl" % (n, VER), p) for n, p in zip(POST_LENGTHS, posts)]
     fit_studs, fit_sockets = make_fit_studs(), make_fit_sockets()
-    out += [("bot00_lego_fit_test_studs.stl", fit_studs), ("bot00_lego_fit_test_sockets.stl", fit_sockets)]
+    out += [("bot00_lego_fit_test2_studs.stl", fit_studs), ("bot00_lego_fit_test2_sockets.stl", fit_sockets)]
     for name, m in out:
         tm = to_trimesh(m)
         report(name, m, tm)
@@ -432,9 +459,10 @@ def main():
         DECK_UNDER, DECK_UNDER - RIM_H, LEG_BOTTOM, DECK_TOP))
     if "--preview" in sys.argv:
         from PIL import Image, ImageDraw
-        scene = [(fit_studs.translate([0, 14, 0]), (0.22, 0.62, 0.50)), (fit_sockets.translate([0, -14, 0]), (0.96, 0.66, 0.20))]
+        sockets_up = fit_sockets.rotate([180, 0, 0]).translate([0, -14, SHELF_T])     # shown mouths-up; it prints mouths-down
+        scene = [(fit_studs.translate([0, 14, 0]), (0.22, 0.62, 0.50)), (sockets_up, (0.96, 0.66, 0.20))]
         pic = Image.fromarray((np.clip(raster(scene, -72, 42, 1100, 420), 0, 1) * 255).astype(np.uint8))
-        ImageDraw.Draw(pic).text((14, 10), "LEGO fit test: studs (green) and sockets (orange). Notches on the edge count the section: 1 to 4", fill=(20, 20, 20))
+        ImageDraw.Draw(pic).text((14, 10), "LEGO fit test 2: studs (green, sections 5 to 8: a wide notch counts five) and sockets (orange, shown turned over, sections 1 to 4)", fill=(20, 20, 20))
         pic.save(os.path.join(HERE, "preview_fit_test.png"))
         preview((base, cradle, shelf, posts[0], posts[1], plate), (base_print, cradle_print, shelf, posts[0], posts[1], plate),
                 os.path.join(HERE, "preview_%s.png" % VER))
