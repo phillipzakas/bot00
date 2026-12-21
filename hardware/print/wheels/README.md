@@ -34,7 +34,7 @@ The files in this folder use 4.8 mm studs and 5.0 mm sockets.
 | `bot00_wheel_base_v3.stl` | The base: flat deck with four servo brackets | 1 | Deck down, as saved |
 | `bot00_stud_plate_v3.stl` | LEGO-compatible top plate, 20 × 14 studs | 1 | Studs up, as saved |
 | `bot00_phone_cradle_v3.stl` | Phone cradle, with stud sockets underneath | 1 | On its side, as saved |
-| `bot00_shelf_v3.stl` | Shelf plate, 88 × 72 mm | 1 per level | Flat |
+| `bot00_shelf_v3.stl` | LEGO-compatible shelf, 12 × 10 studs | 1 per level | Flat, studs up, as saved |
 | `bot00_post_20mm_v3.stl` | Spacer post, 20 mm | 4 per level | Upright |
 | `bot00_post_30mm_v3.stl` | Spacer post, 30 mm | 4 per level | Upright |
 | `bot00_lego_fit_test_*.stl` | The two fit-test strips | 1 each | Flat |
@@ -49,7 +49,7 @@ Nothing needs supports. The parts fill two P1S beds.
 - Floor clearance: 37 mm under the deck, 32 mm under the rim at its edge, 24 mm at the four servos. The servos sit on the axles, so 24 mm is the most a 60 mm wheel allows.
 - Holes: M3, every 8 mm, the same in the deck and the stud plate. Every hole falls between four studs, so a screw head does not sit on a stud. There are no holes over the servos, where a nut could not go. The triangle hole marks the front.
 - Cradle: 96 mm wide (12 studs), holds a phone up to 13 mm thick in its case, upright or sideways, leaning back 18°.
-- Shelves: 88 × 72 mm with the same 8 mm hole grid. A 65 × 56 mm board or a 4×AA holder fits between the posts.
+- Shelves: 96 × 80 mm (12 × 10 studs) and as tall as a LEGO plate, with studs on top, sockets underneath and the same 8 mm hole grid. A 65 × 56 mm board or a 4×AA holder fits between the posts.
 
 ## Parts
 
@@ -72,11 +72,11 @@ PLA holds the stud size better than PETG. 0.2 mm layers, 3 walls, 15% infill. Pr
 2. Lay the stud plate on the deck with the triangle holes lined up. Hold it with a few screws and nuts through matching holes, or glue it.
 3. Cradle at the front, lip forward, pressed down over the studs with its front edge level with the front of the deck. Bolt it through its four holes: it carries the phone, so LEGO grip alone is not enough.
 4. Battery holder on the plate behind the cradle. It is the heaviest part after the phone, so it goes lowest. A ring of LEGO bricks around it, a zip tie through the holes, or both.
-5. First shelf: four 20 mm posts on the holes 72 mm behind and 8 mm ahead of the middle, 32 mm either side of the centre line. Screw each post from under the deck, then screw the shelf onto the post tops. The board goes on this shelf.
-6. Each further shelf: four 30 mm posts one hole in from the corners of the shelf below, screwed from under that shelf. Keep the whole stack under about 110 mm so it stays clear of the phone.
+5. First shelf, the LEGO way: a pillar of bricks under each corner, two bricks high to clear the battery holder, and press the shelf on. The bolted way: four 20 mm posts on the holes 72 mm behind and 8 mm ahead of the middle, 32 mm either side of the centre line. Screw each post from under the deck, then screw the shelf onto the post tops. The board goes on this shelf.
+6. Each further shelf: brick pillars again, or four 30 mm posts one hole in from the corners of the shelf below, screwed from under that shelf. Keep the whole stack under about 110 mm so it stays clear of the phone.
 7. Loop a rubber band through the two notches in the back rest to hold the phone.
 
-Shelves built from LEGO work too. Glue or bolt anything heavy or tall.
+Brick pillars are quick to change and fine for light things. Bolt or glue anything heavy or tall: a bump can pop a pressed-on shelf off.
 
 ## Things to check on the first print
 

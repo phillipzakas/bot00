@@ -6,7 +6,7 @@ Writes the printable STL files next to this script (and, with --preview, a pictu
     bot00_wheel_base_v3.stl     the base, already turned deck-down for printing
     bot00_stud_plate_v3.stl     LEGO-compatible top plate, studs up, screws or glues onto the deck
     bot00_phone_cradle_v3.stl   the phone cradle, already laid on its side for printing
-    bot00_shelf_v3.stl          one shelf plate (print as many as you want levels)
+    bot00_shelf_v3.stl          one LEGO-compatible shelf plate (print as many as you want levels)
     bot00_post_20mm_v3.stl      spacer post, 20 mm (print 4 per level)
     bot00_post_30mm_v3.stl      spacer post, 30 mm
     bot00_lego_fit_test_*.stl   two small strips that find the stud and socket size your printer needs
@@ -62,9 +62,9 @@ GRID_NX = 9           # holes from -72 to +72 along x
 GRID_NY = 6           # holes from -48 to +48 along y
 
 # ---- shelves and posts ----------------------------------------------------------------
-SHELF_L = 88.0        # along x
-SHELF_W = 72.0        # along y
-SHELF_T = 2.4
+SHELF_L = 96.0        # along x: 12 studs
+SHELF_W = 80.0        # along y: 10 studs
+SHELF_T = 3.2         # a LEGO plate's height: sockets underneath, studs on top
 SHELF_NX = 5          # holes from -40 to +40
 SHELF_NY = 4          # holes from -32 to +32
 POST_AF = 8.0         # hex post, across the flats
@@ -194,10 +194,14 @@ def make_stud_plate():
 
 
 def make_shelf():
+    """A LEGO-compatible shelf, bottom at z = 0: studs on top, sockets underneath, M3 holes between the studs."""
     plate = rounded_rect(SHELF_L, SHELF_W, 4.0).extrude(SHELF_T)
-    cuts = [cyl_z(i * GRID, j * GRID, -1, SHELF_T + 1, GRID_D)
-            for i in range(-SHELF_NX, SHELF_NX + 1) for j in range(-SHELF_NY, SHELF_NY + 1)]
-    return plate - union(cuts)
+    spots = stud_spots(SHELF_L, SHELF_W)
+    studs = [cyl_z(x, y, SHELF_T - 0.1, SHELF_T + STUD_H, STUD_D, 48) for x, y in spots]
+    cuts = [cyl_z(x, y, -1, FIT_SOCKET_DEPTH, SOCKET_D, 32) for x, y in spots]
+    cuts += [cyl_z(i * GRID, j * GRID, -1, SHELF_T + 1, GRID_D)
+             for i in range(-SHELF_NX, SHELF_NX + 1) for j in range(-SHELF_NY, SHELF_NY + 1)]
+    return plate + union(studs) - union(cuts)
 
 
 def make_post(length):
@@ -370,12 +374,13 @@ def preview(parts, prints, path):
         servos.append(sv); wheels.append(wh)
     # the stack: battery holder on the deck, board on shelf 1, an empty shelf 2 above it
     z1 = on_studs + POST_LENGTHS[0]
-    z2 = z1 + SHELF_T + POST_LENGTHS[1]
     battery = box(STACK_X - 29, STACK_X + 29, -31, 31, on_studs, on_studs + 16)
-    board = box(STACK_X - 32.5, STACK_X + 32.5, -28, 28, z1 + SHELF_T + 3, z1 + SHELF_T + 4.6) \
-        + box(STACK_X - 26, STACK_X + 25, -10.5, 10.5, z1 + SHELF_T + 4.6, z1 + SHELF_T + 15)
+    s1 = z1 + SHELF_T + STUD_H                    # top of the studs on shelf 1
+    z2 = s1 + POST_LENGTHS[1]
+    board = box(STACK_X - 32.5, STACK_X + 32.5, -28, 28, s1 + 3, s1 + 4.6) \
+        + box(STACK_X - 26, STACK_X + 25, -10.5, 10.5, s1 + 4.6, s1 + 15)
     posts = [post20.translate([STACK_X + sx * 40, sy * 32, on_studs]) for sx in (1, -1) for sy in (1, -1)] \
-        + [post30.translate([STACK_X + sx * 40, sy * 24, z1 + SHELF_T]) for sx in (1, -1) for sy in (1, -1)]
+        + [post30.translate([STACK_X + sx * 40, sy * 24, s1]) for sx in (1, -1) for sy in (1, -1)]
     shelves = shelf.translate([STACK_X, 0, z1]) + shelf.translate([STACK_X, 0, z2])
     green, orange, blue, black, grey = (0.22, 0.62, 0.50), (0.96, 0.66, 0.20), (0.30, 0.42, 0.85), (0.22, 0.22, 0.24), (0.72, 0.76, 0.82)
     teal, white, red, pcb = (0.35, 0.78, 0.74), (0.93, 0.93, 0.90), (0.85, 0.30, 0.25), (0.10, 0.42, 0.22)
@@ -391,7 +396,7 @@ def preview(parts, prints, path):
            (union([post20_p.translate([0 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]
                   + [post30_p.translate([40 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]), white),
            (plate_p.translate([bx - 40, 64, 0]), yellow),
-           (shelf_p.translate([bx - 76, -70, 0]) + shelf_p.translate([bx + 20, -70, 0]), teal)]
+           (shelf_p.translate([bx - 74, -76, 0]) + shelf_p.translate([bx + 28, -76, 0]), teal)]
     w, h = 900, 640
     views = [
         ("Assembled, front left. Yellow = stud plate, grey = phone, red = battery holder", chassis + [plate_on] + stack + [cradle_on, (phone, grey)], -55, 22),
