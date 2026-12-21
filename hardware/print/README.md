@@ -11,3 +11,5 @@ Plain PLA, no supports. Legs screw onto the servo horns, no glue.
 Body design: Todd Murphy.
 
 No printer? Use the [cutout template](../cutout-template.html) at 100% on paper and build from any stiff material.
+
+Want wheels instead of legs? A first-draft four-wheel base is in [`wheels/`](wheels/).
