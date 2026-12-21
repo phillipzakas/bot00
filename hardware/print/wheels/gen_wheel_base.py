@@ -6,7 +6,7 @@ Writes two printable STL files next to this script (and, with --preview, a pictu
     bot00_wheel_base_v1.stl     the base, already turned deck-down for printing
     bot00_phone_cradle_v1.stl   the phone cradle, already laid on its side for printing
 
-Needs:  pip install manifold3d trimesh numpy        (matplotlib too for --preview)
+Needs:  pip install manifold3d trimesh numpy        (pillow too for --preview)
 Run:    python gen_wheel_base.py [--preview]
 
 Every size is a named number below, in millimetres. Change one, run again, print again.
@@ -184,51 +184,99 @@ def report(name, m, tm):
         name, size[0], size[1], size[2], m.volume() / 1000.0, tm.is_watertight, len(m.decompose())))
 
 
-def preview(base, cradle, path):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+def _camera(azim, elev):
+    a, e = math.radians(azim), math.radians(elev)
+    f = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)])   # toward the camera
+    r = np.cross([0.0, 0.0, 1.0], f); r /= np.linalg.norm(r)
+    return np.stack([r, np.cross(f, r), f])
+
+
+def raster(scene, azim, elev, w, h, ss=2, bg=(1.0, 1.0, 1.0)):
+    """Small depth-buffer renderer: scene is [(solid, colour)], returns an h x w x 3 picture."""
+    cam = _camera(azim, elev)
+    light = np.array([-0.45, 0.55, 0.70]); light /= np.linalg.norm(light)
+    tris, cols = [], []
+    for m, col in scene:
+        tm = to_trimesh(m)
+        t = tm.vertices[tm.faces] @ cam.T
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        ln = np.linalg.norm(n, axis=1)
+        keep = (ln > 1e-9) & (n[:, 2] > 0)
+        t, n = t[keep], n[keep] / ln[keep][:, None]
+        shade = 0.32 + 0.68 * np.clip(n @ light, 0, 1)
+        tris.append(t); cols.append(np.outer(shade, np.array(col)))
+    T, C = np.concatenate(tris), np.concatenate(cols)
+    W, H = w * ss, h * ss
+    lo, hi = T[:, :, :2].reshape(-1, 2).min(0), T[:, :, :2].reshape(-1, 2).max(0)
+    k = min(W * 0.90 / (hi[0] - lo[0]), H * 0.90 / (hi[1] - lo[1]))
+    PX = (T[:, :, 0] - (lo[0] + hi[0]) / 2) * k + W / 2
+    PY = H / 2 - (T[:, :, 1] - (lo[1] + hi[1]) / 2) * k
+    far = -1e9
+    zbuf = np.full((H, W), far)
+    img = np.ones((H, W, 3)) * np.array(bg)
+    for i in range(len(T)):
+        x, y, z = PX[i], PY[i], T[i, :, 2]
+        x0, x1 = max(int(math.floor(x.min())), 0), min(int(math.ceil(x.max())), W - 1)
+        y0, y1 = max(int(math.floor(y.min())), 0), min(int(math.ceil(y.max())), H - 1)
+        if x0 > x1 or y0 > y1:
+            continue
+        d = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+        if abs(d) < 1e-12:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        l0 = ((y[1] - y[2]) * (gx - x[2]) + (x[2] - x[1]) * (gy - y[2])) / d
+        l1 = ((y[2] - y[0]) * (gx - x[2]) + (x[0] - x[2]) * (gy - y[2])) / d
+        l2 = 1 - l0 - l1
+        zz = l0 * z[0] + l1 * z[1] + l2 * z[2]
+        sub = zbuf[y0:y1 + 1, x0:x1 + 1]
+        upd = (l0 >= -1e-6) & (l1 >= -1e-6) & (l2 >= -1e-6) & (zz > sub)
+        sub[upd] = zz[upd]
+        img[y0:y1 + 1, x0:x1 + 1][upd] = C[i]
+    # darken outlines: places where the depth jumps
+    zc = np.where(zbuf <= far, -400.0, zbuf)
+    jump = np.zeros((H, W))
+    jump[1:, :] = np.maximum(jump[1:, :], np.abs(zc[1:, :] - zc[:-1, :]))
+    jump[:, 1:] = np.maximum(jump[:, 1:], np.abs(zc[:, 1:] - zc[:, :-1]))
+    img[jump > 2.5] *= 0.35
+    return img.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
+
+
+def preview(base, cradle, base_print, cradle_print, path):
+    from PIL import Image, ImageDraw
 
     def servo_and_wheel(case_x, shaft_x, sy):
         y_face = sy * DECK_W / 2
-        case = box(case_x - SERVO_L / 2, case_x + SERVO_L / 2, min(y_face - sy * SERVO_TAB_Z, y_face + sy * 6.8),
-                   max(y_face - sy * SERVO_TAB_Z, y_face + sy * 6.8), AXLE_Z - SERVO_W / 2, AXLE_Z + SERVO_W / 2)
-        tabs = box(case_x - 16.2, case_x + 16.2, min(y_face, y_face + sy * 2.5), max(y_face, y_face + sy * 2.5),
-                   AXLE_Z - SERVO_W / 2, AXLE_Z + SERVO_W / 2)
-        yw = y_face + sy * 14.0
-        wheel = cyl_y(shaft_x, AXLE_Z, min(yw, yw + sy * WHEEL_W), max(yw, yw + sy * WHEEL_W), WHEEL_D, 48)
-        return case + tabs, wheel
+        ya, yb = sorted((y_face - sy * SERVO_TAB_Z, y_face + sy * 6.8))
+        case = box(case_x - SERVO_L / 2, case_x + SERVO_L / 2, ya, yb, AXLE_Z - SERVO_W / 2, AXLE_Z + SERVO_W / 2)
+        ya, yb = sorted((y_face, y_face + sy * 2.5))
+        tabs = box(case_x - 16.2, case_x + 16.2, ya, yb, AXLE_Z - SERVO_W / 2, AXLE_Z + SERVO_W / 2)
+        ya, yb = sorted((y_face + sy * 14.0, y_face + sy * (14.0 + WHEEL_W)))
+        return case + tabs, cyl_y(shaft_x, AXLE_Z, ya, yb, WHEEL_D, 64)
 
     cradle_x = 20.0
-    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([cradle_x + 8.5 - 0.5, 0, DECK_TOP + CR_FLOOR_Z])
+    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([cradle_x + 6.0, 0, DECK_TOP + CR_FLOOR_Z])
     servos, wheels = [], []
     for c in servo_centres():
-        s, w = servo_and_wheel(*c)
-        servos.append(s); wheels.append(w)
-    scene = [
-        (base, (0.20, 0.55, 0.45)),
-        (cradle.translate([cradle_x, 0, DECK_TOP]), (0.95, 0.65, 0.20)),
-        (union(servos), (0.25, 0.35, 0.75)),
-        (union(wheels), (0.18, 0.18, 0.18)),
-        (phone, (0.75, 0.78, 0.82)),
+        sv, wh = servo_and_wheel(*c)
+        servos.append(sv); wheels.append(wh)
+    green, orange, blue, black, grey = (0.22, 0.62, 0.50), (0.96, 0.66, 0.20), (0.30, 0.42, 0.85), (0.22, 0.22, 0.24), (0.72, 0.76, 0.82)
+    built = [(base, green), (cradle.translate([cradle_x, 0, DECK_TOP]), orange), (union(servos), blue), (union(wheels), black), (phone, grey)]
+    no_phone = built[:4]
+    bed = [(box(-128, 128, -128, 128, -1.5, 0), (0.82, 0.82, 0.80)),
+           (base_print.translate([-45, 0, 0]), green), (cradle_print.translate([80, 0, 0]), orange)]
+    w, h = 900, 640
+    views = [
+        ("Assembled, from the front left (grey slab = phone)", built, -55, 22),
+        ("Assembled, from the rear right, phone removed", no_phone, 125, 30),
+        ("Underside: servos and the bay for board and batteries", no_phone, -60, -38),
+        ("As it prints: base deck-down, cradle on its side (P1S bed)", bed, -60, 38),
     ]
-    fig = plt.figure(figsize=(15, 7), dpi=110)
-    light = np.array([0.35, -0.5, 0.8]); light /= np.linalg.norm(light)
-    for k, (elev, azim, title) in enumerate([(24, -52, "front left"), (18, 128, "rear right"), (-28, -60, "underside")]):
-        ax = fig.add_subplot(1, 3, k + 1, projection="3d")
-        for m, col in scene:
-            tm = to_trimesh(m)
-            tri = tm.vertices[tm.faces]
-            nrm = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-            nrm /= np.maximum(np.linalg.norm(nrm, axis=1), 1e-9)[:, None]
-            shade = 0.45 + 0.55 * np.abs(nrm @ light)
-            fc = np.clip(np.outer(shade, np.array(col)), 0, 1)
-            ax.add_collection3d(Poly3DCollection(tri, facecolors=fc, edgecolors="none", linewidths=0))
-        ax.set_xlim(-80, 80); ax.set_ylim(-80, 80); ax.set_zlim(0, 160)
-        ax.set_box_aspect((1, 1, 1)); ax.view_init(elev=elev, azim=azim); ax.set_axis_off(); ax.set_title(title)
-    fig.tight_layout()
-    fig.savefig(path)
+    sheet = Image.new("RGB", (2 * w, 2 * h), "white")
+    for k, (title, scene, azim, elev) in enumerate(views):
+        pic = Image.fromarray((np.clip(raster(scene, azim, elev, w, h), 0, 1) * 255).astype(np.uint8))
+        ImageDraw.Draw(pic).text((14, 10), title, fill=(20, 20, 20))
+        sheet.paste(pic, ((k % 2) * w, (k // 2) * h))
+    sheet.save(path)
     print("wrote", path)
 
 
@@ -243,7 +291,7 @@ def main():
         report(name, m, tm)
         tm.export(os.path.join(HERE, name))
     if "--preview" in sys.argv:
-        preview(base, cradle, os.path.join(HERE, "preview_v1.png"))
+        preview(base, cradle, base_print, cradle_print, os.path.join(HERE, "preview_v1.png"))
 
 
 if __name__ == "__main__":
