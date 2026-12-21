@@ -100,6 +100,11 @@ class _GPIOBoard:
             p = PWM(Pin(gp)); p.freq(_FREQ); p.duty_u16(0)
             self.pwm[port] = p
         self.i2c = _FakeI2C(self)
+    def add_port(self, port, gp):
+        """Claim one more socket (the wheels firmware adds the two rear wheels this way)."""
+        if port not in self.pwm:
+            p = PWM(Pin(gp)); p.freq(_FREQ); p.duty_u16(0)
+            self.pwm[port] = p
     def servoWrite(self, port, deg):
         p = self.pwm.get(port)
         if p:

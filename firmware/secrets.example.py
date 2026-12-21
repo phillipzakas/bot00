@@ -28,3 +28,9 @@ RELAY_KEY = "paste-your-relay-key-here"
 # certificate files install-chip.sh makes (direct_cert.der, direct_key.der), so use that script rather
 # than setting this by hand. RELAY_HOST is then the one website allowed to connect; RELAY_KEY is unused.
 # DIRECT = True
+
+# bot00 WHEELS: four continuous-rotation servos, one per wheel, in place of the two legs.
+# Waveshare sockets: 0 = left front, 1 = right front, 2 = left rear, 3 = right rear.
+# Open the app with ?wheels=1. If "forward" rolls backward, also set WHEELS_INVERT = True.
+# WHEELS = True
+# WHEELS_INVERT = True

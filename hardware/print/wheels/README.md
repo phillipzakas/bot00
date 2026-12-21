@@ -2,7 +2,7 @@
 
 A flat base on four wheels, to replace the two-leg body. Each wheel has its own FS90R continuous-rotation servo, so the base steers like a tank and can turn on the spot. Nothing hangs under the deck. The top is a LEGO-compatible stud plate, so you can build on it with ordinary bricks, and it keeps a grid of screw holes for anything that must not come loose.
 
-**Status: third draft. Not printed or driven yet.** Sizes come from the FS90R data sheet, not from a test fit, and the stud size is the nominal one until the fit test below has been printed. The chip firmware still drives two servo sockets only; a four-servo wheels firmware is the next step.
+**Status: third draft. Not printed or driven yet.** Sizes come from the FS90R data sheet, not from a test fit, and the stud size is the nominal one until the fit test below has been printed. The four-wheel firmware is written and tested on a computer, not yet on the chip: see [the firmware notes](../../../firmware/README.md#wheels-instead-of-legs).
 
 ![preview](preview_v3.png)
 
@@ -68,7 +68,7 @@ PLA holds the stud size better than PETG. 0.2 mm layers, 3 walls, 15% infill. Pr
 
 ## Assembly
 
-1. Push each servo into its bracket from the outside, wire end first, with the output shaft toward the nearer end of the base. The tabs rest on the outside of the bracket. Fix each with two screws, then press the wheels on.
+1. Push each servo into its bracket from the outside, wire end first, with the output shaft toward the nearer end of the base. The tabs rest on the outside of the bracket. Fix each with two screws, then press the wheels on. Servo plugs go to the board's sockets 0 (left front), 1 (right front), 2 (left rear) and 3 (right rear).
 2. Lay the stud plate on the deck with the triangle holes lined up. Hold it with a few screws and nuts through matching holes, or glue it.
 3. Cradle at the front, lip forward, pressed down over the studs with its front edge level with the front of the deck. Bolt it through its four holes: it carries the phone, so LEGO grip alone is not enough.
 4. Battery holder on the plate behind the cradle. It is the heaviest part after the phone, so it goes lowest. A ring of LEGO bricks around it, a zip tie through the holes, or both.

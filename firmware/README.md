@@ -7,6 +7,7 @@ What runs on the robot's chip. These are the files [bot.container23.com/build](h
 | `relay_chip.py` | The program. Goes on the Pico as `main.py`. Joins Wi-Fi, dials the bot00 relay, prints a pairing code, plays the moves the app sends, and heals its own link (heartbeat, re-dial, watchdog). |
 | `PicoRobotics.py` | The servo driver. Finds a carrier board with a servo chip (Kitronik 5329, generic PCA9685) or drives GP0 and GP1 directly (Waveshare Pico Servo Driver, bare Pico). Kitronik Simply Robotics 5348: set `GPIO_PINS = {1: 15, 3: 13}`. |
 | `act_engine.py` | Glides between keyframes at 50 Hz. No MicroPython imports, so it runs on normal Python too. |
+| `wheel_drive.py` | Only used with `WHEELS = True`: turns the app's two numbers into ramped speeds for four wheel servos, switches the signal off at a stop, and cuts the wheels if the program stalls. No MicroPython imports either. |
 | `secrets.example.py` | Template for your Wi-Fi. Copy it to `secrets.py`. |
 | `wifi_store.py`, `wifi_recovery.py`, `wifi-recovery.html` | Travel Wi-Fi. The robot remembers up to 8 networks. If it can't join any after a power-on, it opens its own protected setup network (`bot00-Setup-xxxxxx`) so your phone can give it a new one. Optional, and only on MicroPython 1.28.0. |
 | `hello_legs.py` | Servo check with no Wi-Fi. Copy it as `main.py`: it wiggles each leg, then holds both at 90. |
@@ -29,6 +30,41 @@ It asks for your Wi-Fi name and password, checks the chip can join, makes the au
 The app tries the chip first and falls back to the relay when no robot answers there, so one app works with both kinds of install. `?direct=0` keeps to the relay, `?direct=<name or address>` dials another host, `?direct=1` returns to automatic. Only a page from your own site may connect to the chip; other devices on your Wi-Fi are not kept out. The brain and the voice still come from your server.
 
 `./install-chip.sh --relay root@your-server` installs the relay kind instead and reads `RELAY_KEY` from the server.
+
+### Wheels instead of legs
+
+For the four-wheel base in [`hardware/print/wheels/`](../hardware/print/wheels/): four continuous-rotation servos (FS90R), one per wheel, on the same servo board.
+
+```
+WHEELS=1 ./install-chip.sh
+```
+
+That is the same install with one more line in the chip's `secrets.py` (`WHEELS = True`). Plug the servos into the Waveshare sockets like this:
+
+| socket | wheel |
+|---|---|
+| 0 | left front |
+| 1 | right front |
+| 2 | left rear |
+| 3 | right rear |
+
+Then open the app with `?wheels=1` added to its address, so the brain knows it rolls.
+
+What changes on the chip:
+
+- The two numbers the app sends are speeds, not angles: 90 is stopped. Both left wheels get the first number and both right wheels the second.
+- Speed changes are spread over about a sixth of a second, so a tall robot does not pitch over on a sudden stop.
+- At a stop the servo signal is switched off, so a servo whose centre is a little off cannot creep.
+- The wheels stop if no command arrives for 300 ms, if the link drops, and (from a timer outside the main loop) if the program itself stalls for 400 ms.
+- No stretch at power-on: it would roll the robot.
+
+First run, with the wheels off the floor:
+
+1. Ask it to roll forward. All four wheels should turn forward. If all four turn backward, check the plugs against the table, then install again with `WHEELS=1 WHEELS_INVERT=1 ./install-chip.sh`.
+2. Ask it to turn left. The left wheels should turn backward and the right wheels forward. If it is the other way round, the left and right plugs are swapped.
+3. If a wheel creeps while the robot is talking or thinking, that servo's signal is not off: tell us, it is a bug.
+
+Not yet run on a chip: the logic was tested on a computer against a stand-in board (every servo write checked), but the timer that cuts a stalled program and the real servos' direction are only proven by the first run above.
 
 ### Through the relay
 

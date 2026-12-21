@@ -51,6 +51,10 @@
 import network, socket, ssl, os, json, time, binascii, select, machine, hashlib
 import PicoRobotics
 from act_engine import ActEngine
+try:
+    from wheel_drive import WheelDrive
+except ImportError:                                     # an older install without the file: legs only
+    WheelDrive = None
 
 # bot00: the relay is your own server (server/server.mjs). secrets.py may set RELAY_HOST and
 # must set RELAY_KEY (the same value as RELAY_KEY in the server's .env).
@@ -61,6 +65,21 @@ except ImportError:
 HOST = getattr(_sec, "RELAY_HOST", None) or "bot.container23.com"
 RELAY_KEY = getattr(_sec, "RELAY_KEY", "") or ""
 DIRECT = bool(getattr(_sec, "DIRECT", False))
+# ===== bot00 WHEELS (secrets.py: WHEELS = True) =====
+# A body on four continuous-rotation servos, one per wheel, in place of the two legs. The wire does
+# not change: the app (opened with ?wheels=1) sends the same pose / act / stop frames, but the two
+# numbers are now SPEEDS (90 = stopped). wheel_drive.py turns them into ramped servo signals, switches
+# the signal off at a stop so nothing creeps, and cuts the wheels if this program stops ticking.
+# Sockets on the Waveshare board: 0 = left front, 1 = right front, 2 = left rear, 3 = right rear.
+# If "forward" rolls backward, set WHEELS_INVERT = True.
+WHEELS = bool(getattr(_sec, "WHEELS", False))
+WHEELS_INVERT = bool(getattr(_sec, "WHEELS_INVERT", False))
+WHEEL_L = tuple(getattr(_sec, "WHEEL_PORTS_L", (1, 5)))  # driver ports: front, rear
+WHEEL_R = tuple(getattr(_sec, "WHEEL_PORTS_R", (3, 6)))
+WHEEL_REAR_PINS = getattr(_sec, "WHEEL_REAR_PINS", {5: 2, 6: 3})   # direct-wire boards: port -> GPIO
+if WHEELS and WheelDrive is None:
+    print("WHEELS off: wheel_drive.py is not on the chip")
+    WHEELS = False
 DIRECT_ORIGIN = getattr(_sec, "DIRECT_ORIGIN", None) or ("https://" + HOST)   # the one website allowed to connect
 DIRECT_CERT, DIRECT_KEY = "direct_cert.der", "direct_key.der"
 DIRECT_PORT = 443
@@ -97,7 +116,11 @@ except Exception:
     board = None
     print("motor driver unavailable; motion disabled")  # recovery must still be reachable
 L_PORT, R_PORT = 1, 3
-DEADMAN_MS = 500          # limp the WALK legs if no pose arrives for this long (matches the firmware)
+DEADMAN_MS = 300 if WHEELS else 500   # legs: limp if no pose arrives for this long. Wheels: stop sooner,
+                                      # since a stale speed is a runaway (the app sends one every 100 ms)
+if WHEELS and board is not None and hasattr(board, "add_port"):
+    for _port, _gp in WHEEL_REAR_PINS.items():          # direct-wire boards only claim GP0 and GP1 by default
+        board.add_port(_port, _gp)
 POLL_MS = 20              # main-loop cadence: ticks the act engine ~50Hz and polls for frames
 
 NET_TIMEOUT_S = 6         # bound on every socket op; must stay well under WDT_MS
@@ -351,17 +374,42 @@ def _frame_after(s, b0):                # read the rest of a frame given its alr
     return (op, pl)
 
 # ---- motor lanes ----
+drive = None                            # WHEELS: every lane below hands its numbers to this
+if WHEELS:
+    def _side_write(side, deg):
+        if board is None:
+            return
+        for p in (WHEEL_R if side else WHEEL_L):
+            board.servoWrite(p, deg)
+    def _side_release(side):
+        if board is None:
+            return
+        for p in (WHEEL_R if side else WHEEL_L):
+            board.release(p)
+    drive = WheelDrive(_side_write, _side_release, time.ticks_ms, time.ticks_diff, invert=WHEELS_INVERT)
+    try:                                # the cut: a timer outside the main loop, so a stalled read cannot leave
+        _wheel_timer = machine.Timer(-1)                # the wheels turning (never Timer(0): it stops a Pico booting)
+        _wheel_timer.init(period=100, mode=machine.Timer.PERIODIC, callback=lambda _t: drive.watchdog())
+    except Exception as e:
+        print("wheels: no cut timer (%r); only the main loop stops the wheels" % (e,))
+
 def apply_pose(l, r):                   # WALK lane: direct latest-wins write
+    if drive is not None:
+        drive.set(l, r); return
     if board is None:
         return
     board.servoWrite(L_PORT, int(max(0, min(180, l))))
     board.servoWrite(R_PORT, int(max(0, min(180, r))))
 
 def _act_write(l, r):                   # GESTURE lane: act_engine's hands
+    if drive is not None:
+        drive.set(l, r); return
     if board is None:
         return
     board.servoWrite(L_PORT, l); board.servoWrite(R_PORT, r)
 def _act_release():
+    if drive is not None:
+        drive.stop(); return            # wheels: "limp" means come to rest
     if board is None:
         return
     board.release(L_PORT); board.release(R_PORT)
@@ -369,6 +417,10 @@ eng = ActEngine(_act_write, _act_release, time.ticks_ms, time.ticks_diff)
 ROUTINES = {"wiggle": [{"l": 60, "r": 120, "ms": 400}, {"l": 120, "r": 60, "ms": 400},
                        {"l": 60, "r": 120, "ms": 400}, {"l": 120, "r": 60, "ms": 400},
                        {"l": 90, "r": 90, "ms": 300}]}
+if WHEELS:                              # the leg wiggle would roll forward and back; on wheels it turns on the spot
+    ROUTINES = {"wiggle": [{"l": 75, "r": 75, "ms": 300}, {"l": 105, "r": 105, "ms": 300},
+                           {"l": 75, "r": 75, "ms": 300}, {"l": 105, "r": 105, "ms": 300},
+                           {"l": 90, "r": 90, "ms": 300}]}
 
 # 1026 ARM (optional). A robot carrying arm_body.py + arm_config.py (copied by hand; the USB installer never
 # writes them) drives a servo arm on its own sockets, default 2-5. Every other robot gets ImportError here, arm
@@ -467,6 +519,13 @@ TAKEOVER_ASK_MS = 5000    # ...and while a newcomer waits, the current phone is 
 POLL_DEAD = select.POLLERR | select.POLLHUP | getattr(select, "POLLNVAL", 0x20)
 
 def serve(s, raw, ls=None):
+    try:
+        _serve(s, raw, ls)
+    finally:
+        if drive is not None:
+            drive.halt()                # the link is gone and nothing will tick the ramp: the wheels stop here
+
+def _serve(s, raw, ls=None):
     # ls: DIRECT only, the listening socket. When a second connection is waiting on it (the page was
     # reloaded, or the phone slept and came back without closing), this one is pinged: a live phone's
     # browser answers at once and keeps the link; no answer in TAKEOVER_QUIET_MS hands over. So a stray
@@ -548,6 +607,8 @@ def serve(s, raw, ls=None):
                 send_ctl(s, 0x9)                        # ping; the pong refreshes last_rx
                 last_ping = now
         eng.tick()                                      # glide any queued gesture (~50Hz)
+        if drive is not None:
+            drive.tick()                                # WHEELS: the ramp, the true stop
         if arm is not None:
             arm.tick()                                  # 1026: the arm's slew + idle limp (never blocks or raises)
         if walk_on and not eng.active and time.ticks_diff(time.ticks_ms(), last_pose) > DEADMAN_MS:
@@ -839,6 +900,9 @@ def main():
 
 def boot_calibration():
     if board is None:
+        return
+    if drive is not None:
+        print("wheels: no boot stretch (it would roll the robot)")
         return
     # One-firmware build aid: a quick leg-check that ENDS with both legs at 90 (straight),
     # so on a first build you can glue the legs on straight. Confirms both legs move + the

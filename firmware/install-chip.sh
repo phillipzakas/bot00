@@ -10,6 +10,8 @@
 #   ./install-chip.sh --relay root@host   ...or reads the relay key from that server's .env over ssh
 #
 #   RELAY_HOST=my.host ./install-chip.sh  when the app is not served from the host in secrets.example.py
+#   WHEELS=1 ./install-chip.sh            for the four-wheel base (four continuous servos); add
+#                                         WHEELS_INVERT=1 if "forward" rolls backward
 #
 # It asks for your Wi-Fi name and password, writes secrets.py straight onto the chip (never into this
 # folder), copies the program, restarts the chip and shows its pairing code.
@@ -65,7 +67,7 @@ fi
 if [ -z "$SSID" ]; then echo "The Wi-Fi name is needed."; exit 1; fi
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-( umask 077; SSID="$SSID" PW="$PW" KEY="$KEY" HOST="$HOST" MODE="$MODE" python3 - > "$TMP/secrets.py" <<'PYEOF'
+( umask 077; SSID="$SSID" PW="$PW" KEY="$KEY" HOST="$HOST" MODE="$MODE" WHEELS="${WHEELS:-}" WHEELS_INVERT="${WHEELS_INVERT:-}" python3 - > "$TMP/secrets.py" <<'PYEOF'
 import os
 e = os.environ
 print("WIFI_SSID = %r" % e["SSID"])
@@ -75,6 +77,10 @@ if e["MODE"] == "direct":
     print("DIRECT = True")
 else:
     print("RELAY_KEY = %r" % e["KEY"])
+if e.get("WHEELS") == "1":
+    print("WHEELS = True")
+    if e.get("WHEELS_INVERT") == "1":
+        print("WHEELS_INVERT = True")
 PYEOF
 )
 
@@ -196,7 +202,7 @@ EOF
 fi
 
 echo "Copying the program to the chip..."
-for f in PicoRobotics.py act_engine.py; do
+for f in PicoRobotics.py act_engine.py wheel_drive.py; do
   "$MP" connect "$PORT" cp "$f" ":$f" >/dev/null
 done
 if [ "$MODE" = direct ]; then
