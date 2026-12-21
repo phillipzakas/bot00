@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""bot00 wheeled base, v1: four FS90R continuous servos, flat deck, phone cradle.
+"""bot00 wheeled base, v2: four FS90R continuous servos, open belly, shelves, phone cradle.
 
-Writes two printable STL files next to this script (and, with --preview, a picture):
+Writes the printable STL files next to this script (and, with --preview, a picture):
 
-    bot00_wheel_base_v1.stl     the base, already turned deck-down for printing
-    bot00_phone_cradle_v1.stl   the phone cradle, already laid on its side for printing
+    bot00_wheel_base_v2.stl     the base, already turned deck-down for printing
+    bot00_phone_cradle_v2.stl   the phone cradle, already laid on its side for printing
+    bot00_shelf_v2.stl          one shelf plate (print as many as you want levels)
+    bot00_post_20mm_v2.stl      spacer post, 20 mm (print 4 per level)
+    bot00_post_30mm_v2.stl      spacer post, 30 mm
 
 Needs:  pip install manifold3d trimesh numpy        (pillow too for --preview)
 Run:    python gen_wheel_base.py [--preview]
@@ -21,6 +24,7 @@ import trimesh
 from manifold3d import CrossSection, JoinType, Manifold, OpType
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+VER = "v2"
 
 # ---- parts you bolt on ----------------------------------------------------------------
 WHEEL_D = 60.0        # FS90R wheel, 60 x 8 mm
@@ -30,41 +34,60 @@ SERVO_W = 12.5        # FS90R case, short side (older ones are 12.1)
 SERVO_TAB_Z = 16.0    # case bottom to the underside of the mounting tabs
 SERVO_SCREW_PITCH = 27.8   # between the two tab screw holes
 SERVO_SHAFT_OFF = 5.6      # output shaft sits this far from the middle of the case
-WIN_L = 23.8          # window the servo case passes through (fits both case sizes)
-WIN_W = 13.0
+WIN_L = 23.8          # gap the servo case sits in (fits both case sizes)
 PILOT_D = 1.6         # pilot hole for the small self-tapping screws that come with the servo
 
 # ---- the base -------------------------------------------------------------------------
-DECK_L = 140.0        # along x
+DECK_L = 160.0        # along x
 DECK_W = 110.0        # along y
 DECK_T = 3.0
-DECK_TOP = 45.0       # height of the flat top above the floor
 CORNER_R = 6.0
-WALL_T = 4.0          # side walls: the servos screw into these
-END_T = 3.0           # front and rear walls
-WALL_BOTTOM = 18.0    # lowest edge of the side walls above the floor
-END_BOTTOM = 26.0     # the front and rear walls are cut higher: bumps, cables
-WHEELBASE = 90.0      # front axle to rear axle
+WHEELBASE = 120.0     # front axle to rear axle
 AXLE_Z = WHEEL_D / 2.0
-GRID = 10.0           # M3 hole grid on the deck
+SERVO_GAP_TOP = 0.75  # air between the top of the servo case and the deck
+DECK_UNDER = AXLE_Z + SERVO_W / 2 + SERVO_GAP_TOP     # 37: the belly, nothing hangs below it
+DECK_TOP = DECK_UNDER + DECK_T                         # 40
+RIM_T = 4.0           # stiffening rim under the deck edge
+RIM_H = 5.0
+LEG_T = 5.0           # servo brackets: thickness of the plate the tabs screw to
+LEG_W = 8.1           # width of each leg beside the servo
+LEG_BOTTOM = AXLE_Z - SERVO_W / 2 + 0.25              # 24: just above the servo's underside
+GUS_T = 3.5           # gusset behind each leg
+GUS_D = 10.0
+GRID = 10.0           # M3 hole grid
 GRID_D = 3.4
-GRID_NX = 6           # holes from -60 to +60 along x
+GRID_NX = 7           # holes from -70 to +70 along x
 GRID_NY = 4           # holes from -40 to +40 along y
+
+# ---- shelves and posts ----------------------------------------------------------------
+SHELF_L = 90.0        # along x
+SHELF_W = 70.0        # along y
+SHELF_T = 2.4
+SHELF_NX = 4          # holes from -40 to +40
+SHELF_NY = 3          # holes from -30 to +30
+POST_AF = 8.0         # hex post, across the flats
+POST_BORE = 2.8       # an M3 screw cuts its own thread in this
+POST_LENGTHS = (20.0, 30.0)
 
 # ---- the phone cradle -----------------------------------------------------------------
 CR_W = 90.0           # width (the phone may be wider: the slot is open at both ends)
 CR_BASE_T = 3.0
-CR_BASE_X0, CR_BASE_X1 = -36.0, 26.0
+CR_BASE_X0, CR_BASE_X1 = -35.0, 26.0
 CR_HOLES_X = (-30.0, 20.0)       # on the 10 mm grid
-CR_HOLES_Y = (-40.0, 40.0)
-CR_FLOOR_Z = 17.0     # the phone's bottom edge sits here: above the wheel tops
+CR_HOLES_Y = (-30.0, 30.0)
+CR_FLOOR_Z = 23.0     # the phone's bottom edge sits here: above the wheel tops
 CR_SLOT = 13.5        # room for a phone in its case
 CR_LIP_H = 6.0
 CR_LIP_T = 3.0
 CR_LEAN = 18.0        # degrees the phone leans back
-CR_REST_TOP = 72.0
+CR_REST_LEN = 55.0    # height of the back rest above the slot floor
 CR_REST_T = 4.0
-CR_BAND_NOTCH = (40.0, 8.0, 3.0)  # height on the rest, length, depth: for a rubber band
+CR_STRUT_UP = 39.0    # the strut meets the rest this far above the slot floor
+CR_BAND_NOTCH = (23.0, 8.0, 3.0)  # height above the slot floor, length, depth: for a rubber band
+
+# ---- where things go on the deck (used by the picture and the notes) -------------------
+CRADLE_X = 50.0       # cradle origin: its screws land on x = 20 and x = 70
+STACK_X = -30.0       # middle of the shelf stack: posts on x = -70 and x = 10, y = +-30
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -100,35 +123,54 @@ def servo_centres():
     return out
 
 
-def make_base():
-    z_under = DECK_TOP - DECK_T
-    deck = rounded_rect(DECK_L, DECK_W, CORNER_R).extrude(DECK_T).translate([0, 0, z_under])
-    outer = rounded_rect(DECK_L, DECK_W, CORNER_R).extrude(z_under - WALL_BOTTOM)
-    inner = rounded_rect(DECK_L - 2 * END_T, DECK_W - 2 * WALL_T, max(CORNER_R - END_T, 0.5)) \
-        .extrude(z_under - WALL_BOTTOM + 2).translate([0, 0, -1])
-    skirt = (outer - inner).translate([0, 0, WALL_BOTTOM])
-    body = deck + skirt
+def grid_hole_ok(i, j):
+    """No holes where a nut could not go: over the servos and their gussets."""
+    return not (abs(j) == GRID_NY and abs(i) >= 4)
 
-    cuts = []
-    # front and rear walls sit higher than the side walls, corners stay full height
-    for sx in (1, -1):
-        x0, x1 = (DECK_L / 2 - END_T - 1, DECK_L / 2 + 1) if sx > 0 else (-DECK_L / 2 - 1, -DECK_L / 2 + END_T + 1)
-        cuts.append(box(x0, x1, -(DECK_W / 2 - 14), DECK_W / 2 - 14, WALL_BOTTOM - 1, END_BOTTOM))
-    # servo windows and screw pilot holes in the side walls
+
+def make_base():
+    outline = rounded_rect(DECK_L, DECK_W, CORNER_R)
+    deck = outline.extrude(DECK_T).translate([0, 0, DECK_UNDER])
+    rim = (outline.extrude(RIM_H) - rounded_rect(DECK_L - 2 * RIM_T, DECK_W - 2 * RIM_T, max(CORNER_R - RIM_T, 0.5))
+           .extrude(RIM_H + 2).translate([0, 0, -1])).translate([0, 0, DECK_UNDER - RIM_H])
+    adds, cuts = [deck, rim], []
+    half = WIN_L / 2 + LEG_W
     for case_x, _shaft_x, sy in servo_centres():
-        y0, y1 = (DECK_W / 2 - WALL_T - 1, DECK_W / 2 + 1) if sy > 0 else (-DECK_W / 2 - 1, -DECK_W / 2 + WALL_T + 1)
-        cuts.append(box(case_x - WIN_L / 2, case_x + WIN_L / 2, y0, y1, AXLE_Z - WIN_W / 2, AXLE_Z + WIN_W / 2))
+        ya, yb = sorted((sy * (DECK_W / 2 - LEG_T), sy * DECK_W / 2))
+        adds.append(box(case_x - half, case_x + half, ya, yb, LEG_BOTTOM, DECK_UNDER + 0.5))
+        y_in = sy * (DECK_W / 2 - LEG_T)
+        for side in (1, -1):                      # a gusset behind each leg, on the side away from the servo
+            xa, xb = sorted((case_x + side * (half - GUS_T), case_x + side * half))
+            pts = []
+            for x in (xa, xb):
+                pts += [(x, y_in + sy * 0.5, LEG_BOTTOM), (x, y_in + sy * 0.5, DECK_UNDER + 0.5),
+                        (x, y_in - sy * GUS_D, DECK_UNDER + 0.5), (x, y_in - sy * GUS_D, DECK_UNDER - 1.0)]
+            adds.append(Manifold.hull_points(pts))
+        # the gap the servo sits in is open at the bottom: nothing under the servo
+        cuts.append(box(case_x - WIN_L / 2, case_x + WIN_L / 2, ya - 1, yb + 1, LEG_BOTTOM - 1, DECK_UNDER))
         for dx in (-SERVO_SCREW_PITCH / 2, SERVO_SCREW_PITCH / 2):
-            cuts.append(cyl_y(case_x + dx, AXLE_Z, y0, y1, PILOT_D))
-    # M3 grid; the hole at the front middle is a triangle that points forward
+            cuts.append(cyl_y(case_x + dx, AXLE_Z, ya - 1, yb + 1, PILOT_D))
     for i in range(-GRID_NX, GRID_NX + 1):
         for j in range(-GRID_NY, GRID_NY + 1):
-            if i == GRID_NX and j == 0:
+            if (i == GRID_NX and j == 0) or not grid_hole_ok(i, j):
                 continue
-            cuts.append(cyl_z(i * GRID, j * GRID, z_under - 1, DECK_TOP + 1, GRID_D))
-    ax = GRID_NX * GRID
-    cuts.append(CrossSection([[(ax - 4, -4.5), (ax + 4, 0), (ax - 4, 4.5)]]).extrude(DECK_T + 2).translate([0, 0, z_under - 1]))
+            cuts.append(cyl_z(i * GRID, j * GRID, DECK_UNDER - 1, DECK_TOP + 1, GRID_D))
+    ax = GRID_NX * GRID                           # the hole at the front middle is a triangle that points forward
+    cuts.append(CrossSection([[(ax - 4, -4.5), (ax + 4, 0), (ax - 4, 4.5)]]).extrude(DECK_T + 2).translate([0, 0, DECK_UNDER - 1]))
+    body = union(adds) ^ outline.extrude(DECK_TOP + 2).translate([0, 0, -1])
     return body - union(cuts)
+
+
+def make_shelf():
+    plate = rounded_rect(SHELF_L, SHELF_W, 4.0).extrude(SHELF_T)
+    cuts = [cyl_z(i * GRID, j * GRID, -1, SHELF_T + 1, GRID_D)
+            for i in range(-SHELF_NX, SHELF_NX + 1) for j in range(-SHELF_NY, SHELF_NY + 1)]
+    return plate - union(cuts)
+
+
+def make_post(length):
+    r = POST_AF / math.sqrt(3.0)
+    return Manifold.cylinder(length, r, r, 6) - cyl_z(0, 0, -1, length + 1, POST_BORE)
 
 
 def cradle_profile():
@@ -137,7 +179,10 @@ def cradle_profile():
     rest_x = -5.0                                   # front face of the rest at the slot floor
     lip_x = rest_x + CR_SLOT                        # inner face of the lip
     back = CR_REST_T / math.cos(math.radians(CR_LEAN))
-    top_x = rest_x - (CR_REST_TOP - CR_FLOOR_Z) * t
+    top_z = CR_FLOOR_Z + CR_REST_LEN
+    top_x = rest_x - CR_REST_LEN * t
+    strut_z = CR_FLOOR_Z + CR_STRUT_UP
+    strut_x = rest_x - back - CR_STRUT_UP * t       # back face of the rest at that height
     polys = [
         [(CR_BASE_X0, 0), (CR_BASE_X1, 0), (CR_BASE_X1, CR_BASE_T), (CR_BASE_X0, CR_BASE_T)],            # base plate
         [(rest_x - back - 0.5, CR_BASE_T - 0.5), (lip_x + CR_LIP_T, CR_BASE_T - 0.5),
@@ -145,8 +190,8 @@ def cradle_profile():
         [(lip_x, CR_FLOOR_Z - 0.5), (lip_x + CR_LIP_T, CR_FLOOR_Z - 0.5),
          (lip_x + CR_LIP_T, CR_FLOOR_Z + CR_LIP_H), (lip_x, CR_FLOOR_Z + CR_LIP_H)],                     # lip
         [(rest_x - back, CR_FLOOR_Z - 0.5), (rest_x, CR_FLOOR_Z - 0.5),
-         (top_x, CR_REST_TOP), (top_x - back, CR_REST_TOP)],                                             # rest
-        [(-26.0, CR_BASE_T - 0.5), (-23.0, CR_BASE_T - 0.5), (-19.5, 56.0), (-22.5, 56.0)],              # strut
+         (top_x, top_z), (top_x - back, top_z)],                                                         # rest
+        [(-26.0, CR_BASE_T - 0.5), (-23.0, CR_BASE_T - 0.5), (strut_x + 2.4, strut_z), (strut_x - 0.6, strut_z)],  # strut
     ]
     tunnel = [(rest_x - 1.0, CR_BASE_T + 3.0), (lip_x, CR_BASE_T + 3.0), (lip_x, CR_FLOOR_Z - 3.0), (rest_x - 1.0, CR_FLOOR_Z - 3.0)]
     cs = CrossSection([polys[0]])
@@ -164,11 +209,11 @@ def make_cradle():
     for hx in CR_HOLES_X:
         for hy in CR_HOLES_Y:
             cuts.append(cyl_z(hx, hy, -1, CR_BASE_T + 1, GRID_D))
-    nz, nl, nd = CR_BAND_NOTCH
+    up, nl, nd = CR_BAND_NOTCH
     for sy in (1, -1):
         y0, y1 = (CR_W / 2 - nd, CR_W / 2 + 1) if sy > 0 else (-CR_W / 2 - 1, -CR_W / 2 + nd)
-        cx = rest_x - (nz - CR_FLOOR_Z) * t
-        cuts.append(box(cx - back - 2.9, cx + 3, y0, y1, nz, nz + nl))   # stops short of the strut
+        cx = rest_x - up * t
+        cuts.append(box(cx - back - 2.9, cx + 3, y0, y1, CR_FLOOR_Z + up, CR_FLOOR_Z + up + nl))   # stops short of the strut
     return solid - union(cuts)
 
 
@@ -203,7 +248,7 @@ def raster(scene, azim, elev, w, h, ss=2, bg=(1.0, 1.0, 1.0)):
         ln = np.linalg.norm(n, axis=1)
         keep = (ln > 1e-9) & (n[:, 2] > 0)
         t, n = t[keep], n[keep] / ln[keep][:, None]
-        shade = 0.32 + 0.68 * np.clip(n @ light, 0, 1)
+        shade = 0.32 + 0.68 * np.clip((n * light).sum(axis=1), 0, 1)
         tris.append(t); cols.append(np.outer(shade, np.array(col)))
     T, C = np.concatenate(tris), np.concatenate(cols)
     W, H = w * ss, h * ss
@@ -241,8 +286,9 @@ def raster(scene, azim, elev, w, h, ss=2, bg=(1.0, 1.0, 1.0)):
     return img.reshape(h, ss, w, ss, 3).mean(axis=(1, 3))
 
 
-def preview(base, cradle, base_print, cradle_print, path):
+def preview(parts, prints, path):
     from PIL import Image, ImageDraw
+    base, cradle, shelf, post20, post30 = parts
 
     def servo_and_wheel(case_x, shaft_x, sy):
         y_face = sy * DECK_W / 2
@@ -253,23 +299,37 @@ def preview(base, cradle, base_print, cradle_print, path):
         ya, yb = sorted((y_face + sy * 14.0, y_face + sy * (14.0 + WHEEL_W)))
         return case + tabs, cyl_y(shaft_x, AXLE_Z, ya, yb, WHEEL_D, 64)
 
-    cradle_x = 20.0
-    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([cradle_x + 6.0, 0, DECK_TOP + CR_FLOOR_Z])
+    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([CRADLE_X + 6.0, 0, DECK_TOP + CR_FLOOR_Z + 9.5 * math.sin(math.radians(CR_LEAN)) + 0.1])
     servos, wheels = [], []
     for c in servo_centres():
         sv, wh = servo_and_wheel(*c)
         servos.append(sv); wheels.append(wh)
+    # the stack: battery holder on the deck, board on shelf 1, an empty shelf 2 above it
+    z1 = DECK_TOP + POST_LENGTHS[0]
+    z2 = z1 + SHELF_T + POST_LENGTHS[1]
+    battery = box(STACK_X - 29, STACK_X + 29, -31, 31, DECK_TOP, DECK_TOP + 16)
+    board = box(STACK_X - 32.5, STACK_X + 32.5, -28, 28, z1 + SHELF_T + 3, z1 + SHELF_T + 4.6) \
+        + box(STACK_X - 26, STACK_X + 25, -10.5, 10.5, z1 + SHELF_T + 4.6, z1 + SHELF_T + 15)
+    posts = [post20.translate([STACK_X + sx * 40, sy * 30, DECK_TOP]) for sx in (1, -1) for sy in (1, -1)] \
+        + [post30.translate([STACK_X + sx * 40, sy * 20, z1 + SHELF_T]) for sx in (1, -1) for sy in (1, -1)]
+    shelves = shelf.translate([STACK_X, 0, z1]) + shelf.translate([STACK_X, 0, z2])
     green, orange, blue, black, grey = (0.22, 0.62, 0.50), (0.96, 0.66, 0.20), (0.30, 0.42, 0.85), (0.22, 0.22, 0.24), (0.72, 0.76, 0.82)
-    built = [(base, green), (cradle.translate([cradle_x, 0, DECK_TOP]), orange), (union(servos), blue), (union(wheels), black), (phone, grey)]
-    no_phone = built[:4]
+    teal, white, red, pcb = (0.35, 0.78, 0.74), (0.93, 0.93, 0.90), (0.85, 0.30, 0.25), (0.10, 0.42, 0.22)
+    chassis = [(base, green), (union(servos), blue), (union(wheels), black)]
+    stack = [(shelves, teal), (union(posts), white), (battery, red), (board, pcb)]
+    cradle_on = (cradle.translate([CRADLE_X, 0, DECK_TOP]), orange)
+    base_p, cradle_p, shelf_p, post20_p, post30_p = prints
     bed = [(box(-128, 128, -128, 128, -1.5, 0), (0.82, 0.82, 0.80)),
-           (base_print.translate([-45, 0, 0]), green), (cradle_print.translate([80, 0, 0]), orange)]
+           (base_p.translate([-45, 62, 0]), green), (cradle_p.translate([85, 62, 0]), orange),
+           (shelf_p.translate([-75, -62, 0]) + shelf_p.translate([25, -62, 0]), teal),
+           (union([post20_p.translate([95 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]
+                  + [post30_p.translate([95 + 14 * (k % 2), -55 + 14 * (k // 2), 0]) for k in range(4)]), white)]
     w, h = 900, 640
     views = [
-        ("Assembled, from the front left (grey slab = phone)", built, -55, 22),
-        ("Assembled, from the rear right, phone removed", no_phone, 125, 30),
-        ("Underside: servos and the bay for board and batteries", no_phone, -60, -38),
-        ("As it prints: base deck-down, cradle on its side (P1S bed)", bed, -60, 38),
+        ("Assembled, front left. Grey = phone, red = battery holder, dark green = board", chassis + stack + [cradle_on, (phone, grey)], -55, 22),
+        ("Assembled, rear right, phone removed: two shelves on posts behind the cradle", chassis + stack + [cradle_on], 125, 28),
+        ("Underside: open belly, nothing below the deck except the four servo brackets", chassis, -60, -38),
+        ("As it prints on the P1S bed: no supports", bed, -60, 38),
     ]
     sheet = Image.new("RGB", (2 * w, 2 * h), "white")
     for k, (title, scene, azim, elev) in enumerate(views):
@@ -281,17 +341,23 @@ def preview(base, cradle, base_print, cradle_print, path):
 
 
 def main():
-    base = make_base()
-    cradle = make_cradle()
-    # turn each part the way it prints: base deck-down, cradle on its side
+    base, cradle, shelf = make_base(), make_cradle(), make_shelf()
+    posts = [make_post(n) for n in POST_LENGTHS]
+    # turn each part the way it prints: base deck-down, cradle on its side, the rest as built
     base_print = base.rotate([180, 0, 0]).translate([0, 0, DECK_TOP])
     cradle_print = cradle.rotate([-90, 0, 0]).translate([0, 0, CR_W / 2])
-    for name, m in (("bot00_wheel_base_v1.stl", base_print), ("bot00_phone_cradle_v1.stl", cradle_print)):
+    out = [("bot00_wheel_base_%s.stl" % VER, base_print), ("bot00_phone_cradle_%s.stl" % VER, cradle_print),
+           ("bot00_shelf_%s.stl" % VER, shelf)]
+    out += [("bot00_post_%dmm_%s.stl" % (n, VER), p) for n, p in zip(POST_LENGTHS, posts)]
+    for name, m in out:
         tm = to_trimesh(m)
         report(name, m, tm)
         tm.export(os.path.join(HERE, name))
+    print("belly %.1f mm, rim %.1f mm, servo brackets %.1f mm, deck top %.1f mm above the floor" % (
+        DECK_UNDER, DECK_UNDER - RIM_H, LEG_BOTTOM, DECK_TOP))
     if "--preview" in sys.argv:
-        preview(base, cradle, base_print, cradle_print, os.path.join(HERE, "preview_v1.png"))
+        preview((base, cradle, shelf, posts[0], posts[1]), (base_print, cradle_print, shelf, posts[0], posts[1]),
+                os.path.join(HERE, "preview_%s.png" % VER))
 
 
 if __name__ == "__main__":
