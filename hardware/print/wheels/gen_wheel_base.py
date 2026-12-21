@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""bot00 wheeled base, v2: four FS90R continuous servos, open belly, shelves, phone cradle.
+"""bot00 wheeled base, v3: four FS90R continuous servos, open belly, LEGO-compatible top, shelves, phone cradle.
 
 Writes the printable STL files next to this script (and, with --preview, a picture):
 
-    bot00_wheel_base_v2.stl     the base, already turned deck-down for printing
-    bot00_phone_cradle_v2.stl   the phone cradle, already laid on its side for printing
-    bot00_shelf_v2.stl          one shelf plate (print as many as you want levels)
-    bot00_post_20mm_v2.stl      spacer post, 20 mm (print 4 per level)
-    bot00_post_30mm_v2.stl      spacer post, 30 mm
+    bot00_wheel_base_v3.stl     the base, already turned deck-down for printing
+    bot00_stud_plate_v3.stl     LEGO-compatible top plate, studs up, screws or glues onto the deck
+    bot00_phone_cradle_v3.stl   the phone cradle, already laid on its side for printing
+    bot00_shelf_v3.stl          one shelf plate (print as many as you want levels)
+    bot00_post_20mm_v3.stl      spacer post, 20 mm (print 4 per level)
+    bot00_post_30mm_v3.stl      spacer post, 30 mm
+    bot00_lego_fit_test_*.stl   two small strips that find the stud and socket size your printer needs
 
 Needs:  pip install manifold3d trimesh numpy        (pillow too for --preview)
 Run:    python gen_wheel_base.py [--preview]
@@ -24,7 +26,7 @@ import trimesh
 from manifold3d import CrossSection, JoinType, Manifold, OpType
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER = "v2"
+VER = "v3"
 
 # ---- parts you bolt on ----------------------------------------------------------------
 WHEEL_D = 60.0        # FS90R wheel, 60 x 8 mm
@@ -39,7 +41,7 @@ PILOT_D = 1.6         # pilot hole for the small self-tapping screws that come w
 
 # ---- the base -------------------------------------------------------------------------
 DECK_L = 160.0        # along x
-DECK_W = 110.0        # along y
+DECK_W = 112.0        # along y: 14 studs (the length is 20 studs)
 DECK_T = 3.0
 CORNER_R = 6.0
 WHEELBASE = 120.0     # front axle to rear axle
@@ -54,28 +56,39 @@ LEG_W = 8.1           # width of each leg beside the servo
 LEG_BOTTOM = AXLE_Z - SERVO_W / 2 + 0.25              # 24: just above the servo's underside
 GUS_T = 3.5           # gusset behind each leg
 GUS_D = 10.0
-GRID = 10.0           # M3 hole grid
+GRID = 8.0            # M3 hole grid: the LEGO pitch, so every hole falls between four studs
 GRID_D = 3.4
-GRID_NX = 7           # holes from -70 to +70 along x
-GRID_NY = 4           # holes from -40 to +40 along y
+GRID_NX = 9           # holes from -72 to +72 along x
+GRID_NY = 6           # holes from -48 to +48 along y
 
 # ---- shelves and posts ----------------------------------------------------------------
-SHELF_L = 90.0        # along x
-SHELF_W = 70.0        # along y
+SHELF_L = 88.0        # along x
+SHELF_W = 72.0        # along y
 SHELF_T = 2.4
-SHELF_NX = 4          # holes from -40 to +40
-SHELF_NY = 3          # holes from -30 to +30
+SHELF_NX = 5          # holes from -40 to +40
+SHELF_NY = 4          # holes from -32 to +32
 POST_AF = 8.0         # hex post, across the flats
 POST_BORE = 2.8       # an M3 screw cuts its own thread in this
 POST_LENGTHS = (20.0, 30.0)
 
+# ---- LEGO-compatible top plate and fit test ---------------------------------------------
+STUD_PITCH = 8.0
+STUD_H = 1.7
+STUD_D = 4.8          # set this from the fit test: the stud section a real brick grips best
+SOCKET_D = 5.0        # set this from the fit test: the socket section that grips real studs best
+PLATE_T = 2.0         # thickness of the stud plate under the studs
+FIT_STUD_D = (4.7, 4.8, 4.9, 5.0)     # sections marked with 1, 2, 3, 4 notches
+FIT_SOCKET_D = (4.8, 4.9, 5.0, 5.1)   # same marking
+FIT_SOCKET_DEPTH = 1.9
+FIT_PER = (3, 2)                      # studs per section: along the strip, across it
+
 # ---- the phone cradle -----------------------------------------------------------------
-CR_W = 90.0           # width (the phone may be wider: the slot is open at both ends)
-CR_BASE_T = 3.0
-CR_BASE_X0, CR_BASE_X1 = -35.0, 26.0
-CR_HOLES_X = (-30.0, 20.0)       # on the 10 mm grid
-CR_HOLES_Y = (-30.0, 30.0)
-CR_FLOOR_Z = 23.0     # the phone's bottom edge sits here: above the wheel tops
+CR_W = 96.0           # width: 12 studs (the phone may be wider: the slot is open at both ends)
+CR_BASE_T = 4.0       # thick enough for stud sockets underneath
+CR_BASE_X0, CR_BASE_X1 = -40.0, 24.0    # 8 studs long
+CR_HOLES_X = (-32.0, 16.0)       # on the 8 mm grid once the cradle is at CRADLE_X
+CR_HOLES_Y = (-32.0, 32.0)
+CR_FLOOR_Z = 21.0     # the phone's bottom edge sits here: above the wheel tops
 CR_SLOT = 13.5        # room for a phone in its case
 CR_LIP_H = 6.0
 CR_LIP_T = 3.0
@@ -86,8 +99,8 @@ CR_STRUT_UP = 39.0    # the strut meets the rest this far above the slot floor
 CR_BAND_NOTCH = (23.0, 8.0, 3.0)  # height above the slot floor, length, depth: for a rubber band
 
 # ---- where things go on the deck (used by the picture and the notes) -------------------
-CRADLE_X = 50.0       # cradle origin: its screws land on x = 20 and x = 70
-STACK_X = -30.0       # middle of the shelf stack: posts on x = -70 and x = 10, y = +-30
+CRADLE_X = 56.0       # cradle origin: its base covers x = 16 to 80, its screws land on x = 24 and x = 72
+STACK_X = -32.0       # middle of the shelf stack: posts on x = -72 and x = 8, y = +-32
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -125,7 +138,18 @@ def servo_centres():
 
 def grid_hole_ok(i, j):
     """No holes where a nut could not go: over the servos and their gussets."""
-    return not (abs(j) == GRID_NY and abs(i) >= 4)
+    return not (abs(j) >= 5 and abs(i) >= 4)
+
+
+def front_mark(z0, z1):
+    ax = GRID_NX * GRID + 2.0                     # a triangle hole at the front middle, pointing forward
+    return CrossSection([[(ax - 4, -4.5), (ax + 4, 0), (ax - 4, 4.5)]]).extrude(z1 - z0).translate([0, 0, z0])
+
+
+def grid_holes(z0, z1):
+    return [cyl_z(i * GRID, j * GRID, z0, z1, GRID_D)
+            for i in range(-GRID_NX, GRID_NX + 1) for j in range(-GRID_NY, GRID_NY + 1)
+            if grid_hole_ok(i, j) and not (i == GRID_NX and j == 0)]
 
 
 def make_base():
@@ -150,15 +174,23 @@ def make_base():
         cuts.append(box(case_x - WIN_L / 2, case_x + WIN_L / 2, ya - 1, yb + 1, LEG_BOTTOM - 1, DECK_UNDER))
         for dx in (-SERVO_SCREW_PITCH / 2, SERVO_SCREW_PITCH / 2):
             cuts.append(cyl_y(case_x + dx, AXLE_Z, ya - 1, yb + 1, PILOT_D))
-    for i in range(-GRID_NX, GRID_NX + 1):
-        for j in range(-GRID_NY, GRID_NY + 1):
-            if (i == GRID_NX and j == 0) or not grid_hole_ok(i, j):
-                continue
-            cuts.append(cyl_z(i * GRID, j * GRID, DECK_UNDER - 1, DECK_TOP + 1, GRID_D))
-    ax = GRID_NX * GRID                           # the hole at the front middle is a triangle that points forward
-    cuts.append(CrossSection([[(ax - 4, -4.5), (ax + 4, 0), (ax - 4, 4.5)]]).extrude(DECK_T + 2).translate([0, 0, DECK_UNDER - 1]))
+    cuts += grid_holes(DECK_UNDER - 1, DECK_TOP + 1)
+    cuts.append(front_mark(DECK_UNDER - 1, DECK_TOP + 1))
     body = union(adds) ^ outline.extrude(DECK_TOP + 2).translate([0, 0, -1])
     return body - union(cuts)
+
+
+def stud_spots(lx, ly):
+    return [(-lx / 2 + STUD_PITCH * (i + 0.5), -ly / 2 + STUD_PITCH * (j + 0.5))
+            for i in range(int(round(lx / STUD_PITCH))) for j in range(int(round(ly / STUD_PITCH)))]
+
+
+def make_stud_plate():
+    """LEGO-compatible top for the deck, bottom at z = 0. Same holes as the deck, so anything can still be bolted through."""
+    plate = rounded_rect(DECK_L, DECK_W, CORNER_R).extrude(PLATE_T)
+    studs = [cyl_z(x, y, PLATE_T - 0.1, PLATE_T + STUD_H, STUD_D, 48) for x, y in stud_spots(DECK_L, DECK_W)
+             if not (x > DECK_L / 2 - STUD_PITCH and abs(y) < STUD_PITCH)]      # the two front middle studs make room for the mark
+    return plate + union(studs) - union(grid_holes(-1, PLATE_T + 1) + [front_mark(-1, PLATE_T + 1)])
 
 
 def make_shelf():
@@ -171,6 +203,34 @@ def make_shelf():
 def make_post(length):
     r = POST_AF / math.sqrt(3.0)
     return Manifold.cylinder(length, r, r, 6) - cyl_z(0, 0, -1, length + 1, POST_BORE)
+
+
+def _fit_strip(thick):
+    nx, ny = FIT_PER
+    n = len(FIT_STUD_D)
+    lx, ly = STUD_PITCH * nx * n, STUD_PITCH * ny
+    strip = box(-lx / 2, lx / 2, -ly / 2, ly / 2, 0, thick)
+    notches, spots = [], []
+    for k in range(n):
+        x0 = -lx / 2 + k * STUD_PITCH * nx
+        for m in range(k + 1):                    # k + 1 notches name the section
+            notches.append(box(x0 + 3.2 + 4.0 * m, x0 + 4.8 + 4.0 * m, ly / 2 - 1.0, ly / 2 + 1, -1, thick + 1))
+        for i in range(nx):
+            for j in range(ny):
+                spots.append((k, x0 + STUD_PITCH * (i + 0.5), -ly / 2 + STUD_PITCH * (j + 0.5)))
+    return strip - union(notches), spots
+
+
+def make_fit_studs():
+    """Strip of studs in four sizes: press a real LEGO brick on each section."""
+    strip, spots = _fit_strip(2.0)
+    return strip + union([cyl_z(x, y, 1.9, 2.0 + STUD_H, FIT_STUD_D[k], 48) for k, x, y in spots])
+
+
+def make_fit_sockets():
+    """Strip of round sockets in four sizes: press each section onto the studs of a real LEGO plate."""
+    strip, spots = _fit_strip(3.2)
+    return strip - union([cyl_z(x, y, 3.2 - FIT_SOCKET_DEPTH, 4.2, FIT_SOCKET_D[k], 48) for k, x, y in spots])
 
 
 def cradle_profile():
@@ -209,6 +269,8 @@ def make_cradle():
     for hx in CR_HOLES_X:
         for hy in CR_HOLES_Y:
             cuts.append(cyl_z(hx, hy, -1, CR_BASE_T + 1, GRID_D))
+    for x, y in stud_spots(CR_BASE_X1 - CR_BASE_X0, CR_W):      # sockets so the base sits down over the studs
+        cuts.append(cyl_z(x + (CR_BASE_X0 + CR_BASE_X1) / 2, y, -1, FIT_SOCKET_DEPTH, SOCKET_D, 32))
     up, nl, nd = CR_BAND_NOTCH
     for sy in (1, -1):
         y0, y1 = (CR_W / 2 - nd, CR_W / 2 + 1) if sy > 0 else (-CR_W / 2 - 1, -CR_W / 2 + nd)
@@ -288,7 +350,9 @@ def raster(scene, azim, elev, w, h, ss=2, bg=(1.0, 1.0, 1.0)):
 
 def preview(parts, prints, path):
     from PIL import Image, ImageDraw
-    base, cradle, shelf, post20, post30 = parts
+    base, cradle, shelf, post20, post30, plate = parts
+    top = DECK_TOP + PLATE_T                      # things with sockets sit here; flat things sit on the stud tops
+    on_studs = top + STUD_H
 
     def servo_and_wheel(case_x, shaft_x, sy):
         y_face = sy * DECK_W / 2
@@ -299,37 +363,41 @@ def preview(parts, prints, path):
         ya, yb = sorted((y_face + sy * 14.0, y_face + sy * (14.0 + WHEEL_W)))
         return case + tabs, cyl_y(shaft_x, AXLE_Z, ya, yb, WHEEL_D, 64)
 
-    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([CRADLE_X + 6.0, 0, DECK_TOP + CR_FLOOR_Z + 9.5 * math.sin(math.radians(CR_LEAN)) + 0.1])
+    phone = box(-9.5, 0, -37.5, 37.5, 0, 150).rotate([0, -CR_LEAN, 0]).translate([CRADLE_X + 6.0, 0, top + CR_FLOOR_Z + 9.5 * math.sin(math.radians(CR_LEAN)) + 0.1])
     servos, wheels = [], []
     for c in servo_centres():
         sv, wh = servo_and_wheel(*c)
         servos.append(sv); wheels.append(wh)
     # the stack: battery holder on the deck, board on shelf 1, an empty shelf 2 above it
-    z1 = DECK_TOP + POST_LENGTHS[0]
+    z1 = on_studs + POST_LENGTHS[0]
     z2 = z1 + SHELF_T + POST_LENGTHS[1]
-    battery = box(STACK_X - 29, STACK_X + 29, -31, 31, DECK_TOP, DECK_TOP + 16)
+    battery = box(STACK_X - 29, STACK_X + 29, -31, 31, on_studs, on_studs + 16)
     board = box(STACK_X - 32.5, STACK_X + 32.5, -28, 28, z1 + SHELF_T + 3, z1 + SHELF_T + 4.6) \
         + box(STACK_X - 26, STACK_X + 25, -10.5, 10.5, z1 + SHELF_T + 4.6, z1 + SHELF_T + 15)
-    posts = [post20.translate([STACK_X + sx * 40, sy * 30, DECK_TOP]) for sx in (1, -1) for sy in (1, -1)] \
-        + [post30.translate([STACK_X + sx * 40, sy * 20, z1 + SHELF_T]) for sx in (1, -1) for sy in (1, -1)]
+    posts = [post20.translate([STACK_X + sx * 40, sy * 32, on_studs]) for sx in (1, -1) for sy in (1, -1)] \
+        + [post30.translate([STACK_X + sx * 40, sy * 24, z1 + SHELF_T]) for sx in (1, -1) for sy in (1, -1)]
     shelves = shelf.translate([STACK_X, 0, z1]) + shelf.translate([STACK_X, 0, z2])
     green, orange, blue, black, grey = (0.22, 0.62, 0.50), (0.96, 0.66, 0.20), (0.30, 0.42, 0.85), (0.22, 0.22, 0.24), (0.72, 0.76, 0.82)
     teal, white, red, pcb = (0.35, 0.78, 0.74), (0.93, 0.93, 0.90), (0.85, 0.30, 0.25), (0.10, 0.42, 0.22)
+    yellow = (0.98, 0.84, 0.25)
     chassis = [(base, green), (union(servos), blue), (union(wheels), black)]
+    plate_on = (plate.translate([0, 0, DECK_TOP]), yellow)
     stack = [(shelves, teal), (union(posts), white), (battery, red), (board, pcb)]
-    cradle_on = (cradle.translate([CRADLE_X, 0, DECK_TOP]), orange)
-    base_p, cradle_p, shelf_p, post20_p, post30_p = prints
-    bed = [(box(-128, 128, -128, 128, -1.5, 0), (0.82, 0.82, 0.80)),
-           (base_p.translate([-45, 62, 0]), green), (cradle_p.translate([85, 62, 0]), orange),
-           (shelf_p.translate([-75, -62, 0]) + shelf_p.translate([25, -62, 0]), teal),
-           (union([post20_p.translate([95 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]
-                  + [post30_p.translate([95 + 14 * (k % 2), -55 + 14 * (k // 2), 0]) for k in range(4)]), white)]
+    cradle_on = (cradle.translate([CRADLE_X, 0, top]), orange)
+    base_p, cradle_p, shelf_p, post20_p, post30_p, plate_p = prints
+    bx = 270.0                                    # second bed, drawn beside the first
+    bed = [(box(-128, 128, -128, 128, -1.5, 0) + box(bx - 128, bx + 128, -128, 128, -1.5, 0), (0.82, 0.82, 0.80)),
+           (base_p.translate([-40, 64, 0]), green), (cradle_p.translate([-80, -62, 0]), orange),
+           (union([post20_p.translate([0 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]
+                  + [post30_p.translate([40 + 14 * (k % 2), -90 + 14 * (k // 2), 0]) for k in range(4)]), white),
+           (plate_p.translate([bx - 40, 64, 0]), yellow),
+           (shelf_p.translate([bx - 76, -70, 0]) + shelf_p.translate([bx + 20, -70, 0]), teal)]
     w, h = 900, 640
     views = [
-        ("Assembled, front left. Grey = phone, red = battery holder, dark green = board", chassis + stack + [cradle_on, (phone, grey)], -55, 22),
-        ("Assembled, rear right, phone removed: two shelves on posts behind the cradle", chassis + stack + [cradle_on], 125, 28),
-        ("Underside: open belly, nothing below the deck except the four servo brackets", chassis, -60, -38),
-        ("As it prints on the P1S bed: no supports", bed, -60, 38),
+        ("Assembled, front left. Yellow = stud plate, grey = phone, red = battery holder", chassis + [plate_on] + stack + [cradle_on, (phone, grey)], -55, 22),
+        ("Assembled, rear right, phone removed: two shelves on posts behind the cradle", chassis + [plate_on] + stack + [cradle_on], 125, 28),
+        ("Bare platform with the stud plate on: build on it with LEGO, or bolt through the holes", chassis + [plate_on], -50, 40),
+        ("As it prints, on two P1S beds: no supports", bed, -62, 40),
     ]
     sheet = Image.new("RGB", (2 * w, 2 * h), "white")
     for k, (title, scene, azim, elev) in enumerate(views):
@@ -341,14 +409,16 @@ def preview(parts, prints, path):
 
 
 def main():
-    base, cradle, shelf = make_base(), make_cradle(), make_shelf()
+    base, cradle, shelf, plate = make_base(), make_cradle(), make_shelf(), make_stud_plate()
     posts = [make_post(n) for n in POST_LENGTHS]
     # turn each part the way it prints: base deck-down, cradle on its side, the rest as built
     base_print = base.rotate([180, 0, 0]).translate([0, 0, DECK_TOP])
     cradle_print = cradle.rotate([-90, 0, 0]).translate([0, 0, CR_W / 2])
-    out = [("bot00_wheel_base_%s.stl" % VER, base_print), ("bot00_phone_cradle_%s.stl" % VER, cradle_print),
-           ("bot00_shelf_%s.stl" % VER, shelf)]
+    out = [("bot00_wheel_base_%s.stl" % VER, base_print), ("bot00_stud_plate_%s.stl" % VER, plate),
+           ("bot00_phone_cradle_%s.stl" % VER, cradle_print), ("bot00_shelf_%s.stl" % VER, shelf)]
     out += [("bot00_post_%dmm_%s.stl" % (n, VER), p) for n, p in zip(POST_LENGTHS, posts)]
+    fit_studs, fit_sockets = make_fit_studs(), make_fit_sockets()
+    out += [("bot00_lego_fit_test_studs.stl", fit_studs), ("bot00_lego_fit_test_sockets.stl", fit_sockets)]
     for name, m in out:
         tm = to_trimesh(m)
         report(name, m, tm)
@@ -356,7 +426,12 @@ def main():
     print("belly %.1f mm, rim %.1f mm, servo brackets %.1f mm, deck top %.1f mm above the floor" % (
         DECK_UNDER, DECK_UNDER - RIM_H, LEG_BOTTOM, DECK_TOP))
     if "--preview" in sys.argv:
-        preview((base, cradle, shelf, posts[0], posts[1]), (base_print, cradle_print, shelf, posts[0], posts[1]),
+        from PIL import Image, ImageDraw
+        scene = [(fit_studs.translate([0, 14, 0]), (0.22, 0.62, 0.50)), (fit_sockets.translate([0, -14, 0]), (0.96, 0.66, 0.20))]
+        pic = Image.fromarray((np.clip(raster(scene, -72, 42, 1100, 420), 0, 1) * 255).astype(np.uint8))
+        ImageDraw.Draw(pic).text((14, 10), "LEGO fit test: studs (green) and sockets (orange). Notches on the edge count the section: 1 to 4", fill=(20, 20, 20))
+        pic.save(os.path.join(HERE, "preview_fit_test.png"))
+        preview((base, cradle, shelf, posts[0], posts[1], plate), (base_print, cradle_print, shelf, posts[0], posts[1], plate),
                 os.path.join(HERE, "preview_%s.png" % VER))
 
 
