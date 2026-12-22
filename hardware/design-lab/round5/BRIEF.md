@@ -60,4 +60,4 @@ One corner each, so that the three stay different:
 - **Team B: the used future.** Star Wars' workshop side: hull panels, recesses, exposed mechanism, faded colour blocks. Detail is dense in few places, calm elsewhere, and every line is a real joint, vent, hatch or fastener.
 - **Team C: the monolith.** The phone is a black slab that stands up by itself. Black on black, graphite, one thin line of light.
 
-Take atmosphere, colour, proportion and light. Do not copy any ship, droid, character, helmet, emblem or name; this is a public project. Any glow must be able to go dark while hiding. In the pictures a glowing part is `p.add(..., glow=True)` if `Pose.add` allows it, or as `Pose.phone` does it.
+Take atmosphere, colour, proportion and light. Do not copy any ship, droid, character, helmet, emblem or name; this is a public project. Any glow must be able to go dark while hiding. In the pictures a glowing part is `p.add(..., glow=True)`.

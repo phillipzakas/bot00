@@ -73,10 +73,10 @@ class Pose:
     def __init__(self):
         self.parts, self.contacts, self.places = [], [], []
 
-    def add(self, name, solid, color, grams=None):
-        """grams=None means printed in PETG: the weight then comes from the volume."""
+    def add(self, name, solid, color, grams=None, glow=False):
+        """grams=None means printed in PETG: the weight then comes from the volume. glow=True: the part shines in its own colour."""
         g = solid.volume() / 1000.0 * kit.PETG * kit.FILL if grams is None else float(grams)
-        self.parts.append(dict(name=name, solid=solid, color=rgb(color), grams=g, printed=grams is None, real=True))
+        self.parts.append(dict(name=name, solid=solid, color=rgb(color), grams=g, printed=grams is None, real=True, glow=glow))
 
     def phone(self, place, sideways=False, gaze=(0.0, 0.0), blink=0.0, eye="#ffffff", spec=kit.PHONE_17PM, mood="open", big=1.0):
         """The owner's phone. place(solid) moves it from its own axes (back on x = 0, screen toward +x, bottom edge on
