@@ -19,7 +19,7 @@ Besides what sketch.py needs, concept.py must say:
 The robot's own camera, or a mirror: EXTRA_EYES = lambda **joints: {"cam": (point, direction, half_angle)}
 with point in mm and direction in robot axes, and use that name in LOOKS_WITH.
 
-Everything here is geometry and hand formulas. Assumed: camera places and viewing angles (typical), door 4 N, grip 0.7.
+Everything here is geometry and hand formulas. Assumed: camera places and viewing angles (typical), grip 0.7. Door 4 N: accepted by the owner.
 """
 import json
 import math

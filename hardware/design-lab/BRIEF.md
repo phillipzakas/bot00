@@ -48,7 +48,7 @@ How it moves (tracks, wheels of any number and size, rings, legs, anything), its
 - **Small servos** for the camera and other moves: up to six, SG90 or MG90S class (about 1.8 kg cm, 180 degrees). Trust any motor or servo to 40% of its stall torque.
 - **Sensors and voice on board.** Expect to need a motion sensor, one or more distance sensors facing forward and down (stairs), and a small loudspeaker with amplifier for its whistle and noises. Cheap common parts are fine: bearings, O-rings, springs, rod, a small LED light.
 - **Cost.** List everything to buy with rough prices, camera and motors included, about $80 in all at most. Say which prices are guesses.
-- **A light robot pushes weakly.** With grip 0.7, pushing 4 N needs about 580 g on driven wheels. Solve this honestly: grippier tyres, weight that does another job, pushing at the door's free edge.
+- **The door needs 4 N of push** (figure accepted by the owner). A light robot pushes weakly: with grip 0.7, 4 N needs about 580 g on driven wheels. Solve this honestly: grippier tyres, weight that does another job, pushing at the door's free edge.
 - **Making it.** Bambu P1S (250 mm usable), PETG, and TPU for tyres, tracks and bumpers. No supports. A clear way to wire it and to change the battery.
 - **Growing.** Some LEGO studs (sizes in `kit.py`; printed sockets do not work), and a place for one or two later sensors. A Raspberry Pi 5 is no longer expected on board. The hunt comes first: do not grow the robot to make room.
 - **Safe to touch.** No sharp tips, no finger traps, nothing small that comes off, and it cannot hurt a pet or tip itself down on someone's fingers.

@@ -43,7 +43,7 @@ Puts the sketch in a small house and measures, from its geometry:
 
 It also draws the scenes, and what the robot's own camera sees in them.
 
-**Limits.** Camera viewing angles are typical values, not measured. 4 N for a door is an assumption: no source was found for household doors, and yours may need more. Speeds and pushing force are hand formulas. Noise is not measured.
+**Limits.** Camera viewing angles are typical values, not measured. 4 N for a door is the owner's accepted figure, not a measurement. Speeds and pushing force are hand formulas. Noise is not measured.
 
 ## Experts
 
