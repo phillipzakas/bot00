@@ -34,7 +34,7 @@ Every robot now plays both roles. The teams stay apart by what they start from:
 Puts the sketch in a small house and measures, from its geometry:
 
 - **Hide:** the lowest gap it can get under and the narrowest it can back into.
-- **Look under:** standing 400 mm outside a bed with a 100 mm gap (the owner's figure), how much of the floor under the bed its cameras can see past its own body and the bed frame.
+- **Look under:** standing 400 mm outside a bed with a 125 mm gap (the owner's figure), how much of the floor under the bed its cameras can see past its own body and the bed frame.
 - **Peek:** when its camera just clears a door edge, how much of the robot sticks out for the other player to see.
 - **Look over:** how high its camera gets.
 - **Push:** how hard it can push a door without slipping, stalling or tipping, against 4 N.

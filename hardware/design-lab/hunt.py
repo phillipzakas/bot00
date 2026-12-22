@@ -35,7 +35,7 @@ import kit
 import sketch
 from kit import box
 
-GAP, OUT, DEEP = 100.0, 400.0, 1400.0        # bed: height of the gap (the owner's figure), how far outside the robot's front stands, depth
+GAP, OUT, DEEP = 125.0, 400.0, 1400.0        # bed: height of the gap (the owner's figure), how far outside the robot's front stands, depth
 DOOR_N, GRIP, TRUST = 4.0, 0.7, 0.40          # force to move an ajar door, tyre grip on wood, usable share of stall torque
 HALF = dict(selfie=35.0, rear=50.0)           # half viewing angle in degrees (rear = the ultra-wide lens)
 WOOD, WALL, CLOTH = (0.72, 0.56, 0.40), (0.88, 0.87, 0.84), (0.45, 0.52, 0.62)
@@ -225,7 +225,7 @@ def draw(c, m, folder):
     # 1 hiding under a bed drawn at the lowest standard gap it fits
     s = robot(c, P["hide"])
     lo, hi = sketch.bounds(s)
-    gap = next((g for g in (100, 120, 150, 180, 220, 260, 320) if g >= m["hide"]["gets_under_mm"]), 400)
+    gap = next((g for g in (100, 125, 150, 180, 220, 260, 320) if g >= m["hide"]["gets_under_mm"]), 400)
     roof = [(box(lo[0] - 260, hi[0] + 60, lo[1] - 350, hi[1] + 350, gap, gap + 50), WOOD, False), (box(hi[0] + 0, hi[0] + 50, lo[1] - 340, lo[1] - 290, 0, gap), WOOD, False),
             (box(hi[0] + 0, hi[0] + 50, hi[1] + 290, hi[1] + 340, 0, gap), WOOD, False)]
     put(sketch.render(s + roof, -32, 9, w, h, margin=1.0), 0, "Hiding: gets under %d mm (this gap is %d mm)" % (m["hide"]["gets_under_mm"], gap))
