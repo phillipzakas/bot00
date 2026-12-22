@@ -20,6 +20,7 @@ A concept is one file, concept.py:
 
     SHOTS = [("Resting", {}), ("Looking up", dict(lift=30)), ...]     # 3 to 5; the first is the main picture
     CLIP = [(0.0, {}), (1.0, dict(lift=30)), (2.0, dict(lift=30, x=80)), ...]   # seconds, joints (up to about 6 s)
+    LOOK = "cozy"         # optional: warm floor and light
     VIEW = (-50, 16)      # optional: where the camera stands for the main picture (angle round, angle up)
     SCENE = [(solid, "#hex"), ...]     # optional: things in the clip and the shots, such as a ramp or a ball
 
@@ -77,22 +78,26 @@ class Pose:
         g = solid.volume() / 1000.0 * kit.PETG * kit.FILL if grams is None else float(grams)
         self.parts.append(dict(name=name, solid=solid, color=rgb(color), grams=g, printed=grams is None, real=True))
 
-    def phone(self, place, sideways=False, gaze=(0.0, 0.0), blink=0.0, eye="#ffffff", spec=kit.PHONE_17PM):
+    def phone(self, place, sideways=False, gaze=(0.0, 0.0), blink=0.0, eye="#ffffff", spec=kit.PHONE_17PM, mood="open", big=1.0):
         """The owner's phone. place(solid) moves it from its own axes (back on x = 0, screen toward +x, bottom edge on
         z = 0, camera end up) to where it sits. The eyes stay level when sideways=True. gaze: -1 to 1, toward the
-        robot's left and up."""
+        robot's left and up. mood: open, happy (arcs), sleepy (half shut), curious (one eye larger), wide. big: 1.5 suits a sideways phone."""
         t, h = spec["t"], spec["h"]
         body = kit.phone_solid(spec, rounded=True)
         screen = kit.rounded_rect(spec["w"] - 5, h - 5, 10).extrude(0.4).rotate([90, 0, 90]).translate([t, 0, h / 2])
-        ew, eh = 17.0, max(23.0 * (1 - blink), 2.0)
+        ew, eh = 17.0 * big, max(23.0 * big * (1 - blink) * dict(sleepy=0.42, wide=1.12).get(mood, 1.0), 2.0)
         eyes = []
         c0 = kit._centroid(place(box(-1, 1, -1, 1, -1, 1)))
         dy, dz = (np.array(kit._centroid(place(m))) - c0 for m in (box(-1, 1, 99, 101, -1, 1), box(-1, 1, -1, 1, 99, 101)))
         side = (1 if dz[1] > 0 else -1) if sideways else (1 if dy[1] >= 0 else -1)       # which way the robot's left is, on the phone
         rise = (1 if dy[2] > 0 else -1) if sideways else 1
         for s in (-1, 1):
-            e = kit.rounded_rect(ew, eh, min(ew, eh) / 2 - 0.01).extrude(0.5)
-            u, v = s * 22 + side * gaze[0] * 14, rise * gaze[1] * 12
+            k = 1.22 if mood == "curious" and s == side else 1.0
+            e = kit.rounded_rect(ew * k, eh * k, min(ew, eh) * k / 2 - 0.01)
+            if mood == "happy" and blink < 0.5:                  # a smile lifts the lower lid: the eye becomes an arc
+                e = (e - e.translate([0, (rise if sideways else -1) * eh * k * 0.42]))
+            e = e.extrude(0.5)
+            u, v = s * 22 * big + side * gaze[0] * 14, rise * gaze[1] * 12
             if sideways:
                 eyes.append(e.rotate([0, 0, 90]).rotate([90, 0, 90]).translate([t + 0.3, v, h / 2 + u]))
             else:
@@ -152,7 +157,21 @@ def measure(pose, heavy=True):
 
 
 # ---- pictures ------------------------------------------------------------------------------------
+LOOK = {"now": "plain"}          # "cozy": a warm floor and afternoon light; a concept asks for it with LOOK = "cozy"
+
+
 def _xml(scene, w, h, floor=True, flat=False):
+    xml = _plain_xml(scene, w, h, floor, flat)
+    if LOOK["now"] == "cozy" and not flat:
+        for a, b in (('rgb1="0.86 0.85 0.83" rgb2="0.86 0.85 0.83"', 'rgb1="0.97 0.90 0.80" rgb2="0.97 0.90 0.80"'), ('haze="0.86 0.85 0.83 1"', 'haze="0.97 0.90 0.80 1"'),
+                     ('name="floor" rgba="0.80 0.79 0.77 1"', 'name="floor" rgba="0.72 0.62 0.51 1"'), ('ambient="0.34 0.34 0.36"', 'ambient="0.44 0.41 0.38"'),
+                     ('diffuse="0.58 0.56 0.53"', 'diffuse="0.66 0.58 0.47"'), ('diffuse="0.16 0.17 0.2"', 'diffuse="0.20 0.19 0.20"')):
+            assert a in xml, a
+            xml = xml.replace(a, b)
+    return xml
+
+
+def _plain_xml(scene, w, h, floor=True, flat=False):
     meshes, geoms = [], []
     for i, (s, col, glow) in enumerate(scene):
         me = s.to_mesh()
@@ -221,6 +240,7 @@ def load(folder):
     spec = importlib.util.spec_from_file_location("concept_" + os.path.basename(os.path.abspath(folder)), os.path.join(folder, "concept.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    LOOK["now"] = getattr(mod, "LOOK", "plain")
     return mod
 
 

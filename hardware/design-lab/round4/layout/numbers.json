@@ -1,0 +1,265 @@
+{
+ "Awake: phone up, wide side to the front": {
+  "grams": 913,
+  "balance_mm": [
+   7.2,
+   -4.1,
+   53.1
+  ],
+  "size_mm": [
+   154,
+   207,
+   139
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 33.3,
+   "backward": 42.8,
+   "left": 58.1,
+   "right": 55.4
+  },
+  "passes_through_phone_mm3": [
+   [
+    "tray",
+    1734
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "tray",
+    "phone",
+    1734
+   ]
+  ]
+ },
+ "Waking: half way": {
+  "grams": 913,
+  "balance_mm": [
+   -2.6,
+   -4.1,
+   47.6
+  ],
+  "size_mm": [
+   154,
+   204,
+   113
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 43.1,
+   "backward": 39.6,
+   "left": 60.8,
+   "right": 58.2
+  },
+  "passes_through_phone_mm3": [
+   [
+    "tray",
+    1734
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "tray",
+    "phone",
+    1734
+   ]
+  ]
+ },
+ "Flat, to drive under things": {
+  "grams": 913,
+  "balance_mm": [
+   -7.0,
+   -4.1,
+   37.4
+  ],
+  "size_mm": [
+   154,
+   204,
+   66
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.6,
+   "backward": 43.1,
+   "left": 66.2,
+   "right": 64.1
+  },
+  "passes_through_phone_mm3": [
+   [
+    "tyre",
+    55
+   ],
+   [
+    "tray",
+    1734
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "tyre",
+    "phone",
+    55
+   ],
+   [
+    "tray",
+    "phone",
+    1734
+   ]
+  ]
+ },
+ "Phone in your hand": {
+  "grams": 587,
+  "balance_mm": [
+   3.9,
+   -2.8,
+   26.5
+  ],
+  "size_mm": [
+   154,
+   176,
+   93
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 55.2,
+   "backward": 60.0,
+   "left": 72.5,
+   "right": 71.3
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ]
+  ]
+ },
+ "Curious": {
+  "grams": 913,
+  "balance_mm": [
+   5.4,
+   -4.0,
+   53.0
+  ],
+  "size_mm": [
+   154,
+   200,
+   137
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 34.6,
+   "backward": 41.8,
+   "left": 58.1,
+   "right": 55.5
+  },
+  "passes_through_phone_mm3": [
+   [
+    "tray",
+    1734
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "body",
+    "motor",
+    140
+   ],
+   [
+    "tray",
+    "phone",
+    1734
+   ]
+  ]
+ }
+}
