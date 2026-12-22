@@ -18,7 +18,7 @@ Think about how different R2-D2, C-3PO and the slab robot from Interstellar look
 
 Everything not listed under "What is fixed". In particular:
 
-- **How it moves:** tracks, two wheels, three, four, six, wheels of any size, a ball, legs, legs that are wheels, rolling its whole body, sliding, tilting, something new. If you choose four wheels, say why nothing better exists.
+- **How it moves:** tracks, two wheels, three, four, six, wheels of any size, a ball, legs, legs that are wheels, rolling its whole body, sliding, tilting, something new. Across the nine concepts of round 1, at least one uses 4 to 6 wheels, at least one uses tracks, and at least one is a thin body much smaller than the phone.
 - **The body:** thin, tall, flat, split, folding, a frame, a ring, a single slab. It may be much smaller than the phone, with the phone sticking out at the sides or the top. It may be almost nothing but the phone.
 - **The phone:** upright, sideways, or able to turn, tilt, rise or lie down. It may be part of the structure.
 - **What else moves.** The servo board drives 16 motors. The first cars used four. A robot that can nod, lean, rise, turn its face without turning its body, point, push or change shape can say far more, and learn far more.
