@@ -1,0 +1,269 @@
+{
+ "team": "Team C",
+ "name": "Magpie",
+ "tagline": "A wide-eyed collector: face between the wheels, brain rack on its back, a crest that folds over its camera",
+ "problems": [],
+ "mass_g": 808.3,
+ "printed_g": 256.3,
+ "balance_point_mm": [
+  -3.5,
+  3.1,
+  67.2
+ ],
+ "wheelbase_mm": 144.0,
+ "track_mm": 164.0,
+ "tips_forward_at_deg": 48.3,
+ "tips_backward_at_deg": 45.6,
+ "tips_sideways_at_deg": 49.6,
+ "on_25deg_max_brake_g_nose_down": 0.6,
+ "on_25deg_max_accel_g_nose_up": 0.5,
+ "on_flat_max_brake_g": 1.12,
+ "grip_needed_on_25deg": 0.47,
+ "torque_per_wheel_kgcm_25deg_hard_floor": 0.27,
+ "share_of_stall_at_4.8V_25deg_hard_floor": 0.21,
+ "torque_per_wheel_kgcm_25deg_carpet": 0.31,
+ "share_of_stall_at_4.8V_25deg_carpet": 0.24,
+ "top_speed_m_s": [
+  0.35,
+  0.41
+ ],
+ "weight_on_front_axle": 0.48,
+ "lowest_point_mm": 22.0,
+ "belly_clearance_mm": 23.8,
+ "belly_clearance_mid_mm": 37.0,
+ "crest_angle_deg": 54.4,
+ "approach_angle_deg": 90.0,
+ "departure_angle_deg": 90.0,
+ "size_mm": [
+  204.0,
+  176.8,
+  135.3
+ ],
+ "height_mm": 135.3,
+ "collisions_mm3": [],
+ "future_parts": [
+  "ToF corner 1",
+  "ToF corner 2",
+  "ToF corner 3",
+  "ToF corner 4",
+  "ToF cliff",
+  "ToF cliff",
+  "mmWave radar",
+  "ultrasound (rear)",
+  "SSD (NVMe base)",
+  "Raspberry Pi 5",
+  "lidar LD19",
+  "power bank"
+ ],
+ "future_collisions_mm3": [],
+ "phone": {
+  "largest": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 0.0,
+    "toward_back": 0.0,
+    "left": 0.0,
+    "right": "not stopped within 40 mm",
+    "down": 0.0,
+    "up_and_out": 0.0
+   },
+   "screen_covered_share": 0.007
+  },
+  "iphone_17_pro_max": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 12.0,
+    "toward_back": 0.0,
+    "left": 3.0,
+    "right": "not stopped within 40 mm",
+    "down": 0.0,
+    "up_and_out": 7.0
+   },
+   "screen_covered_share": 0.0
+  }
+ },
+ "phone_sideways": true,
+ "phone_middle_height_mm": 92.1,
+ "cable_passages": {
+  "wheel_fl": {
+   "passage_mm": [
+    9.6,
+    9.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_fr": {
+   "passage_mm": [
+    9.6,
+    9.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rl": {
+   "passage_mm": [
+    9.6,
+    9.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rr": {
+   "passage_mm": [
+    9.6,
+    9.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "center": {
+   "passage_mm": [
+    10.5,
+    12.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "front": {
+   "passage_mm": [
+    10.5,
+    12.6
+   ],
+   "blocked_mm3": 0.0
+  },
+  "rear": {
+   "passage_mm": [
+    10.5,
+    12.6
+   ],
+   "blocked_mm3": 0.0
+  }
+ },
+ "printed_parts": [
+  {
+   "name": "chassis",
+   "count": 1,
+   "size_mm": [
+    200.0,
+    128.0,
+    18.0
+   ],
+   "grams_each": 71.1,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 38.0
+  },
+  {
+   "name": "stud deck",
+   "count": 1,
+   "size_mm": [
+    200.0,
+    128.0,
+    4.4
+   ],
+   "grams_each": 43.0,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 14.0
+  },
+  {
+   "name": "face cradle",
+   "count": 1,
+   "size_mm": [
+    69.2,
+    176.8,
+    62.5
+   ],
+   "grams_each": 84.4,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 40.0
+  },
+  {
+   "name": "spring thumbs",
+   "count": 1,
+   "size_mm": [
+    28.4,
+    162.6,
+    14.0
+   ],
+   "grams_each": 3.1,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "crest door",
+   "count": 1,
+   "size_mm": [
+    70.5,
+    64.0,
+    2.4
+   ],
+   "grams_each": 7.1,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "brain rack",
+   "count": 1,
+   "size_mm": [
+    84.0,
+    80.8,
+    45.0
+   ],
+   "grams_each": 27.5,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 21.0
+  },
+  {
+   "name": "board tray",
+   "count": 1,
+   "size_mm": [
+    67.5,
+    63.4,
+    8.0
+   ],
+   "grams_each": 6.6,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "rack roof",
+   "count": 1,
+   "size_mm": [
+    84.0,
+    80.8,
+    4.4
+   ],
+   "grams_each": 13.6,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  }
+ ],
+ "print_pieces_total": 8,
+ "notes": {
+  "studs_on_deck": 154,
+  "studs_on_roof": 92,
+  "cradle_width_mm": 176.8,
+  "lean_deg": 20.0,
+  "tyre_to_cradle_gap_mm": 4.1,
+  "rig_labels_for_a_sideways_phone": "left = down into the floor, right = up (the way out), down = toward the port end wall, up_and_out = toward the camera end wall"
+ }
+}

@@ -1,0 +1,265 @@
+{
+ "team": "Team B",
+ "name": "LOTL",
+ "tagline": "A wide-faced floor creature: phone on its side between the paws, frilled gills, round back, tail hoop",
+ "problems": [],
+ "mass_g": 853.9,
+ "printed_g": 301.9,
+ "balance_point_mm": [
+  -3.8,
+  -3.3,
+  65.4
+ ],
+ "wheelbase_mm": 136.0,
+ "track_mm": 214.0,
+ "tips_forward_at_deg": 47.7,
+ "tips_backward_at_deg": 44.5,
+ "tips_sideways_at_deg": 57.8,
+ "on_25deg_max_brake_g_nose_down": 0.57,
+ "on_25deg_max_accel_g_nose_up": 0.47,
+ "on_flat_max_brake_g": 1.1,
+ "grip_needed_on_25deg": 0.47,
+ "torque_per_wheel_kgcm_25deg_hard_floor": 0.28,
+ "share_of_stall_at_4.8V_25deg_hard_floor": 0.22,
+ "torque_per_wheel_kgcm_25deg_carpet": 0.33,
+ "share_of_stall_at_4.8V_25deg_carpet": 0.25,
+ "top_speed_m_s": [
+  0.35,
+  0.41
+ ],
+ "weight_on_front_axle": 0.47,
+ "lowest_point_mm": 23.8,
+ "belly_clearance_mm": 23.8,
+ "belly_clearance_mid_mm": 37.0,
+ "crest_angle_deg": 55.4,
+ "approach_angle_deg": 90.0,
+ "departure_angle_deg": 54.0,
+ "size_mm": [
+  208.0,
+  230.0,
+  162.2
+ ],
+ "height_mm": 162.2,
+ "collisions_mm3": [],
+ "future_parts": [
+  "power bank keel (150x70x16)",
+  "lidar LD19 on the tail hoop",
+  "mmWave radar behind the left gill",
+  "ToF front left (floor edge)",
+  "ToF front right (floor edge)",
+  "ToF rear on the hoop",
+  "ultrasound under the porch",
+  "Raspberry Pi 5 saddlebag (left)",
+  "SSD (right shoulder)"
+ ],
+ "future_collisions_mm3": [],
+ "phone": {
+  "largest": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 0.0,
+    "toward_back": 0.0,
+    "left": "not stopped within 40 mm",
+    "right": 0.0,
+    "down": 0.0,
+    "up_and_out": 0.0
+   },
+   "screen_covered_share": 0.037
+  },
+  "iphone_17_pro_max": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 13.0,
+    "toward_back": 0.0,
+    "left": "not stopped within 40 mm",
+    "right": 3.0,
+    "down": 0.0,
+    "up_and_out": 7.0
+   },
+   "screen_covered_share": 0.0
+  }
+ },
+ "phone_sideways": true,
+ "phone_middle_height_mm": 86.3,
+ "cable_passages": {
+  "wheel_fl": {
+   "passage_mm": [
+    9.0,
+    9.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_fr": {
+   "passage_mm": [
+    9.0,
+    9.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rl": {
+   "passage_mm": [
+    9.0,
+    9.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rr": {
+   "passage_mm": [
+    9.0,
+    9.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "center": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "front": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "rear": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  }
+ },
+ "printed_parts": [
+  {
+   "name": "chassis",
+   "count": 1,
+   "size_mm": [
+    206.0,
+    178.0,
+    16.0
+   ],
+   "grams_each": 91.4,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 33.0
+  },
+  {
+   "name": "skin",
+   "count": 1,
+   "size_mm": [
+    206.0,
+    178.0,
+    7.0
+   ],
+   "grams_each": 60.0,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "head",
+   "count": 1,
+   "size_mm": [
+    62.6,
+    196.0,
+    89.0
+   ],
+   "grams_each": 76.8,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 102.0
+  },
+  {
+   "name": "gill",
+   "count": 2,
+   "size_mm": [
+    76.0,
+    26.0,
+    4.0
+   ],
+   "grams_each": 4.7,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "pillow",
+   "count": 1,
+   "size_mm": [
+    21.6,
+    39.0,
+    40.0
+   ],
+   "grams_each": 19.8,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "back",
+   "count": 1,
+   "size_mm": [
+    56.0,
+    94.0,
+    69.0
+   ],
+   "grams_each": 33.2,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 42.0
+  },
+  {
+   "name": "tail hoop",
+   "count": 1,
+   "size_mm": [
+    88.0,
+    85.8,
+    5.0
+   ],
+   "grams_each": 10.0,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "tail",
+   "count": 1,
+   "size_mm": [
+    10.0,
+    44.0,
+    4.0
+   ],
+   "grams_each": 1.4,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  }
+ ],
+ "print_pieces_total": 9,
+ "notes": {
+  "studs": 186,
+  "lean_deg": 25.0,
+  "phone_low_edge_mm": 45.0,
+  "wheel_track_mm": 214.0,
+  "rig_axes_for_a_sideways_phone": "the rig moves the phone along its own axes: 'left' is up out of the trough (the free way), 'right' is down onto the floor, 'down' and 'up_and_out' are toward the left and right cheeks"
+ }
+}
