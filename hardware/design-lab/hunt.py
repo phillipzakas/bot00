@@ -267,7 +267,7 @@ def compare(out, folders):
         dr.text((i * w + 16, 8), c.NAME, fill=(20, 20, 20), font=sketch.font(36))
         dr.text((i * w + 16, 54), "%s, %s" % (c.TEAM, {"seeker": "seeker", "hider": "hider"}.get(c.ROLE, "bot hunter and trickster")), fill=(110, 110, 110), font=sketch.font(20))
         for k, (pose, text) in enumerate((("travel", "Travelling"), ("hide", "Hiding"), ("high_look", "Looking up"))):
-            pic = sketch.render(robot(c, dict(c.POSES[pose], yaw=180 if eyes(c, dict(c.POSES[pose], yaw=0))["selfie"][1][0] < -0.5 else 0)), -42, 15, w - 8, h - 8, box_=one, margin=1.0)
+            pic = sketch.render(robot(c, dict(c.POSES[pose], yaw=180 if eyes(c, dict(c.POSES[pose], yaw=0)).get("selfie", (0, (1.0,)))[1][0] < -0.5 else 0)), -42, 15, w - 8, h - 8, box_=one, margin=1.0)
             ImageDraw.Draw(pic).text((12, 8), text, fill=(40, 40, 40), font=sketch.font(20))
             img.paste(pic, (i * w, 90 + k * h))
     img.save(out)

@@ -1,0 +1,107 @@
+{
+ "Driving: eye up, looking ahead": {
+  "grams": 671,
+  "balance_mm": [
+   4.2,
+   -0.4,
+   37.5
+  ],
+  "size_mm": [
+   190,
+   103,
+   156
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 54.1,
+   "backward": 58.1,
+   "left": 50.7,
+   "right": 50.2
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Three o'clock: eye out along the floor": {
+  "grams": 671,
+  "balance_mm": [
+   4.2,
+   -4.5,
+   34.5
+  ],
+  "size_mm": [
+   190,
+   274,
+   72
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 56.4,
+   "backward": 60.2,
+   "left": 55.4,
+   "right": 49.9
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Stowed: 72 mm high, eye at its side": {
+  "grams": 671,
+  "balance_mm": [
+   4.2,
+   -0.8,
+   34.8
+  ],
+  "size_mm": [
+   190,
+   104,
+   72
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 56.1,
+   "backward": 60.0,
+   "left": 53.0,
+   "right": 52.1
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Twelve o'clock: eye 600 mm up": {
+  "grams": 671,
+  "balance_mm": [
+   4.2,
+   -0.7,
+   52.2
+  ],
+  "size_mm": [
+   190,
+   103,
+   611
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 44.8,
+   "backward": 49.1,
+   "left": 41.5,
+   "right": 40.6
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Nine o'clock: over a low edge": {
+  "grams": 671,
+  "balance_mm": [
+   4.2,
+   3.5,
+   36.0
+  ],
+  "size_mm": [
+   190,
+   214,
+   73
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 55.2,
+   "backward": 59.1,
+   "left": 49.4,
+   "right": 53.7
+  },
+  "bought_parts_overlapping_mm3": []
+ }
+}
