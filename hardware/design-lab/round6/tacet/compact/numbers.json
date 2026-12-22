@@ -1,0 +1,111 @@
+{
+ "Awake, 76 degrees": {
+  "grams": 917,
+  "balance_mm": [
+   1.2,
+   1.2,
+   44.3
+  ],
+  "size_mm": [
+   97,
+   168,
+   121
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 33.0,
+   "backward": 35.1,
+   "left": 60.0,
+   "right": 59.1
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "120 degrees: looks down in front": {
+  "grams": 917,
+  "balance_mm": [
+   6.0,
+   1.2,
+   41.4
+  ],
+  "size_mm": [
+   189,
+   168,
+   110
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 30.1,
+   "backward": 41.0,
+   "left": 61.7,
+   "right": 60.8
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Completely flat": {
+  "grams": 917,
+  "balance_mm": [
+   -6.9,
+   1.2,
+   39.9
+  ],
+  "size_mm": [
+   97,
+   168,
+   74
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 42.8,
+   "backward": 30.1,
+   "left": 62.5,
+   "right": 61.7
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Without the phone": {
+  "grams": 591,
+  "balance_mm": [
+   -6.9,
+   -1.2,
+   24.3
+  ],
+  "size_mm": [
+   97,
+   168,
+   74
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 56.7,
+   "backward": 43.6,
+   "left": 73.0,
+   "right": 71.3
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "The back": {
+  "grams": 917,
+  "balance_mm": [
+   1.2,
+   1.2,
+   44.3
+  ],
+  "size_mm": [
+   97,
+   168,
+   121
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 33.0,
+   "backward": 35.1,
+   "left": 60.0,
+   "right": 59.1
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ }
+}
