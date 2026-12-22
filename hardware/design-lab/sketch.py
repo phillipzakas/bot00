@@ -20,7 +20,7 @@ A concept is one file, concept.py:
 
     SHOTS = [("Resting", {}), ("Looking up", dict(lift=30)), ...]     # 3 to 5; the first is the main picture
     CLIP = [(0.0, {}), (1.0, dict(lift=30)), (2.0, dict(lift=30, x=80)), ...]   # seconds, joints (up to about 6 s)
-    LOOK = "cozy"         # optional: warm floor and light
+    LOOK = "studio"       # optional: white room, soft light, soft shadows ("cozy": warm floor and light)
     VIEW = (-50, 16)      # optional: where the camera stands for the main picture (angle round, angle up)
     SCENE = [(solid, "#hex"), ...]     # optional: things in the clip and the shots, such as a ramp or a ball
 
@@ -183,13 +183,73 @@ def _plain_xml(scene, w, h, floor=True, flat=False):
         meshes.append('<mesh name="m%d" inertia="shell" vertex="%s" face="%s"/><material name="c%d" rgba="%.3f %.3f %.3f 1" specular="%.2f" shininess="0.5" emission="%.2f"/>'
                       % (i, " ".join("%.5f" % q for q in v.ravel()), " ".join(map(str, f.ravel())), i, *col, 0.0 if flat else 0.25, 1.0 if glow else 0.0))
         geoms.append((i, '<geom type="mesh" mesh="m%d" material="c%d" contype="0" conaffinity="0"/>' % (i, i)))
-    ground = '<geom type="plane" size="200 200 1" material="floor" contype="0" conaffinity="0"/>' if floor else ""
+    ground = '<geom name="floor" type="plane" size="200 200 1" material="floor" contype="0" conaffinity="0"/>' if floor else ""
     return """<mujoco><visual><global offwidth="%d" offheight="%d" fovy="18"/><quality shadowsize="8192" offsamples="8"/><map znear="0.02" zfar="60" shadowclip="1"/>
 <headlight ambient="0.34 0.34 0.36" diffuse="0.16 0.16 0.16" specular="0 0 0"/><rgba haze="0.86 0.85 0.83 1"/></visual><statistic extent="4" center="0 0 0.7"/>
 <asset><texture type="skybox" builtin="flat" rgb1="0.86 0.85 0.83" rgb2="0.86 0.85 0.83" width="64" height="64"/><material name="floor" rgba="0.80 0.79 0.77 1" specular="0" reflectance="0"/>%s</asset>
 <worldbody><light directional="true" pos="2.8 -3.6 7.2" dir="-0.35 0.45 -0.9" diffuse="0.58 0.56 0.53" specular="0.3 0.3 0.3" castshadow="true"/>
 <light directional="true" pos="-4.8 -4 4" dir="0.6 0.5 -0.5" diffuse="0.16 0.17 0.2" specular="0 0 0" castshadow="false"/>%s%s</worldbody></mujoco>""" % (
         w, h, "".join(meshes), ground, "".join(g for _, g in geoms))
+
+
+def _studio_xml(scene, w, h):
+    """White room. One lamp, which _studio moves about; many exposures added up make soft light and soft shadows."""
+    xml = _plain_xml(scene, w, h)
+    a, b = xml.index("<worldbody>") + len("<worldbody>"), xml.index("<geom ", xml.index("<worldbody>"))
+    lamp = '<light directional="true" pos="0 0 9" dir="0 0 -1" ambient="0 0 0" diffuse="0.9 0.9 0.9" specular="0.22 0.22 0.22" castshadow="true"/>'
+    xml = xml[:a] + lamp + xml[b:]
+    for p, q in (('ambient="0.34 0.34 0.36" diffuse="0.16 0.16 0.16"', 'ambient="0.10 0.10 0.10" diffuse="0.05 0.05 0.05"'), ('shadowsize="8192"', 'shadowsize="4096"'),
+                 ('name="floor" rgba="0.80 0.79 0.77 1"', 'name="floor" rgba="0.90 0.90 0.895 1"')):
+        assert p in xml, p
+        xml = xml.replace(p, q)
+    return xml
+
+
+def _lamps(n_sky, n_key, azim):
+    """Directions toward the light and their weights: an even sky, and one large soft window beside the viewer."""
+    out = []
+    for i in range(n_sky):
+        z = math.sqrt((i + 0.5) / n_sky) * 0.97 + 0.02
+        a, q = i * 2.399963, math.sqrt(max(0.0, 1 - z * z))
+        out.append((np.array([q * math.cos(a), q * math.sin(a), z]), 0.62 / n_sky / 0.72))
+    k = math.radians(azim + 38)
+    c = np.array([math.cos(k) * 0.62, math.sin(k) * 0.62, 0.78])
+    u = np.cross(c, [0, 0, 1.0]); u /= np.linalg.norm(u)
+    v = np.cross(u, c)
+    for i in range(n_key):
+        a, q = i * 2.399963, 0.30 * math.sqrt((i + 0.5) / n_key)
+        e = c + u * q * math.cos(a) + v * q * math.sin(a)
+        out.append((e / np.linalg.norm(e), 0.50 / n_key))
+    return out
+
+
+SAMPLES = {"sky": 44, "key": 20}
+
+
+def _studio(m, d, cam, w, h, azim):
+    r = mujoco.Renderer(m, h, w)
+    acc = np.zeros((h, w, 3))
+    for e, k in _lamps(SAMPLES["sky"], SAMPLES["key"], azim):
+        m.light_pos[0], m.light_dir[0] = e * 9.0, -e
+        mujoco.mj_forward(m, d)
+        r.update_scene(d, cam)
+        acc += k * r.render().astype(float)
+    r.enable_segmentation_rendering()
+    r.update_scene(d, cam)
+    seg = r.render()
+    r.close()
+    floor_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")
+    ground = seg[..., 0] == floor_id
+    lit = np.percentile(acc[ground], 95) if ground.any() else 230.0
+    sky = seg[..., 0] < 0
+    edge = ground & np.roll(sky, 3, axis=0)                       # floor just under the horizon: let it run into the wall
+    if edge.sum() > 20:
+        lit = np.median(acc[edge])
+    acc *= 238.0 / lit                                            # expose for the paper
+    acc[seg[..., 0] < 0] = 238.0
+    acc = np.where(acc > 205, 205 + 50 * (1 - np.exp(-(acc - 205) / 50 * 1.0)), acc)      # roll off, never clip
+    acc *= 243.0 / 229.0
+    return Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8))
 
 
 def bounds(scene):
@@ -199,7 +259,8 @@ def bounds(scene):
 
 def render(scene, azim, elev, w, h, box_=None, margin=1.10, flat=False):
     """scene: [(solid, colour, glow)]. azim, elev: where the camera stands. box_: (lo, hi) to frame, default the scene."""
-    m = mujoco.MjModel.from_xml_string(_xml(scene, w, h, floor=not flat, flat=flat))
+    studio = LOOK["now"] == "studio" and not flat
+    m = mujoco.MjModel.from_xml_string(_studio_xml(scene, w, h) if studio else _xml(scene, w, h, floor=not flat, flat=flat))
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     lo, hi = bounds(scene) if box_ is None else box_
@@ -215,6 +276,8 @@ def render(scene, azim, elev, w, h, box_=None, margin=1.10, flat=False):
     cam = mujoco.MjvCamera()
     cam.lookat[:] = mid
     cam.distance, cam.azimuth, cam.elevation = dist, azim + 180.0, -elev
+    if studio:
+        return _studio(m, d, cam, w, h, azim)
     r = mujoco.Renderer(m, h, w)
     r.update_scene(d, cam)
     img = r.render().copy()
@@ -307,6 +370,7 @@ def clip(c, folder, fps=12, w=720, h=460):
     b = [bounds(shot(c, at(t))) for t in ts[::4]]
     frame = (np.min([q[0] for q in b], axis=0), np.max([q[1] for q in b], axis=0))
     view = getattr(c, "CLIP_VIEW", getattr(c, "VIEW", (-50, 16)))
+    SAMPLES.update(sky=14, key=8)
     pics = [render(shot(c, at(t)), view[0], view[1], w, h, box_=frame).quantize(96, dither=0) for t in ts]
     pics[0].save(os.path.join(folder, "clip.gif"), save_all=True, append_images=pics[1:], duration=int(1000 / fps), loop=0, optimize=True)
 
