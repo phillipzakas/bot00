@@ -1,0 +1,85 @@
+{
+ "role": "both",
+ "hide": {
+  "size_mm": [
+   125,
+   200,
+   62
+  ],
+  "gets_under_mm": 67,
+  "fits_under_the_bed": true,
+  "backs_into_slot_mm": 135,
+  "front_area_cm2": 100
+ },
+ "look_under_bed": {
+  "camera": "selfie",
+  "camera_height_mm": 88,
+  "sees_share": 0.83
+ },
+ "peek": {
+  "camera": "selfie",
+  "comes_out_on": "right",
+  "shows_mm": 32,
+  "shows_cm2": 25.0,
+  "camera_height_mm": 88,
+  "looks_ahead": true
+ },
+ "look_over": {
+  "camera": "selfie",
+  "camera_height_mm": 87
+ },
+ "push": {
+  "weighs_g": 834,
+  "pushes_newton": 5.7,
+  "limited_by": "grip",
+  "touches_door_at_mm": 35,
+  "opens_4N_door": true,
+  "top_speed_m_s": 0.89,
+  "reaches_1_m_s": false,
+  "ramp_25_share_of_stall": 0.25
+ },
+ "balance": {
+  "travel": {
+   "forward": 48.0,
+   "backward": 41.5,
+   "left": 54.6,
+   "right": 49.4
+  },
+  "hide": {
+   "forward": 48.0,
+   "backward": 41.5,
+   "left": 54.6,
+   "right": 49.4
+  },
+  "look_down": {
+   "forward": 26.3,
+   "backward": 46.2,
+   "left": 47.2,
+   "right": 41.9
+  },
+  "low_look": {
+   "forward": 32.2,
+   "backward": 41.0,
+   "left": 46.5,
+   "right": 41.2
+  },
+  "peek": {
+   "forward": 32.2,
+   "backward": 41.0,
+   "left": 46.5,
+   "right": 41.2
+  },
+  "high_look": {
+   "forward": 34.9,
+   "backward": 39.6,
+   "left": 47.0,
+   "right": 41.6
+  },
+  "push": {
+   "forward": 48.0,
+   "backward": 41.5,
+   "left": 54.6,
+   "right": 49.4
+  }
+ }
+}

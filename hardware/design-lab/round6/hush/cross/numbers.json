@@ -1,0 +1,111 @@
+{
+ "Awake, 76 degrees": {
+  "grams": 914,
+  "balance_mm": [
+   4.3,
+   -1.7,
+   53.3
+  ],
+  "size_mm": [
+   168,
+   168,
+   139
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 37.3,
+   "backward": 42.7,
+   "left": 37.2,
+   "right": 34.8
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "120 degrees: looks down at something small": {
+  "grams": 914,
+  "balance_mm": [
+   16.7,
+   -1.7,
+   52.0
+  ],
+  "size_mm": [
+   170,
+   168,
+   134
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 28.5,
+   "backward": 49.9,
+   "left": 37.9,
+   "right": 35.5
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Completely flat and dark: hiding": {
+  "grams": 914,
+  "balance_mm": [
+   -7.7,
+   -1.7,
+   36.8
+  ],
+  "size_mm": [
+   168,
+   168,
+   62
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 55.1,
+   "backward": 45.4,
+   "left": 47.8,
+   "right": 45.2
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Phone in your hand": {
+  "grams": 588,
+  "balance_mm": [
+   -10.9,
+   0.4,
+   26.0
+  ],
+  "size_mm": [
+   168,
+   168,
+   62
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 65.1,
+   "backward": 52.6,
+   "left": 55.9,
+   "right": 56.4
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Opening, from behind: the lit room": {
+  "grams": 914,
+  "balance_mm": [
+   -1.8,
+   -1.7,
+   50.1
+  ],
+  "size_mm": [
+   168,
+   168,
+   125
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 43.1,
+   "backward": 40.8,
+   "left": 39.0,
+   "right": 36.5
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ }
+}
