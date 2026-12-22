@@ -2,56 +2,58 @@
 
 A flat base on four wheels, to replace the two-leg body. Each wheel has its own FS90R continuous-rotation servo, so the base steers like a tank and can turn on the spot. Nothing hangs under the deck. The top is a LEGO-compatible stud plate, so you can build on it with ordinary bricks, and it keeps a grid of screw holes for anything that must not come loose.
 
-**Status: third draft. Two rounds of fit-test strips have been printed; the robot parts have not.** Servo sizes come from the FS90R data sheet, not from a test fit, and the stud and socket sizes are estimates from the first two fit tests until the third one below has been printed. The four-wheel firmware is written and tested on a computer, not yet on the chip: see [the firmware notes](../../../firmware/README.md#wheels-instead-of-legs).
+**Status: third draft. Three rounds of fit-test strips have been printed; the robot parts have not.** Servo sizes come from the FS90R data sheet, not from a test fit. The stud and tube sizes are one small step past the best sections of the third fit test, so they are still estimates until the fourth strip below has been printed. The four-wheel firmware is written and tested on a computer, not yet on the chip: see [the firmware notes](../../../firmware/README.md#wheels-instead-of-legs).
 
 ![preview](preview_v3.png)
 
-## Print the third fit test first
+## Print the fourth fit test first
 
-Printed studs only grip if they come out the right size, and that depends on the printer and the filament. Small strips find the size before you print the big plates.
+Printed studs only grip if they come out the right size, and that depends on the printer and the filament. A small strip finds the size before you print the big plates.
 
-**What the first two rounds showed.**
+**What the first three rounds showed** (PETG on a P1S).
 
-| Round | Studs (a real brick pressed on) | Sockets (pressed onto real studs) |
+| Round | Studs (a real brick pressed on) | Underside (pressed onto real studs) |
 |---|---|---|
 | 1 | 4.7 to 5.0 mm: loose even at 5.0 | Round holes: 4.8 mm would not go on, 5.1 mm a little loose |
 | 2 | 5.1 mm went on without grip; 5.2 mm and up would not go on | Four-flat holes, 4.8 to 5.1 mm: all loose, 4.8 the best, and too shallow for a stud to seat |
+| 3 | 5.16 × 2.6 mm the best, still a bit loose. Measured: 4.92 mm across, 2.68 mm tall | LEGO underside (wall and tubes): tubes +0.40 mm with a 2.2 mm hollow the best, still a bit loose. The same tubes with a 3.0 mm hollow gripped less |
 
-So the stud size that works lies between 5.1 and 5.2 mm, and a plain hole is the wrong shape for a socket: it grips over almost no range of sizes.
+Round 3 also gave two measurements that the model now uses:
 
-**What changed for round 3.** The shapes are now a LEGO brick's own:
+- **Shrinkage.** Both strips were drawn 143.8 mm long and measured 143.25 mm: the plastic shrinks 0.38% as it cools. Left alone, a row of 20 studs comes out 0.6 mm short of LEGO's spacing. Every file is now saved 0.38% larger along the bed (`SHRINK_XY`), so the printed parts come out at their drawn size and the studs land on LEGO's 8.0 mm pitch.
+- **Small round shapes print small.** A stud drawn 5.16 mm measured 4.92 mm. That is why the studs and tubes are drawn larger than LEGO's.
 
-- Underneath, a hollow with an outer wall and a hollow tube between every four studs. A stud is held between the tubes and the wall, and the thin tubes give a little. That give is what makes a real brick forgiving.
+**The shapes are a LEGO brick's own.**
+
+- Underneath, a hollow with one outer wall and a hollow tube between every four studs. There are no walls inside. A stud is held between the tubes and the wall, and the thin tubes give a little. That give is what makes a real brick forgiving.
 - On top, studs with a rounded top edge, so a brick finds its way on.
-- LEGO's own numbers throughout: 8.0 mm between studs, 1.5 mm walls, 0.1 mm held back at each outer edge, tube walls 0.855 mm. With no print allowance the model matches a brick: a 4.8 mm stud just touches the wall and the tubes.
-- The only departures are the allowances the fit test sets, because a printer makes small round shapes come out smaller than drawn: the stud diameter and the tube diameter are drawn larger.
+- LEGO's own numbers: 8.0 mm between studs, 1.5 mm walls, 0.1 mm held back at each outer edge, tube walls 0.855 mm.
+- The departures are the ones the fit tests set: stud diameter and tube diameter are drawn larger, and the studs are taller than LEGO's 1.8 mm (they print 2.5 mm), with a 2.8 mm hollow so the shelf seats over them.
 
 ![fit test](preview_fit_test.png)
 
-1. Print `bot00_lego_fit_test3_studs.stl` and `bot00_lego_fit_test3_sockets.stl` flat, as saved, in the filament you will use for the robot. The sockets strip prints with its open side on the bed, the way the shelf does.
-2. Each strip has six sections. The notches on one edge count the section, 1 to 6. Each section is a 3 × 2 part of its own: test it with a brick or plate that sits inside one section.
-3. Studs strip: press a real LEGO brick onto each section. Note the section that grips like real LEGO.
-4. Sockets strip: turn it over and press each section onto the studs of a real LEGO plate. Note the section that grips best.
-5. Put the winning numbers into `STUD_D`, `STUD_H`, `TUBE_GROW` and `SOCKET_DEPTH` at the top of `gen_wheel_base.py` and run it again.
+1. Print `bot00_lego_fit_test4.stl` flat, as saved, studs up, in the filament and with the settings you will use for the robot. It is one strip, 2 × 16 studs, built and printed exactly like the shelf: studs on top, LEGO underside on the bed.
+2. It has four sections of 2 × 4 studs. The notches in the top edge count the section, 1 to 4. There are no walls between sections, so test with a part that sits inside one section (2 × 2, 2 × 3 or 2 × 4).
+3. Top: press a real LEGO brick onto each section. Note the section that grips like real LEGO.
+4. Underside: press each section down onto the studs of a real LEGO plate or brick. Note the section that grips best.
+5. If section 2 wins both, the files in this folder are already right. Otherwise put the winning numbers into `STUD_D` and `TUBE_GROW` at the top of `gen_wheel_base.py` and run it again.
 
-| Section (notches) | Studs strip: diameter × height | Sockets strip: tube allowance, hollow depth |
+| Section (notches) | Stud diameter in the file | Tube allowance |
 |---|---|---|
-| 1 | 5.12 × 1.8 mm | +0.10 mm (loosest), 2.2 mm deep |
-| 2 | 5.16 × 1.8 mm | +0.25 mm, 2.2 mm deep |
-| 3 | 5.20 × 1.8 mm | +0.40 mm (tightest), 2.2 mm deep |
-| 4 | 5.12 × 2.6 mm | +0.10 mm (loosest), 3.0 mm deep |
-| 5 | 5.16 × 2.6 mm | +0.25 mm, 3.0 mm deep |
-| 6 | 5.20 × 2.6 mm | +0.40 mm (tightest), 3.0 mm deep |
+| 1 | 5.16 mm (the best of round 3) | +0.50 mm |
+| 2 | 5.18 mm | +0.60 mm |
+| 3 | 5.20 mm | +0.70 mm |
+| 4 | 5.22 mm | +0.80 mm |
 
-On both strips a higher number within each half (1 to 3, 4 to 6) is tighter. Sections 1 to 3 use LEGO's height and depth (a stud is 1.8 mm with its logo; a LEGO plate is 2.2 mm hollow). Sections 4 to 6 are the taller studs and deeper hollow asked for after round 2.
+A higher number is tighter. All four sections have studs drawn 2.4 mm tall (2.5 mm printed) and a 2.8 mm hollow. The stud plate and the shelf use section 2.
 
-One trade-off to know before choosing the taller studs: a LEGO plate is only 2.2 mm hollow, so a 2.6 mm stud holds LEGO plates and tiles 0.4 mm off the surface. Bricks are hollow all the way up and seat fully on either height.
+The top and the underside are judged separately: the best section for studs need not be the best for the underside.
 
-The files in this folder use 5.16 × 1.8 mm studs, a +0.25 mm tube allowance and a 3.0 mm hollow. Those are estimates, not test results: print round 3 before the stud plate and the shelves.
+One trade-off of the taller studs: a LEGO plate is only 2.2 mm hollow, so a 2.5 mm stud holds LEGO plates and tiles 0.3 mm off the surface. Bricks are hollow all the way up and seat fully.
 
-If you have calipers, three measurements of a printed strip settle most of the guessing: the strip's length (drawn 143.8 mm), one stud's diameter, and one stud's height.
+The phone cradle is bolted down, so its sockets are plain round clearance holes that only make room for the studs. It does not depend on the fit test.
 
-The phone cradle is bolted down, so its sockets are plain round clearance holes that only make room for the studs. It does not depend on the fit test, unless you choose the taller studs: then it needs the deeper holes of a regenerated file.
+**Another filament.** The sizes here are for PETG. For a different filament, print the strip, measure its length (drawn 127.8 mm), set `SHRINK_XY` to measured ÷ 127.8, and choose the sections again.
 
 ## Files
 
@@ -63,19 +65,19 @@ The phone cradle is bolted down, so its sockets are plain round clearance holes 
 | `bot00_shelf_v3.stl` | LEGO-compatible shelf, 12 × 10 studs, with a LEGO underside | 1 per level | Flat, studs up, as saved |
 | `bot00_post_20mm_v3.stl` | Spacer post, 20 mm | 4 per level | Upright |
 | `bot00_post_30mm_v3.stl` | Spacer post, 30 mm | 4 per level | Upright |
-| `bot00_lego_fit_test3_*.stl` | The two fit-test strips, round 3 | 1 each | Flat, as saved |
+| `bot00_lego_fit_test4.stl` | The fit-test strip, round 4 | 1 | Flat, studs up, as saved |
 | `gen_wheel_base.py` | The model as code. Every size is a named number at the top | | `python gen_wheel_base.py --preview` |
 
-Nothing needs supports. The parts fill two P1S beds.
+Nothing needs supports. The parts fill two P1S beds. Every file is saved 0.38% larger than the sizes below, to cancel PETG's shrinkage: print them at 100% scale, and print the whole set from the same version of these files so the holes line up.
 
 ## Sizes
 
-- Deck: 160 × 112 mm (20 × 14 studs), 3 mm thick, flat top 40 mm above the floor. The stud plate adds 2 mm.
+- Deck: 160 × 112 mm (20 × 14 studs), 3 mm thick, flat top 40 mm above the floor. The stud plate adds 2 mm, and its studs 2.5 mm more.
 - With wheels: about 180 mm long and 157 mm wide. Axles are 120 mm apart.
 - Floor clearance: 37 mm under the deck, 32 mm under the rim at its edge, 24 mm at the four servos. The servos sit on the axles, so 24 mm is the most a 60 mm wheel allows.
 - Holes: M3, every 8 mm, the same in the deck and the stud plate. Every hole falls between four studs, so a screw head does not sit on a stud. There are no holes over the servos, where a nut could not go. The triangle hole marks the front.
 - Cradle: 96 mm wide (12 studs), holds a phone up to 13 mm thick in its case, upright or sideways, leaning back 18°.
-- Shelves: 95.8 × 79.8 mm (12 × 10 studs, LEGO's own outside size) and 4.4 mm thick, with studs on top, a LEGO underside (outer wall and a hollow tube between every four studs) and an M3 hole down the middle of every tube. A 65 × 56 mm board or a 4×AA holder fits between the posts.
+- Shelves: 95.8 × 79.8 mm (12 × 10 studs, LEGO's own outside size) and 4.4 mm thick, with studs on top, a LEGO underside (one outer wall, a hollow tube between every four studs, 2.8 mm hollow) and an M3 hole down the middle of every tube. A 65 × 56 mm board or a 4×AA holder fits between the posts.
 
 ## Parts
 
@@ -90,7 +92,7 @@ Metal or nylon M3 standoffs work in place of the printed posts.
 
 ## Print settings
 
-PLA holds the stud size better than PETG. 0.2 mm layers, 3 walls, 15% infill. Print the posts with 4 walls so the screws have plastic to bite into.
+The stud and tube sizes are set for PETG. 0.2 mm layers (the stud height assumes it), 3 walls, 15% infill. Use the same filament and settings for the fit test and the real parts: a different wall order or speed changes how small the studs come out. Print the posts with 4 walls so the screws have plastic to bite into.
 
 ## Assembly
 
