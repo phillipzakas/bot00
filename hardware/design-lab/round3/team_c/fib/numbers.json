@@ -1,0 +1,107 @@
+{
+ "On the move, voice aboard": {
+  "grams": 691,
+  "balance_mm": [
+   20.8,
+   -1.2,
+   40.9
+  ],
+  "size_mm": [
+   206,
+   138,
+   94
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 55.4,
+   "backward": 27.0,
+   "left": 54.5,
+   "right": 53.3
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "The voice left behind: only the light stone talks": {
+  "grams": 691,
+  "balance_mm": [
+   6.8,
+   -0.8,
+   39.7
+  ],
+  "size_mm": [
+   345,
+   138,
+   191
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 61.5,
+   "backward": 9.8,
+   "left": 57.2,
+   "right": 56.5
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "The hand out to one side: the body stays behind the door": {
+  "grams": 691,
+  "balance_mm": [
+   20.8,
+   -4.1,
+   42.3
+  ],
+  "size_mm": [
+   206,
+   249,
+   149
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 54.5,
+   "backward": 26.2,
+   "left": 54.9,
+   "right": 50.9
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "The hand up": {
+  "grams": 691,
+  "balance_mm": [
+   20.8,
+   -2.7,
+   43.2
+  ],
+  "size_mm": [
+   206,
+   138,
+   219
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 53.9,
+   "backward": 25.7,
+   "left": 53.7,
+   "right": 51.1
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Hidden: every motor off": {
+  "grams": 691,
+  "balance_mm": [
+   21.1,
+   -1.2,
+   37.8
+  ],
+  "size_mm": [
+   206,
+   138,
+   94
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 57.3,
+   "backward": 29.1,
+   "left": 56.6,
+   "right": 55.4
+  },
+  "bought_parts_overlapping_mm3": []
+ }
+}

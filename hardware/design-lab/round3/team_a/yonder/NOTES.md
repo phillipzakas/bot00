@@ -1,3 +1,5 @@
+Stopped: the owner found the tape awkward.
+
 # Yonder
 
 **In one sentence:** a low, quick robot whose eye rides on a measuring tape, so it looks over, under and round things without moving its body.
