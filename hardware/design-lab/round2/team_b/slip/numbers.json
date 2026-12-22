@@ -1,0 +1,86 @@
+{
+ "It turns round and sits up: this is what you see when you find it": {
+  "grams": 760,
+  "balance_mm": [
+   -64.6,
+   0.5,
+   74.0
+  ],
+  "size_mm": [
+   205,
+   88,
+   213
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 57.4,
+   "backward": 26.4,
+   "left": 26.9,
+   "right": 27.5
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Hiding: 50 mm high, screen black, all motors off": {
+  "grams": 760,
+  "balance_mm": [
+   -11.2,
+   0.5,
+   32.8
+  ],
+  "size_mm": [
+   215,
+   88,
+   50
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 62.2,
+   "backward": 70.0,
+   "left": 48.9,
+   "right": 49.5
+  },
+  "passes_through_phone_mm3": []
+ },
+ "In a 60 mm gap, seen from the seeker's side": {
+  "grams": 760,
+  "balance_mm": [
+   -251.2,
+   60.5,
+   32.8
+  ],
+  "size_mm": [
+   570,
+   410,
+   200
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 83.8,
+   "backward": -77.6,
+   "left": -34.4,
+   "right": 71.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Lid half open: battery and board lift straight out": {
+  "grams": 760,
+  "balance_mm": [
+   -30.4,
+   0.5,
+   65.7
+  ],
+  "size_mm": [
+   205,
+   88,
+   179
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 51.1,
+   "backward": 47.2,
+   "left": 29.7,
+   "right": 30.3
+  },
+  "passes_through_phone_mm3": []
+ }
+}
