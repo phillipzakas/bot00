@@ -15,6 +15,8 @@ def main(out, args):
     pairs = list(zip(args[::2], args[1::2]))
     scenes = []
     for folder, _ in pairs:
+        for m in [m for m, v in sys.modules.items() if "round" in str(getattr(v, "__file__", "")) and v is not sys.modules["__main__"]]:
+            del sys.modules[m]                     # each robot gets its own copy of a shared common.py
         c = sketch.load(folder)
         row = []
         for _, want in ROWS:
