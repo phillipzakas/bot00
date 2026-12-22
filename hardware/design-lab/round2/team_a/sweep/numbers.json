@@ -1,0 +1,107 @@
+{
+ "Driving: eyes level, on the look-out": {
+  "grams": 837,
+  "balance_mm": [
+   12.3,
+   -20.4,
+   100.5
+  ],
+  "size_mm": [
+   224,
+   202,
+   212
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 23.5,
+   "backward": 41.3,
+   "left": 42.0,
+   "right": 26.3
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Six o'clock: along the floor": {
+  "grams": 837,
+  "balance_mm": [
+   20.6,
+   0.1,
+   65.4
+  ],
+  "size_mm": [
+   227,
+   150,
+   178
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 28.5,
+   "backward": 55.9,
+   "left": 46.9,
+   "right": 47.0
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Twelve o'clock: over the top": {
+  "grams": 837,
+  "balance_mm": [
+   -28.0,
+   0.1,
+   152.8
+  ],
+  "size_mm": [
+   224,
+   150,
+   362
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 28.8,
+   "backward": 17.4,
+   "left": 24.6,
+   "right": 24.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Three o'clock: round an edge": {
+  "grams": 837,
+  "balance_mm": [
+   22.2,
+   -20.4,
+   80.6
+  ],
+  "size_mm": [
+   231,
+   202,
+   170
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 22.8,
+   "backward": 50.6,
+   "left": 48.3,
+   "right": 31.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Folded: under a bed, or hiding": {
+  "grams": 837,
+  "balance_mm": [
+   27.3,
+   -20.4,
+   43.8
+  ],
+  "size_mm": [
+   241,
+   202,
+   93
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 33.2,
+   "backward": 67.0,
+   "left": 64.1,
+   "right": 48.5
+  },
+  "passes_through_phone_mm3": []
+ }
+}
