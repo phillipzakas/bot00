@@ -2,6 +2,7 @@
 """bot00 design lab: the hunt test. Puts a sketched robot (concept.py, see sketch.py) into a small house.
 
     python hunt.py path/to/robot_folder        writes hunt.json and hunt.png there
+    python hunt.py --compare OUT.png folders   draws several robots side by side at one scale
 
 Besides what sketch.py needs, concept.py must say:
 
@@ -246,7 +247,25 @@ def draw(c, m, folder):
     img.save(os.path.join(folder, "hunt.png"))
 
 
+def compare(out, folders):
+    """The robots side by side, all at one scale: travelling, hiding, looking as high as they can."""
+    cs = [sketch.load(f) for f in folders]
+    w, h, one = 660, 470, (np.array([-150, -150, 0]), np.array([150, 150, 350]))
+    img = Image.new("RGB", (len(cs) * w, 3 * h + 90), "white")
+    dr = ImageDraw.Draw(img)
+    for i, c in enumerate(cs):
+        dr.text((i * w + 16, 8), c.NAME, fill=(20, 20, 20), font=sketch.font(36))
+        dr.text((i * w + 16, 54), "%s, %s" % (c.TEAM, {"seeker": "seeker", "hider": "hider"}.get(c.ROLE, "bot hunter and trickster")), fill=(110, 110, 110), font=sketch.font(20))
+        for k, (pose, text) in enumerate((("travel", "Travelling"), ("hide", "Hiding"), ("high_look", "Looking up"))):
+            pic = sketch.render(robot(c, dict(c.POSES[pose], yaw=180 if eyes(c, dict(c.POSES[pose], yaw=0))["selfie"][1][0] < -0.5 else 0)), -42, 15, w - 8, h - 8, box_=one, margin=1.0)
+            ImageDraw.Draw(pic).text((12, 8), text, fill=(40, 40, 40), font=sketch.font(20))
+            img.paste(pic, (i * w, 90 + k * h))
+    img.save(out)
+
+
 def main():
+    if sys.argv[1] == "--compare":
+        return compare(sys.argv[2], sys.argv[3:])
     folder = sys.argv[1]
     c = sketch.load(folder)
     m = measure(c)

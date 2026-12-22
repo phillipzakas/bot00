@@ -1,0 +1,86 @@
+{
+ "In two places: the face stays behind, quiet. The legs go and make the noise": {
+  "grams": 762,
+  "balance_mm": [
+   -97.3,
+   20.7,
+   38.5
+  ],
+  "size_mm": [
+   459,
+   264,
+   84
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 79.5,
+   "backward": 75.8,
+   "left": 62.0,
+   "right": 48.3
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Together, travelling": {
+  "grams": 762,
+  "balance_mm": [
+   30.8,
+   -9.5,
+   44.9
+  ],
+  "size_mm": [
+   197,
+   169,
+   97
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 11.6,
+   "backward": 57.6,
+   "left": 58.2,
+   "right": 50.0
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Raised, leaning back to look at a person": {
+  "grams": 762,
+  "balance_mm": [
+   3.6,
+   -9.5,
+   87.0
+  ],
+  "size_mm": [
+   156,
+   169,
+   180
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 22.7,
+   "backward": 26.6,
+   "left": 39.8,
+   "right": 31.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Hidden: 83 mm high, every motor off": {
+  "grams": 762,
+  "balance_mm": [
+   29.8,
+   -9.5,
+   38.0
+  ],
+  "size_mm": [
+   194,
+   169,
+   83
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 64.9,
+   "backward": 61.4,
+   "left": 62.3,
+   "right": 54.6
+  },
+  "passes_through_phone_mm3": []
+ }
+}
