@@ -1,0 +1,111 @@
+{
+ "Awake: hello. It was not me": {
+  "grams": 989,
+  "balance_mm": [
+   2.7,
+   -2.1,
+   56.3
+  ],
+  "size_mm": [
+   148,
+   167,
+   144
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 31.3,
+   "backward": 35.9,
+   "left": 52.8,
+   "right": 51.2
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Peeping over its own wall, one eye first": {
+  "grams": 989,
+  "balance_mm": [
+   -6.7,
+   -2.1,
+   51.4
+  ],
+  "size_mm": [
+   150,
+   167,
+   108
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 40.4,
+   "backward": 31.4,
+   "left": 55.3,
+   "right": 53.7
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Flat, light off, hiding": {
+  "grams": 989,
+  "balance_mm": [
+   -8.1,
+   -2.1,
+   48.2
+  ],
+  "size_mm": [
+   154,
+   167,
+   101
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 43.1,
+   "backward": 31.8,
+   "left": 56.9,
+   "right": 55.4
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ },
+ "Phone in your hand: the nose is the face": {
+  "grams": 663,
+  "balance_mm": [
+   1.6,
+   -1.0,
+   33.7
+  ],
+  "size_mm": [
+   147,
+   167,
+   119
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 46.4,
+   "backward": 49.6,
+   "left": 65.2,
+   "right": 64.6
+  },
+  "bought_parts_overlapping_mm3": []
+ },
+ "Best expression: the wink": {
+  "grams": 989,
+  "balance_mm": [
+   2.7,
+   -2.2,
+   56.4
+  ],
+  "size_mm": [
+   145,
+   167,
+   144
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 31.3,
+   "backward": 35.8,
+   "left": 52.8,
+   "right": 51.1
+  },
+  "passes_through_phone_mm3": [],
+  "bought_parts_overlapping_mm3": []
+ }
+}
