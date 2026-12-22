@@ -1,0 +1,65 @@
+{
+ "Up: carrying a block to where it is wanted": {
+  "grams": 1053,
+  "balance_mm": [
+   -11.4,
+   -0.4,
+   153.8
+  ],
+  "size_mm": [
+   260,
+   197,
+   380
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.1,
+   "backward": 39.5,
+   "left": 23.7,
+   "right": 23.5
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Down: low, steady, looking up at you": {
+  "grams": 1053,
+  "balance_mm": [
+   -16.7,
+   -0.4,
+   81.4
+  ],
+  "size_mm": [
+   260,
+   197,
+   380
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 38.5,
+   "backward": 56.1,
+   "left": 38.7,
+   "right": 38.4
+  },
+  "passes_through_phone_mm3": []
+ },
+ "The tray tips: one more on the tower": {
+  "grams": 1053,
+  "balance_mm": [
+   -10.2,
+   -0.4,
+   156.2
+  ],
+  "size_mm": [
+   287,
+   197,
+   380
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 20.4,
+   "backward": 39.3,
+   "left": 23.5,
+   "right": 23.3
+  },
+  "passes_through_phone_mm3": []
+ }
+}

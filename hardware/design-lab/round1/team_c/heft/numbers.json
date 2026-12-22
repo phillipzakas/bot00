@@ -1,0 +1,76 @@
+{
+ "Holding a tennis ball (58 g): the body sinks 30 degrees. The lean is calculated": {
+  "grams": 1086,
+  "balance_mm": [
+   47.2,
+   -0.1,
+   77.6
+  ],
+  "size_mm": [
+   251,
+   236,
+   199
+  ],
+  "lowest_point_mm": -0.0,
+  "tips_at_deg": "needs active balance, or touch() was not given three points",
+  "passes_through_phone_mm3": []
+ },
+ "Same arm angle, empty: 7 degrees": {
+  "grams": 1028,
+  "balance_mm": [
+   12.0,
+   -0.1,
+   71.5
+  ],
+  "size_mm": [
+   214,
+   236,
+   241
+  ],
+  "lowest_point_mm": -0.0,
+  "tips_at_deg": "needs active balance, or touch() was not given three points",
+  "passes_through_phone_mm3": []
+ },
+ "Arm down in front: catch, push, brace downhill": {
+  "grams": 1028,
+  "balance_mm": [
+   14.3,
+   -0.1,
+   61.5
+  ],
+  "size_mm": [
+   260,
+   236,
+   180
+  ],
+  "lowest_point_mm": -0.0,
+  "tips_at_deg": {
+   "forward": 64.6,
+   "backward": 2.4,
+   "left": 61.0,
+   "right": 60.9
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Arm over the top and behind: a third leg for climbing": {
+  "grams": 1028,
+  "balance_mm": [
+   -20.8,
+   -0.1,
+   62.0
+  ],
+  "size_mm": [
+   260,
+   236,
+   180
+  ],
+  "lowest_point_mm": -0.0,
+  "tips_at_deg": {
+   "forward": 5.4,
+   "backward": 63.9,
+   "left": 60.7,
+   "right": 60.6
+  },
+  "passes_through_phone_mm3": []
+ }
+}

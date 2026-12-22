@@ -1,0 +1,86 @@
+{
+ "Inspecting: the face bows to look at what you gave it": {
+  "grams": 941,
+  "balance_mm": [
+   -22.6,
+   -0.2,
+   89.6
+  ],
+  "size_mm": [
+   276,
+   172,
+   194
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 53.9,
+   "backward": 36.1,
+   "left": 43.2,
+   "right": 43.1
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Waiting for something to declare": {
+  "grams": 941,
+  "balance_mm": [
+   -20.8,
+   -0.2,
+   95.6
+  ],
+  "size_mm": [
+   276,
+   172,
+   215
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 51.6,
+   "backward": 35.1,
+   "left": 41.4,
+   "right": 41.2
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Kept: over the top and into the drawer": {
+  "grams": 941,
+  "balance_mm": [
+   -20.7,
+   -0.2,
+   94.5
+  ],
+  "size_mm": [
+   276,
+   172,
+   213
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 51.9,
+   "backward": 35.5,
+   "left": 41.7,
+   "right": 41.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Climbing 25 degrees: now all three belts drive": {
+  "grams": 941,
+  "balance_mm": [
+   -58.0,
+   -0.2,
+   114.2
+  ],
+  "size_mm": [
+   417,
+   220,
+   221
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.5,
+   "backward": 10.8,
+   "left": 36.4,
+   "right": 36.3
+  },
+  "passes_through_phone_mm3": []
+ }
+}

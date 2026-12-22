@@ -292,7 +292,7 @@ def compare(out, folders):
     cs = [load(f) for f in folders]
     cols = 3
     rows = (len(cs) + cols - 1) // cols
-    w, h, s = 660, 480, 260
+    w, h, s = 660, 480, 330
     img = Image.new("RGB", (cols * w, rows * (h + s + 60)), "white")
     for i, c in enumerate(cs):
         x, y = (i % cols) * w, (i // cols) * (h + s + 60)
@@ -302,7 +302,7 @@ def compare(out, folders):
         view = getattr(c, "VIEW", (-50, 16))
         img.paste(render(shot(c, c.SHOTS[0][1]), view[0], view[1], w - 10, h), (x, y + 60))
         base = shot(c, c.SHOTS[0][1], scenery=False)
-        same = [np.array([-150, -150, 0]), np.array([150, 150, 300])]          # one scale for every outline
+        same = [np.array([-150, -150, 0]), np.array([150, 150, 390])]          # one scale for every outline
         for k, az in enumerate((-90, 0)):
             img.paste(render(base, az, 0, (w - 10) // 2, s, box_=same, flat=True), (x + k * (w - 10) // 2, y + 60 + h))
     img.save(out)
