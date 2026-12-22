@@ -49,7 +49,7 @@ The app is a web page in Safari. It has: one camera at a time (selfie, or a rear
 
 ## Useful sizes
 
-Gaps under furniture vary; nobody has measured the owner's. Robot vacuums are about 80 to 105 mm high and are built to fit under most of it, so 100 mm is a good target for a robot that wants to go under things. Our phone alone is 78 mm wide on its long edge and 9 mm thick lying flat.
+**The gap under the bed is 100 mm** (confirmed by the owner). With 5 mm to spare, a robot that goes under it is at most 95 mm high in its lowest posture, phone included. Gaps under sofas and tables are not known. Our phone alone is 78 mm wide on its long edge and 9 mm thick lying flat.
 
 ## What it must learn
 

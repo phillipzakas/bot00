@@ -33,7 +33,7 @@ import kit
 import sketch
 from kit import box
 
-GAP, OUT, DEEP = 150.0, 400.0, 1400.0        # bed: height of the gap, how far outside the robot's front stands, depth
+GAP, OUT, DEEP = 100.0, 400.0, 1400.0        # bed: height of the gap (the owner's figure), how far outside the robot's front stands, depth
 DOOR_N, GRIP, TRUST = 4.0, 0.7, 0.40          # force to move an ajar door, tyre grip on wood, usable share of stall torque
 HALF = dict(selfie=35.0, rear=50.0)           # half viewing angle in degrees (rear = the ultra-wide lens)
 WOOD, WALL, CLOTH = (0.72, 0.56, 0.40), (0.88, 0.87, 0.84), (0.45, 0.52, 0.62)
@@ -149,13 +149,13 @@ def measure(c):
     out = dict(role=c.ROLE)
     lo, hi = sketch.bounds(robot(c, P["hide"]))
     size = hi - lo
-    out["hide"] = dict(size_mm=[round(float(v)) for v in size], gets_under_mm=round(float(hi[2]) + 5), backs_into_slot_mm=round(float(min(size[0], size[1])) + 10),
+    out["hide"] = dict(size_mm=[round(float(v)) for v in size], gets_under_mm=round(float(hi[2]) + 5), fits_under_the_bed=bool(hi[2] + 5 <= GAP), backs_into_slot_mm=round(float(min(size[0], size[1])) + 10),
                        front_area_cm2=round(outline_area(robot(c, P["hide"]))))
     # look under a bed
     s = robot(c, P["low_look"])
     front = sketch.bounds(s)[1][0]
     x0 = front + OUT
-    aim = [(x, y, z) for x in np.linspace(x0 + 50, x0 + DEEP - 50, 12) for y in np.linspace(-700, 700, 9) for z in (15.0, 80.0)]
+    aim = [(x, y, z) for x in np.linspace(x0 + 50, x0 + DEEP - 50, 12) for y in np.linspace(-700, 700, 9) for z in (15.0, 60.0)]
     e = eyes(c, P["low_look"])
     out["look_under_bed"] = dict(camera=W["low_look"], camera_height_mm=round(float(e[W["low_look"]][0][2])), sees_share=round(sees(s + bed(x0), e[W["low_look"]], aim), 2))
     # peek past an edge: the wall lies on one side; the robot slides out until its camera has cleared it
