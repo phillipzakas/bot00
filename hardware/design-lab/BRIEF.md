@@ -11,7 +11,7 @@ In the owner's words: "i would like for the robot to be able to play hider or se
 - **One robot plays both roles**, hider or seeker, and changes role by itself: nothing swapped or refitted.
 - **Quick:** at least 1.0 m/s on a wood floor on its own battery, three times the robots of round 2, and still able to creep slowly and quietly. It stops from full speed without tipping, slows itself near feet, furniture and stairs, and cannot hurt an ankle.
 - **A small camera** does the lifting and peeking, on whatever carries it: arm, mast, stalk, tape, tail.
-- **The phone is in a person's hand.** The body works without it. Design the body for its job, not around a phone. Letting the phone ride along is allowed as an extra if it costs the hunt nothing; say so either way.
+- **The phone is in a person's hand.** The body works without it. Design the body for its job, not around a phone. Letting the phone ride along is allowed as an extra if it costs the hunt nothing; say so either way. If it rides, the owner prefers it sideways, low, and tilting from the middle of the robot, not folding up tall at one end, where it could tip the robot over.
 
 It must be able to:
 1. **Look under** tables, beds and sofas from outside, and drive under what it fits under.
