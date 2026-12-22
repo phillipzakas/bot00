@@ -1,0 +1,86 @@
+{
+ "At ease": {
+  "grams": 920,
+  "balance_mm": [
+   1.1,
+   0.7,
+   89.7
+  ],
+  "size_mm": [
+   92,
+   220,
+   220
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 26.6,
+   "backward": 27.7,
+   "left": 10.9,
+   "right": 11.8
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Puzzled: rolls half a step, the face stays tilted": {
+  "grams": 920,
+  "balance_mm": [
+   1.1,
+   -5.3,
+   90.4
+  ],
+  "size_mm": [
+   92,
+   220,
+   220
+  ],
+  "lowest_point_mm": 0.1,
+  "tips_at_deg": {
+   "forward": 26.4,
+   "backward": 27.5,
+   "left": 14.4,
+   "right": 8.0
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Standing its ground: both stays down": {
+  "grams": 920,
+  "balance_mm": [
+   1.1,
+   0.7,
+   88.4
+  ],
+  "size_mm": [
+   92,
+   268,
+   220
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 26.9,
+   "backward": 28.0,
+   "left": 47.8,
+   "right": 48.2
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Pointing: \"over there\"": {
+  "grams": 920,
+  "balance_mm": [
+   1.1,
+   -0.7,
+   89.3
+  ],
+  "size_mm": [
+   92,
+   251,
+   220
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 26.7,
+   "backward": 27.8,
+   "left": 11.8,
+   "right": 11.0
+  },
+  "passes_through_phone_mm3": []
+ }
+}

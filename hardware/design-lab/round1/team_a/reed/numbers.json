@@ -1,0 +1,86 @@
+{
+ "Listening: leaning in": {
+  "grams": 1002,
+  "balance_mm": [
+   16.4,
+   5.9,
+   97.2
+  ],
+  "size_mm": [
+   168,
+   141,
+   278
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.6,
+   "backward": 36.3,
+   "left": 33.0,
+   "right": 37.6
+  },
+  "passes_through_phone_mm3": []
+ },
+ "About to speak: drawn up": {
+  "grams": 1002,
+  "balance_mm": [
+   2.0,
+   -1.0,
+   102.1
+  ],
+  "size_mm": [
+   168,
+   140,
+   286
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 27.4,
+   "backward": 29.2,
+   "left": 34.4,
+   "right": 33.7
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Taken aback": {
+  "grams": 1002,
+  "balance_mm": [
+   -9.3,
+   0.3,
+   101.5
+  ],
+  "size_mm": [
+   174,
+   140,
+   277
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 32.4,
+   "backward": 24.2,
+   "left": 34.1,
+   "right": 34.3
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Peering round a corner": {
+  "grams": 1002,
+  "balance_mm": [
+   3.0,
+   -18.5,
+   96.9
+  ],
+  "size_mm": [
+   168,
+   187,
+   277
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 28.2,
+   "backward": 30.9,
+   "left": 42.1,
+   "right": 27.5
+  },
+  "passes_through_phone_mm3": []
+ }
+}

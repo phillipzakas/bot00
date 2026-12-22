@@ -1,0 +1,86 @@
+{
+ "Standing easy": {
+  "grams": 737,
+  "balance_mm": [
+   6.2,
+   0.5,
+   130.8
+  ],
+  "size_mm": [
+   272,
+   164,
+   235
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 37.4,
+   "backward": 40.7,
+   "left": 25.9,
+   "right": 26.3
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Lying low, looking up": {
+  "grams": 737,
+  "balance_mm": [
+   3.7,
+   -1.4,
+   97.0
+  ],
+  "size_mm": [
+   341,
+   164,
+   188
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 54.7,
+   "backward": 56.1,
+   "left": 34.0,
+   "right": 32.8
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Drawn up tall": {
+  "grams": 737,
+  "balance_mm": [
+   7.5,
+   2.5,
+   145.8
+  ],
+  "size_mm": [
+   201,
+   163,
+   254
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 23.3,
+   "backward": 28.1,
+   "left": 22.9,
+   "right": 24.5
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Looking back as it leaves": {
+  "grams": 737,
+  "balance_mm": [
+   -7.5,
+   -10.9,
+   119.0
+  ],
+  "size_mm": [
+   305,
+   128,
+   219
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 47.5,
+   "backward": 44.0,
+   "left": 32.2,
+   "right": 24.0
+  },
+  "passes_through_phone_mm3": []
+ }
+}
