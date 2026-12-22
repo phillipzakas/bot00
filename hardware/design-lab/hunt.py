@@ -13,9 +13,10 @@ Besides what sketch.py needs, concept.py must say:
     POSES = dict(                                       # joint settings of pose() for each job
         travel={...}, hide={...}, low_look={...}, peek={...}, high_look={...}, push={...})
         # peek may include yaw (the whole robot turned). In low_look and peek the robot looks toward +x.
-    LOOKS_WITH = dict(low_look="selfie", peek="rear")   # which camera does the job: "selfie" or "rear"
+    LOOKS_WITH = dict(low_look="cam", peek="cam", high_look="cam")   # which camera does the job
+        # "selfie" and "rear" exist only if pose() puts a phone on board; name the robot's own camera in EXTRA_EYES
 
-If the robot carries a mirror or an extra camera, add its view yourself: EXTRA_EYES = lambda **joints: {"name": (point, direction, half_angle)}
+The robot's own camera, or a mirror: EXTRA_EYES = lambda **joints: {"cam": (point, direction, half_angle)}
 with point in mm and direction in robot axes, and use that name in LOOKS_WITH.
 
 Everything here is geometry and hand formulas. Assumed: camera places and viewing angles (typical), door 4 N, grip 0.7.
@@ -48,7 +49,7 @@ def pose_at(c, joints):
 def eyes(c, joints):
     """Where each camera is and where it looks: {name: (point, unit direction, half angle)}."""
     p, whole = pose_at(c, joints)
-    place = p.places[0]
+    place = p.places[0] if p.places else None         # no phone on board: only EXTRA_EYES
     s = kit.PHONE_17PM
 
     def go(m):
@@ -57,7 +58,7 @@ def eyes(c, joints):
     def pt(x, y, z):
         return np.array(kit._centroid(go(box(x - .5, x + .5, y - .5, y + .5, z - .5, z + .5))))
     out = {}
-    for name, a, b in (("selfie", (s["t"] + 1.5, 0, s["h"] - 9), (s["t"] + 101.5, 0, s["h"] - 9)), ("rear", (-s["bump"] - 1.5, 22, s["h"] - 22), (-s["bump"] - 101.5, 22, s["h"] - 22))):
+    for name, a, b in () if place is None else (("selfie", (s["t"] + 1.5, 0, s["h"] - 9), (s["t"] + 101.5, 0, s["h"] - 9)), ("rear", (-s["bump"] - 1.5, 22, s["h"] - 22), (-s["bump"] - 101.5, 22, s["h"] - 22))):
         A, B = pt(*a), pt(*b)
         out[name] = (A, (B - A) / np.linalg.norm(B - A), HALF[name])
     if hasattr(c, "EXTRA_EYES"):
@@ -102,6 +103,11 @@ def bed(x0):
 def forces(c, joints):
     """Push at the robot's front, low on a door that is ajar."""
     p, whole = pose_at(c, joints)
+    if abs(whole.get("yaw", 0)) > 90:                  # it pushes tail first
+        back = sketch.Pose()
+        back.parts = [dict(q, solid=q["solid"].rotate([0, 0, 180])) for q in p.parts]
+        back.contacts = [(-t[0], -t[1]) for t in p.contacts]
+        p = back
     M, C = 0.0, np.zeros(3)
     for q in p.parts:
         M += q["grams"]
@@ -120,9 +126,11 @@ def forces(c, joints):
             h = float(v[v[:, 0] > hi[0] - 0.6][:, 2].mean())
     back = C[0] - min((t[0] for t in p.contacts), default=0.0)
     tip = W * back / h if h > 1 and back > 0 else (0.0 if back <= 0 else 1e9)
-    return dict(pushes_newton=round(min(motor, grip, tip), 1), limited_by=["motors", "grip", "tipping"][int(np.argmin([motor, grip, tip]))],
+    v = dr["rpm"] / 60.0 / dr.get("gear", 1.0) * 2 * math.pi * dr["radius"] / 1000.0
+    ramp = W * (math.sin(math.radians(25)) + 0.03) * dr["radius"] / 1000.0 / 0.0981 / (dr["motors"] * dr["stall"] * dr.get("gear", 1.0))
+    return dict(weighs_g=round(M), pushes_newton=round(min(motor, grip, tip), 1), limited_by=["motors", "grip", "tipping"][int(np.argmin([motor, grip, tip]))],
                 touches_door_at_mm=round(h), opens_4N_door=bool(min(motor, grip, tip) >= DOOR_N),
-                top_speed_m_s=round(dr["rpm"] / 60.0 / dr.get("gear", 1.0) * 2 * math.pi * dr["radius"] / 1000.0, 2))
+                top_speed_m_s=round(v, 2), reaches_1_m_s=bool(v >= 1.0), ramp_25_share_of_stall=round(ramp, 2))
 
 
 def outline_area(scene, y_max=None, y_min=None):
@@ -172,7 +180,9 @@ def measure(c):
             best = dict(camera=W["peek"], comes_out_on="right" if side < 0 else "left", shows_mm=round(float(wide)), shows_cm2=round(area, 1),
                         camera_height_mm=round(float(A[2])), looks_ahead=bool(D[0] > 0.7))
     out["peek"] = best
-    out["look_over"] = dict(camera_height_mm=round(max(float(v[0][2]) for v in eyes(c, P["high_look"]).values())))
+    e = eyes(c, P["high_look"])
+    top = W.get("high_look") or max(e, key=lambda n: (e[n][1][0] > 0.3, e[n][0][2]))
+    out["look_over"] = dict(camera=top, camera_height_mm=round(float(e[top][0][2])))
     out["push"] = forces(c, P["push"])
     out["balance"] = {n: sketch.measure(pose_at(c, j)[0])["tips_at_deg"] for n, j in P.items()}
     return out

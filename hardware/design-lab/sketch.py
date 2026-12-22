@@ -145,6 +145,9 @@ def measure(pose, heavy=True):
     if ph:
         hits = [[p["name"], round(kit._overlap(ph[0], p["solid"]))] for p in pose.parts if p["real"] and p["name"] != "phone"]
         out["passes_through_phone_mm3"] = [h for h in hits if h[1] > 5]
+    real = [p for p in pose.parts if p["real"]]              # a bought part inside another part means it does not fit
+    out["bought_parts_overlapping_mm3"] = [[a["name"], b["name"], round(v)] for i, a in enumerate(real) for b in real[i + 1:]
+                                           if not (a["printed"] and b["printed"]) for v in [kit._overlap(a["solid"], b["solid"])] if v > 20]
     return out
 
 
@@ -254,7 +257,7 @@ def sheet(c, folder):
     m = measure(c.pose(**{k: v for k, v in shots[0][1].items() if k not in WHOLE}))
     tips = m["tips_at_deg"]
     tips = "tips at: " + ", ".join("%s %s\u00b0" % kv for kv in tips.items()) if isinstance(tips, dict) else tips
-    dr.text((28, 1440), "%d x %d x %d mm    %d g with the heaviest phone    balance point %.0f mm up    %s" % (*m["size_mm"], m["grams"], m["balance_mm"][2], tips), fill=(60, 60, 60), font=font(24))
+    dr.text((28, 1440), "%d x %d x %d mm    %d g%s    balance point %.0f mm up    %s" % (*m["size_mm"], m["grams"], " with the heaviest phone" if any(p["name"] == "phone" for p in c.pose(**{k: v for k, v in c.SHOTS[0][1].items() if k not in WHOLE}).parts) else "", m["balance_mm"][2], tips), fill=(60, 60, 60), font=font(24))
     img.save(os.path.join(folder, "concept.png"))
 
 

@@ -152,6 +152,28 @@ def board_pico():
     return box(-32.5, 32.5, -28, 28, 0, 1.6) + box(-26, 25, -10.5, 10.5, 1.6, 12)
 
 
+def n20(shaft_x, axle_z, sy, y_face, encoder=True):
+    """An N20 geared motor lying across the robot, its shaft pointing outward through a wall. sy = +1 on the left, -1 on
+    the right. y_face = outer face of that wall; the gearbox stands against its inner side (wall 3 mm assumed).
+    Returns (motor solid, y where the shaft ends). Common sizes, 10 x 12 mm; measure yours. About 18 g with encoder, 10 g without."""
+    inner = y_face - sy * 3.0
+    long = 24.0 + (10.0 if encoder else 0.0)
+    ya, yb = sorted((inner, inner - sy * long))
+    sa, sb = sorted((inner, inner + sy * 10.0))
+    return box(shaft_x - 6, shaft_x + 6, ya, yb, axle_z - 5, axle_z + 5) + cyl_y(shaft_x, axle_z, sa, sb, 3.0, 16), inner + sy * 10.0
+
+
+def camera_board():
+    """A thumb-sized Wi-Fi camera board (XIAO ESP32S3 Sense class): 21 x 17.5 x 15 mm, about 8 g with lens and antenna (a guess).
+    Lens looks toward +x, its front on x = 0, the board behind it, centred on y and z."""
+    return box(-15, -3, -8.75, 8.75, -10.5, 10.5) + cyl_x(0, 0, -3, 0, 8, 24)
+
+
+def motor_driver():
+    """A dual motor driver board (DRV8833 class), 21 x 13 x 4 mm, 2 g: two motors each. Flat, centred, bottom on z = 0."""
+    return box(-10.5, 10.5, -6.5, 6.5, 0, 4)
+
+
 def cable_probe_z(x, y, z0, z1, d):
     """A plug-sized passage straight up through the decks. A servo plug needs 9 mm; a USB plug 13 mm."""
     return cyl_z(x, y, z0, z1, d, 24)
