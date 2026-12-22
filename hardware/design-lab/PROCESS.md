@@ -1,65 +1,67 @@
-# How the winning bot00 is chosen, second edition
+# How the winning bot00 is chosen, third edition
 
-Three teams design in parallel, experts review, a product lead decides. The teams, experts and lead are AI agents playing those roles: their opinions are informed judgement, not test results. The test programs give calculations. Nothing here replaces building the robot and trying it with people.
+Three teams design in parallel, experts review, a product lead decides. All are AI agents playing those roles: informed judgement, not test results. The test programs give calculations. Nothing here replaces building the robots and playing the game.
 
-## Why there is a second edition
+## How we got here
 
-Phase 1 (in `phase1/`, with its own brief and rules) produced three sound cars that were nearly the same car. The cause was the brief: it fixed four wheels and the steering, then asked for a long list of features. The next direction tried to separate them with animal features, which would have been three costumes on one car. The owner stopped it: no fake ears or handles, three truly different platforms, freedom to choose tracks or anything else, thinner bodies, and a machine that makes people curious and gives an AI something to learn from.
+1. **Phase 1** (`phase1/`): the brief fixed four wheels and steering, and three teams drew the same car.
+2. **Round 1** (`round1/`): form was set free. Nine very different concepts, and three reviews of them.
+3. **Now:** the owner gave the robots one mission: win at hide-and-seek. That turns "is it interesting?" into something that can be tested and played.
 
-What changed:
+## Roles
 
-- Form and way of moving are free. Purpose is fixed.
-- Ideas come before engineering: nine quick concepts are drawn and shown before any is developed.
-- Difference is a requirement and is checked, by laying the outlines side by side.
-- Movement counts. Every concept comes with a short clip, not only pictures.
-- "Interacts and learns" is now worth as much as looks. Decoration is worth nothing.
+To keep the three apart, each team has its own job in the game. Each robot should still manage the basics of the other role.
 
-## Rounds
+| Team | Role |
+|---|---|
+| A | **Seeker.** The best hunter: finds people and bots, wherever they are |
+| B | **Hider.** The hardest to find, and it watches you look for it |
+| C | **Bot hunter and trickster.** Plays both sides in one game, and is built to beat the other two robots |
 
-| Round | What happens | What the owner sees |
+## Steps
+
+| Step | What happens | What the owner sees |
 |---|---|---|
-| 1. Concepts | Each team invents three robots that differ from each other. Simple shapes, true sizes and weights | All nine, with pictures, clips and outlines side by side |
-| 2. Choice | A panel says what each makes them wonder. The product lead picks one per team, so that the three are as different as possible. The owner's preference overrules | The three picked, and why |
-| 3. Development | Each team engineers its robot for real: printable parts, phone hold, wiring. Experts review | Full designs, test results, reviews |
-| 4. Final | Teams answer the reviews. Blind scoring, the lead picks the winner | Scores and the winner |
-| 5. Finish | Faults fixed, best ideas from the other two added where they fit | Print files, build notes, design history |
+| 1. Robots | Each team designs one robot for its role, as a true-size sketch with a clip, and puts it through the hunt test | Three robots, in the house scenes, with test results |
+| 2. Reviews | Experts review; the product lead gives direction | Reviews and direction |
+| 3. Engineering | Each team engineers its robot for real: printable parts, phone hold, wiring, driving test | Full designs and results |
+| 4. Match | Blind scoring and a paper tournament between the three; the lead picks the winner | Scores, winner |
+| 5. Finish | Faults fixed, best ideas from the others added where they fit | Print files, build notes, design history |
 
-## How the teams are kept different
+## The hunt test, `hunt.py`
 
-- Each team starts from a different one of the three lessons in the brief: movement and voice; unexpected form and humour; interaction and doing things.
-- Each team first writes down the obvious answer, and may not hand it in.
-- A team's three concepts must differ from each other in at least three of these five: how it moves over the ground, the shape of the body, how the phone is carried, what else moves, what it does with people.
-- Teams do not see each other's work until round 3.
+Puts the sketch in a small house and measures, from its geometry:
+
+- **Hide:** the lowest gap it can get under and the narrowest it can back into.
+- **Look under:** standing 400 mm outside a bed with a 150 mm gap, how much of the floor under the bed its cameras can see past its own body and the bed frame.
+- **Peek:** when its camera just clears a door edge, how much of the robot sticks out for the other player to see.
+- **Look over:** how high its camera gets.
+- **Push:** how hard it can push a door without slipping, stalling or tipping, against 4 N.
+- **Balance** in every posture, and top speed.
+
+It also draws the scenes, and what the robot's own camera sees in them.
+
+**Limits.** Camera positions and viewing angles are typical values, not measured on the phone. 4 N for a door is an assumption: no source was found for household doors, and yours may need more. Speeds and pushing force are hand formulas. Noise is not measured.
 
 ## Experts
 
 | Expert | Looks at |
 |---|---|
-| Curiosity panel: a 7-year-old, a 17-year-old, an artist, an engineer, a grandparent (imagined) | What do I think it is, what do I want to try, what would I ask it |
-| Movement director | Whether it can express intent, attention, hesitation and humour with the joints it really has |
-| Learning researcher | What an AI could try, sense and improve on this body; room to grow |
-| Mechanical engineer | Would it work: balance, grip, torque, joints, strength, phone safety |
-| Print and assembly specialist | Prints first time, few parts, easy to wire and repair |
-
-Each works alone and names every design's single worst problem.
+| Game panel: a 7-year-old, a 17-year-old, a parent, a pet owner (imagined) | Is it fun to play against, is it fair, does it make you want another round |
+| Hunt strategist (embodied AI) | Would it win? What it sees and hears, how it searches or picks a spot, what it learns |
+| Mechanical engineer and print specialist | Would it work, survive and print |
 
 ## Gates
 
-A design that fails one at the final cannot win: holds the owner's phone firmly on a 25 degree slope and in a sudden stop; crosses a pencil on wood and on carpet; climbs and descends 25 degrees; prints without supports; runs from today's electronics; no decoration.
+Holds the phone firmly on a 25 degree slope, in a sudden stop and when it falls over; crosses a pencil on wood and carpet; climbs and descends 25 degrees; looks under, peeks, and pushes the ajar door in the test; prints without supports; runs from today's electronics; no decoration.
 
 ## Scoring: 100 points
 
 | Points | What |
 |---|---|
-| 25 | **Curiosity.** People want to know what it is and what it will do next. It starts the imagination. |
-| 25 | **Interacts and learns.** It can do things with people and objects, sense what happened and do better |
-| 20 | **Moves well.** Ramps, carpet, obstacles, turning, and moving with expression |
-| 15 | **A real platform.** Sensors, computer, storage, LEGO, cables, repair |
-| 15 | **Can be built.** Prints first time, sensible number of parts, holds the phone safely |
+| 40 | **Wins the game.** The hunt test, and the strategist's judgement of its role |
+| 20 | **Learns.** Gets better from game to game, in a way that can be measured |
+| 20 | **Fun and curiosity.** People want to play, and to play again |
+| 20 | **Can be built.** Prints first time, reliable, protects the phone, room to grow |
 
-The final is judged blind, as X, Y and Z, each judge in a different order. Scores inform the lead's choice and do not make it; if the lead picks a lower score, the final document says why.
-
-## Tests
-
-- `sketch.py` (round 1): weight, balance, tipping angles and size of a concept in each of its poses, plus pictures and a clip.
-- `kit.py` and `drive.py` (from round 3): detailed measurements and driving in a physics simulator. They were written for wheels and are being extended to tracks and moving bodies. Their limits are described in `phase1/PROCESS.md`.
+The final is judged blind. Scores inform the lead's choice and do not make it; if the lead picks a lower score, the final document says why. The owner's preference overrules.

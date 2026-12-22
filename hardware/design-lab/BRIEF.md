@@ -1,42 +1,56 @@
-# bot00: design brief, second edition
+# bot00: design brief, third edition. Win at hide-and-seek
 
-bot00 is a small robot whose brain, face, eyes, ears and voice are a phone. It needs a body. The body is a **platform from which an AI model can interact with people and the world around it, and learn from what happens**. This stage proves that concept.
+bot00 is a small robot whose brain, face, eyes, ears and voice are a phone. The owner's goal now: **build robots that win at hide-and-seek**, against people and against other bots, in an ordinary home.
 
-The first edition fixed four wheels, tank steering and a list of features. Three teams obeyed it and drew the same car three times. This edition fixes the purpose and leaves the form to you.
+It is still a proof of concept for something bigger: an AI that interacts with people and the world around it and learns from what happens. Hide-and-seek is a perfect test of that. It needs moving, seeing, guessing what someone else can see, patience and humour, and every game ends with a result the AI can learn from.
 
-## What it must do to people
+## The mission
 
-Someone who sees it should want to know what it is, what it can do and what it will do next. It should make them imagine things.
+A robot must be able to **hide**, or to **search** for people and bots that are hiding, or both.
 
-Think about how different R2-D2, C-3PO and the slab robot from Interstellar look, and that each one's form comes from what it does. One wins you with interaction and character, one with humour and a form nobody expected, one with voice and movement. That is the standard. Do not copy them or any other existing robot, toy or character: take the lesson, not the look.
+It must be able to:
+1. **Look under** tables, beds and sofas from outside, and drive under what it fits under.
+2. **Peek round** an open door, a door frame or a corner, showing as little of itself as it can.
+3. **Push open a door that is already ajar**, gently, and get through. It never has to work a handle or a latch.
+4. Cross a home to do it: wood, medium carpet, door strips, a pencil (8 mm), and ramps up to 25 degrees with an iPhone 17 Pro Max aboard.
 
-- **Character comes from form, movement, timing, sound and behaviour.** Never from costume.
-- **No fake ears, tails, gills, wings, beaks or other animal parts. No stuck-on handles. No decoration.** Every part does a job. If a part were removed and nothing stopped working, remove it.
-- It can be picked up by its own body.
+It does not have to carry or move objects.
+
+What wins:
+- **A hider** gets into places people do not expect, fits low or narrow gaps, turns its screen away or dark, keeps silent (servos whine: it must hold its position with the motors off), can see out without being seen, and may slip to a new place when the seeker's back is turned.
+- **A seeker** covers rooms quickly, sees low and high, looks behind and under things without driving round all of them, notices a foot, a giggle or a glow, remembers where it has looked, and guesses where you will hide next time.
+
+Today's app already plays one half: a person hides the phone, it stays silent and gives a whistle now and then. It cannot yet hide itself or seek.
+
+## What makes people love it
+
+- **Character comes from form, movement, timing, sound and behaviour.** Never costume: no fake ears, tails, gills, wings or beaks, no stuck-on handles, no decoration. If a part can come off and nothing stops working, it goes.
+- Seeing it peek round a door, or finding it under your bed, should be a moment people tell others about.
+- Do not copy existing robots, toys or film characters.
 
 ## What is free
 
-Everything not listed under "What is fixed". In particular:
-
-- **How it moves:** tracks, two wheels, three, four, six, wheels of any size, a ball, legs, legs that are wheels, rolling its whole body, sliding, tilting, something new. Across the nine concepts of round 1, at least one uses 4 to 6 wheels, at least one uses tracks, and at least one is a thin body much smaller than the phone.
-- **The body:** thin, tall, flat, split, folding, a frame, a ring, a single slab. It may be much smaller than the phone, with the phone sticking out at the sides or the top. It may be almost nothing but the phone.
-- **The phone:** upright, sideways, or able to turn, tilt, rise or lie down. It may be part of the structure.
-- **What else moves.** The servo board drives 16 motors. The first cars used four. A robot that can nod, lean, rise, turn its face without turning its body, point, push or change shape can say far more, and learn far more.
-- Colours, materials, proportions, posture.
+How it moves (tracks, wheels of any number and size, rings, legs, anything), its shape and size, how the phone sits and whether it turns, tilts, rises or lies flat, what else moves, colours and materials. You may start from any of the nine concepts of round 1 (`round1/`), your own or another team's, combine them, or start again. Credit what you use. The three teams' robots must not look alike or move alike.
 
 ## What is fixed
 
-- **The phone.** Must take an iPhone 17 Pro Max (78 x 163.4 x 8.75 mm, 233 g, the owner's phone) and be adjustable or sized for one up to 84 x 170 x 21 mm, 35 mm deep in the upper third where the cameras are, 326 g. It is held firmly, without magnets, and goes in and out with one hand. The screen, the selfie camera and the rear cameras stay clear and the charging port can be reached.
-- **Ground.** Medium-pile carpet and wooden floors, over a pencil (8 mm), and up and down a 25 degree ramp with the iPhone aboard.
-- **Electronics.** A Pico 2 W on a Waveshare servo board (65 x 56 mm, 16 servo outputs, 5 V, 3 A in total) and a 4 x AA holder (58 x 62 x 16 mm, 105 g with cells). Either may be placed anywhere, or the battery replaced by a small USB power bank.
-- **Motors.** On hand: four FS90R continuous servos (23 x 12.5 x 22 mm, 10 g, 1.3 kg cm stall, 110 rpm, no position feedback) with 60 mm wheels; some N20 gear motors, which need a small driver board; Bambu CyberBrick kits. You may add up to **six** ordinary small servos (SG90 or MG90S class, 23 x 12.5 x 22 mm, about 1.8 kg cm, 180 degrees, a few dollars each) and other cheap common parts: bearings, rubber bands or O-rings, springs, steel rod, M3 screws. List every part to buy, about $40 at most.
-- **Making it.** Bambu P1S (250 mm usable), PETG; soft TPU is allowed for tyres, tracks or bumpers. No supports. Printed LEGO studs fit real LEGO (sizes in `kit.py`); printed LEGO sockets do not.
-- **Growing.** A place for LEGO studs, and for later sensors (distance, 60 GHz radar, lidar, ultrasound), a Raspberry Pi 5 and storage. Cables with plugs on (9 mm) can get from each motor to the board and through the middle of any plate.
-- **Safe to touch.** No sharp tips, no finger-crushing joints, no small parts that come off.
+- **The phone.** An iPhone 17 Pro Max (78 x 163.4 x 8.75 mm, 233 g; the owner's phone), and adjustable or sized for one up to 84 x 170 x 21 mm, 35 mm deep in the upper third where the cameras are, 326 g. Held firmly without magnets, also when the robot falls over; in and out with one hand; charging port reachable. The selfie camera and the rear cameras each keep a clear view in the postures that use them.
+- **Electronics.** A Pico 2 W on a Waveshare servo board (65 x 56 mm, 16 servo outputs, 5 V, 3 A in total) and a 4 x AA holder (58 x 62 x 16 mm, 105 g with cells), or a small USB power bank instead.
+- **Motors.** On hand: four FS90R continuous servos (23 x 12.5 x 22 mm, 10 g, 1.3 kg cm stall, 110 rpm, no position feedback) with 60 mm wheels; some N20 gear motors, which need a small driver board; Bambu CyberBrick kits. You may add up to six small servos (SG90 or MG90S class, about 1.8 kg cm, 180 degrees). Trust any servo to 40% of its stall torque, not more. Cheap common parts are fine: bearings, O-rings, springs, rod, a mirror, a small LED light, a distance sensor. List what to buy, about $40 at most.
+- **Making it.** Bambu P1S (250 mm usable), PETG, and TPU for tyres, tracks and bumpers. No supports. A clear way to wire it and to change the battery.
+- **Growing.** Some LEGO studs (sizes in `kit.py`; printed sockets do not work), and room for later sensors (distance, 60 GHz radar, lidar, ultrasound), a Raspberry Pi 5 and storage. The hunt comes first: do not grow the robot to make room.
+- **Safe to touch.** No sharp tips, no finger traps, nothing small that comes off, and it cannot hurt a pet or tip itself down on someone's fingers.
 
 Privacy is out of scope until the concept is proven.
 
-## The two questions every robot must answer
+## What the phone can do today
 
-1. **What does it do that makes someone lean in?** Describe ten seconds with a person: what it does, what they do, what it does back.
-2. **What does it learn by doing that?** Name what it tries, what it senses with today's phone (camera, microphone, motion sensors, touch screen), and what it would do differently the next time.
+The app is a web page in Safari. It has: one camera at a time (selfie, or a rear lens), microphone, loudspeaker, motion sensors, touch, and a screen that can go black. It has no lidar and no exact position. The rear light may be switchable from a web page: treat that as unproven. A robot that needs something more must say so and say what it costs.
+
+## Useful sizes
+
+Gaps under furniture vary; nobody has measured the owner's. Robot vacuums are about 80 to 105 mm high and are built to fit under most of it, so 100 mm is a good target for a robot that wants to go under things. Our phone alone is 78 mm wide on its long edge and 9 mm thick lying flat.
+
+## What it must learn
+
+Say what your robot gets better at from game to game, how it knows the result by itself, and what it changes next time. Cloud AI takes a second or more to answer, so reflexes (stop, duck, freeze) run on the phone and the Pico.
