@@ -42,3 +42,22 @@ Work in the spirit; do not imitate a known product. The three must be plainly di
 - `hunt.py` run on it, POSES as in the layout, plus `look_down=dict(up=120)`: 4 N, 1.0 m/s, no tipping at 120 when stopping.
 - `NOTES.md`, under 600 words: the one sentence; what was removed; the family of numbers; materials and finish; how it is printed and assembled without visible screws; the hinge, gear, holding and torque; how it shows character through movement alone (hello, thinking, found, goodnight, in seconds); numbers; parts and rough cost; biggest risk.
 - Look at your pictures at full size, take something away, and look again. Repeat until nothing is left to remove.
+
+## Added by the owner while round 5 was under way
+
+"for colors and design inspiration use star wars and 2001: space odyssey. don't let the designs look like boring hobby platforms."
+
+This page still holds: minimal, exact, grown-up. But the object must now feel as if it came off the set of a great film, and it must have presence. Where "one accent, neutral" and this note differ, this note wins: up to three colours, chosen as a palette.
+
+**A hobby platform is:** a box or plate with four exposed wheels at the corners, hub caps, a phone holder on top, parts bolted on. If a stranger could say "robot car kit", start again. Hide or half-hide the wheels in the form, give the body a silhouette that is recognisable as a black shape from the front and from the side, and design its shadow line.
+
+What to take from the films:
+- **2001: A Space Odyssey:** the black monolith and its exact proportion; seamless white interiors lit from within; the centrifuge; a single glowing red point; symmetry; slow, sure movement; silence.
+- **Star Wars:** the used future: warm off-white hulls with panel lines, recesses and dense mechanical detail inside calm surfaces, faded blocks of rust red, mustard or slate blue, soft wear; and the other side: polished black, graphite, hard light, thin white and red lines. Droids that act with nothing but a tilt and a pause.
+
+One corner each, so that the three stay different:
+- **Team A: the white ship.** 2001's interiors and craft: seamless white, light from within, one red point.
+- **Team B: the used future.** Star Wars' workshop side: hull panels, recesses, exposed mechanism, faded colour blocks. Detail is dense in few places, calm elsewhere, and every line is a real joint, vent, hatch or fastener.
+- **Team C: the monolith.** The phone is a black slab that stands up by itself. Black on black, graphite, one thin line of light.
+
+Take atmosphere, colour, proportion and light. Do not copy any ship, droid, character, helmet, emblem or name; this is a public project. Any glow must be able to go dark while hiding. In the pictures a glowing part is `p.add(..., glow=True)` if `Pose.add` allows it, or as `Pose.phone` does it.
