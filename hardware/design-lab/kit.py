@@ -128,12 +128,17 @@ def servo_and_wheel(shaft_x, axle_z, sy, y_face, case_dir):
     return case + tabs, cyl_y(shaft_x, axle_z, ya, yb, WHEEL_D, 64), case_x
 
 
-def phone_solid(spec):
+PHONE_CORNER = 12.0      # corner radius of a real phone seen from the front; typical, not measured
+
+
+def phone_solid(spec, rounded=False):
     """Phone in its own axes: back face on x = 0, screen on x = +t, bottom edge on z = 0, centred on y.
     The camera bump sticks out of the back (toward -x) above bump_from."""
     w, h, t = spec["w"], spec["h"], spec["t"]
     body = rounded_rect(t, w, min(3.0, t / 2 - 0.5)).extrude(h).translate([t / 2, 0, 0])
     bump = box(-spec["bump"], 0.5, -w / 2 + 4, w / 2 - 4, spec["bump_from"], h - 4)
+    if rounded:            # real corners: a small claw that catches a square corner can miss this one
+        body = body ^ rounded_rect(w, h, PHONE_CORNER).extrude(t + 2).rotate([90, 0, 90]).translate([-1, 0, h / 2])
     return body + bump
 
 
@@ -160,6 +165,7 @@ class Design:
         self.printed, self.bought, self.wheels, self.future, self.cable = [], [], [], [], []
         self.phone_place = None
         self.phone_sideways = False
+        self.iphone_place, self.iphone_swap = None, {}
         self.notes = {}
 
     def add_print(self, name, placed, as_printed, color, count=None):
@@ -183,9 +189,16 @@ class Design:
         self.phone_place = place
         self.phone_sideways = bool(sideways)
 
-    def add_future(self, name, solid, color=(0.85, 0.25, 0.75), grams=0.0):
-        """A sensor or computer the design leaves room for. Drawn in its own picture; not part of today's weight."""
-        self.future.append(dict(name=name, solid=solid, color=tuple(color), grams=float(grams)))
+    def fit_iphone(self, place, swap=None):
+        """How the iPhone 17 Pro Max sits, if that differs from the largest phone: place(solid) as in set_phone,
+        and swap = {name of a printed part: solid where it sits now, or None if it is taken off}. A name that is not
+        on the car yet (a spacer, say) is added. The rig then measures the iPhone with those parts in place."""
+        self.iphone_place, self.iphone_swap = place, dict(swap or {})
+
+    def add_future(self, name, solid, color=(0.85, 0.25, 0.75), grams=0.0, replaces=()):
+        """A sensor or computer the design leaves room for. Drawn in its own picture; not part of today's weight.
+        replaces: names of today's parts, or of other future parts, that come off when this one goes on."""
+        self.future.append(dict(name=name, solid=solid, color=tuple(color), grams=float(grams), replaces=tuple(replaces)))
 
     def add_cable_hole(self, name, probe):
         """A passage for cables, given as the solid a plug sweeps through (see cable_probe_z). The rig checks
@@ -319,9 +332,18 @@ def measure(d):
     fut = []
     for f in d.future:
         for n, s in solids:
+            if n.split("#")[0] in f["replaces"]:
+                continue
             v = _overlap(f["solid"], s)
             if v > 0.5:
                 fut.append([f["name"], n, round(v, 1)])
+    for i, f in enumerate(d.future):
+        for g in d.future[i + 1:]:
+            if g["name"] in f["replaces"] or f["name"] in g["replaces"]:
+                continue
+            v = _overlap(f["solid"], g["solid"])
+            if v > 0.5:
+                fut.append([f["name"], g["name"], round(v, 1)])
     out["future_parts"] = [f["name"] for f in d.future]
     out["future_collisions_mm3"] = fut
 
@@ -331,24 +353,62 @@ def measure(d):
     else:
         lo_ph, hi_ph = _bounds(phone_max)
         printed_all = union([s for p in d.printed for s in p["placed"]]) ^ box(lo_ph[0] - 45, hi_ph[0] + 45, lo_ph[1] - 45, hi_ph[1] + 45, lo_ph[2] - 45, hi_ph[2] + 45)
+        near = box(lo_ph[0] - 45, hi_ph[0] + 45, lo_ph[1] - 45, hi_ph[1] + 45, lo_ph[2] - 45, hi_ph[2] + 45)
         res = {}
         for label, spec in (("largest", PHONE_MAX), ("iphone_17_pro_max", PHONE_17PM)):
+            put, holder = place, printed_all
+            if label != "largest" and d.iphone_place is not None:
+                put = d.iphone_place
+                keep = [s for p in d.printed if p["name"] not in d.iphone_swap for s in p["placed"]]
+                new = [s for s in d.iphone_swap.values() if s is not None]
+                for n, s in d.iphone_swap.items():
+                    hit = 0.0 if s is None else sum(_overlap(s, k) for k in keep)
+                    if hit > 0.5:
+                        prob.append("with the iPhone fitted, %s overlaps other parts (%.0f mm3)" % (n, hit))
+                holder = union(keep + new) ^ near
             ph = phone_solid(spec)
-            hit = _overlap(place(ph), printed_all)
+            hit = _overlap(put(ph), holder)
+            ph = phone_solid(spec, rounded=True)       # must fit with square corners, must be held with round ones
+            hit_r = _overlap(put(ph), holder)
+            # name the directions as a person standing behind the robot would, whichever way the phone is turned
+            org = _centroid(put(box(-1, 1, -1, 1, -1, 1)))
+            ey = _centroid(put(box(-1, 1, 99, 101, -1, 1))) - org
+            ez = _centroid(put(box(-1, 1, -1, 1, 99, 101))) - org
+            up, side = ((0, 0, 1), (0, 1, 0)) if abs(ez[2]) >= abs(ey[2]) else ((0, 1, 0), (0, 0, 1))
+            if (ez if up[2] else ey)[2] < 0:
+                up = tuple(-v for v in up)
+            if (ey if side[1] else ez)[1] < 0:
+                side = tuple(-v for v in side)
+            ways = dict(toward_screen=(1, 0, 0), toward_back=(-1, 0, 0), left_end=side, right_end=tuple(-v for v in side),
+                        down=tuple(-v for v in up), up_and_out=up)
             play = {}
-            for name, vec in (("toward_screen", (1, 0, 0)), ("toward_back", (-1, 0, 0)), ("left", (0, 1, 0)), ("right", (0, -1, 0)),
-                              ("down", (0, 0, -1)), ("up_and_out", (0, 0, 1))):
+            for name, vec in ways.items():
                 free = None
-                for s in np.arange(1.0, 40.01, 1.0):
-                    if _overlap(place(ph.translate([vec[0] * s, vec[1] * s, vec[2] * s])), printed_all) > max(hit, 0.0) + 2.0:
-                        free = round(float(s) - 1.0, 1)
+                for s in np.concatenate([np.arange(0.5, 4.01, 0.5), np.arange(5.0, 40.01, 1.0)]):
+                    if _overlap(put(ph.translate([vec[0] * s, vec[1] * s, vec[2] * s])), holder) > hit_r + 2.0:
+                        free = round(float(s) - (0.5 if s <= 4 else 1.0), 1)
                         break
                 play[name] = free if free is not None else "not stopped within 40 mm"
-            screen = place(box(spec["t"], spec["t"] + 3.0, -spec["w"] / 2 + 4, spec["w"] / 2 - 4, 6, spec["h"] - 6))
-            res[label] = dict(overlap_with_holder_mm3=round(hit, 1), play_before_stopped_mm=play,
-                              screen_covered_share=round(_overlap(screen, printed_all) / screen.volume(), 3))
+            # how far it can rock forward about its lower front edge, as it would when the car stops nose down
+            ax = np.cross(up, (1, 0, 0))
+            foot = -spec["w"] / 2 * abs(up[1]) if up[1] else (0.0 if up[2] > 0 else spec["h"])
+            piv = np.array([spec["t"], foot * (1 if up[1] > 0 else -1) if up[1] else 0.0, 0.0 if up[1] else foot])
+            rock = "falls forward"
+            for a in np.concatenate([np.arange(0.5, 5.01, 0.5), np.arange(6.0, 30.01, 1.0)]):
+                m = ph.translate(list(-piv)).rotate([float(v) * float(a) for v in ax]).translate(list(piv))
+                if _overlap(put(m), holder) > hit_r + 2.0:
+                    rock = round(float(a) - (0.5 if a <= 5 else 1.0), 1)
+                    break
+            screen = put(box(spec["t"], spec["t"] + 3.0, -spec["w"] / 2 + 4, spec["w"] / 2 - 4, 6, spec["h"] - 6))
+            res[label] = dict(overlap_with_holder_mm3=round(hit, 1), play_before_stopped_mm=play, rocks_forward_deg=rock,
+                              screen_covered_share=round(_overlap(screen, holder) / screen.volume(), 3))
             if hit > 2.0:
                 prob.append("the %s phone does not fit its holder (overlap %.0f mm3)" % (label, hit))
+            if isinstance(rock, str) or rock > 2.0:
+                prob.append("the %s phone rocks forward: %s" % (label, rock if isinstance(rock, str) else "%s degrees" % rock))
+            loose = [n for n, v in play.items() if n != "up_and_out" and (isinstance(v, str) or v > 1.0)]
+            if loose:
+                prob.append("the %s phone can move more than 1 mm: %s" % (label, ", ".join("%s %s" % (n, play[n]) for n in loose)))
         out["phone"] = res
         out["phone_sideways"] = bool(getattr(d, "phone_sideways", False))
         c = _centroid(phone_max)

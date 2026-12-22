@@ -2,7 +2,11 @@
  "team": "Team C",
  "name": "Magpie",
  "tagline": "A wide-eyed collector: face between the wheels, brain rack on its back, a crest that folds over its camera",
- "problems": [],
+ "problems": [
+  "the largest phone rocks forward: 3.0 degrees",
+  "the iphone_17_pro_max phone rocks forward: falls forward",
+  "the iphone_17_pro_max phone can move more than 1 mm: toward_screen 12.0, left_end 7.0, down 3.0"
+ ],
  "mass_g": 808.3,
  "printed_g": 256.3,
  "balance_point_mm": [
@@ -62,11 +66,12 @@
    "play_before_stopped_mm": {
     "toward_screen": 0.0,
     "toward_back": 0.0,
-    "left": 0.0,
-    "right": "not stopped within 40 mm",
+    "left_end": 0.0,
+    "right_end": 0.0,
     "down": 0.0,
-    "up_and_out": 0.0
+    "up_and_out": "not stopped within 40 mm"
    },
+   "rocks_forward_deg": 3.0,
    "screen_covered_share": 0.007
   },
   "iphone_17_pro_max": {
@@ -74,11 +79,12 @@
    "play_before_stopped_mm": {
     "toward_screen": 12.0,
     "toward_back": 0.0,
-    "left": 3.0,
-    "right": "not stopped within 40 mm",
-    "down": 0.0,
-    "up_and_out": 7.0
+    "left_end": 7.0,
+    "right_end": 0.5,
+    "down": 3.0,
+    "up_and_out": "not stopped within 40 mm"
    },
+   "rocks_forward_deg": "falls forward",
    "screen_covered_share": 0.0
   }
  },

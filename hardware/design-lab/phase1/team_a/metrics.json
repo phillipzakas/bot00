@@ -2,7 +2,11 @@
  "team": "Team A",
  "name": "GECKO",
  "tagline": "Terrain first: the phone lies on its side between the four wheels, so it cannot fall on its face",
- "problems": [],
+ "problems": [
+  "the largest phone rocks forward: 5.0 degrees",
+  "the iphone_17_pro_max phone rocks forward: falls forward",
+  "the iphone_17_pro_max phone can move more than 1 mm: toward_screen 12.0, right_end 6.0, down 3.0"
+ ],
  "mass_g": 828.7,
  "printed_g": 274.7,
  "balance_point_mm": [
@@ -69,13 +73,14 @@
   "largest": {
    "overlap_with_holder_mm3": 0.0,
    "play_before_stopped_mm": {
-    "toward_screen": 0.0,
+    "toward_screen": 0.5,
     "toward_back": 0.0,
-    "left": 0.0,
-    "right": 0.0,
+    "left_end": 0.0,
+    "right_end": 0.0,
     "down": 0.0,
-    "up_and_out": 0.0
+    "up_and_out": 5.0
    },
+   "rocks_forward_deg": 5.0,
    "screen_covered_share": 0.021
   },
   "iphone_17_pro_max": {
@@ -83,11 +88,12 @@
    "play_before_stopped_mm": {
     "toward_screen": 12.0,
     "toward_back": 0.0,
-    "left": 3.0,
-    "right": 3.0,
-    "down": 0.0,
-    "up_and_out": 6.0
+    "left_end": 0.0,
+    "right_end": 6.0,
+    "down": 3.0,
+    "up_and_out": 8.0
    },
+   "rocks_forward_deg": "falls forward",
    "screen_covered_share": 0.0
   }
  },

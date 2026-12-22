@@ -62,17 +62,23 @@ The baseline's real weakness is balance: a 326 g phone standing 150 mm up puts t
 Your folder holds one file you write, `design.py`, with `build()` returning a `kit.Design`. Read `kit.py` (the helpers and the rig) and `baseline/design.py` (a worked example). `../print/wheels/gen_wheel_base.py` has a servo bracket that is known to be reasonable: copy from it freely.
 
 ```
-PY=/private/tmp/claude-501/s/828694494065/scratchpad/cad/venv/bin/python
+PY=/private/tmp/claude-501/s/682694265625/scratchpad/sim/bin/python
 $PY kit.py phaseN/team_x --no-picture      # numbers only, a few seconds
 $PY kit.py phaseN/team_x                   # numbers and preview.png, about half a minute
 ```
+
+If the iPhone needs a spacer, liner or a part turned round, tell the rig with `d.fit_iphone(place, swap)`, so that it measures the iPhone the way it would really be used. If a future part takes the place of another, say so with `add_future(..., replaces=("battery 4xAA",))`; otherwise the rig reports a clash.
+
+Real phones have rounded corners. The rig checks that a square-cornered phone fits and that one with 12 mm corners is still held, and it measures how far the phone can rock forward (2 degrees at most).
+
+Privacy is out of scope for now: the owner wants the vehicle proven first. Physical safety is in scope.
 
 Run from `hardware/design-lab`. Look at `preview.png` yourself (open the image) and fix what looks wrong: floating parts, parts that pass through each other, walls too thin to print (under 1.6 mm), overhangs flatter than 45 degrees. Keep going until the rig says "no problems found by the rig", or say exactly which problem remains and why.
 
 From phase 2 on, also drive the car in the physics test and fix what it finds (about 15 seconds; needs `mujoco`):
 
 ```
-python drive.py phaseN/team_x
+$PY drive.py phaseN/team_x
 ```
 
 `PROCESS.md` says how the phases run, which gates a design must pass and how it is scored.
@@ -94,5 +100,5 @@ Hand in, in your folder:
 
 - **Mechanical engineer:** carpet, wood, pencils, 25 degree ramps, balance, grip, torque, strength of the printed parts, printability.
 - **Designer:** how it looks and whether it makes people feel wonder. Character, proportion, colour, motion.
-- **AI reviewer:** whether it can gather useful, interesting real-world data, and how well it can grow: sensors, compute, storage, power, connectivity, privacy.
+- **AI reviewer:** whether it can gather useful, interesting real-world data, and how well it can grow: sensors, compute, storage, power, connectivity.
 - **Product lead:** final say on which features and ideas stay, and on the winner. The winning design should be smart, clever, useful and memorable.

@@ -5,6 +5,10 @@
  "problems": [
   "1 pairs of parts overlap",
   "the largest phone does not fit its holder (overlap 259 mm3)",
+  "the largest phone rocks forward: falls forward",
+  "the largest phone can move more than 1 mm: toward_screen not stopped within 40 mm, left_end not stopped within 40 mm, right_end not stopped within 40 mm",
+  "the iphone_17_pro_max phone rocks forward: falls forward",
+  "the iphone_17_pro_max phone can move more than 1 mm: toward_screen 5.0, left_end not stopped within 40 mm, right_end not stopped within 40 mm",
   "no cable passage named wheel_fl",
   "no cable passage named wheel_fr",
   "no cable passage named wheel_rl",
@@ -65,11 +69,12 @@
    "play_before_stopped_mm": {
     "toward_screen": "not stopped within 40 mm",
     "toward_back": 0.0,
-    "left": "not stopped within 40 mm",
-    "right": "not stopped within 40 mm",
+    "left_end": "not stopped within 40 mm",
+    "right_end": "not stopped within 40 mm",
     "down": 0.0,
     "up_and_out": "not stopped within 40 mm"
    },
+   "rocks_forward_deg": "falls forward",
    "screen_covered_share": 0.0
   },
   "iphone_17_pro_max": {
@@ -77,11 +82,12 @@
    "play_before_stopped_mm": {
     "toward_screen": 5.0,
     "toward_back": 0.0,
-    "left": "not stopped within 40 mm",
-    "right": "not stopped within 40 mm",
+    "left_end": "not stopped within 40 mm",
+    "right_end": "not stopped within 40 mm",
     "down": 0.0,
     "up_and_out": "not stopped within 40 mm"
    },
+   "rocks_forward_deg": "falls forward",
    "screen_covered_share": 0.0
   }
  },
