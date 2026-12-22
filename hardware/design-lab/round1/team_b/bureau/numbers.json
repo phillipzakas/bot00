@@ -1,0 +1,86 @@
+{
+ "Open for business": {
+  "grams": 951,
+  "balance_mm": [
+   29.9,
+   -2.3,
+   69.1
+  ],
+  "size_mm": [
+   215,
+   190,
+   156
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 47.3,
+   "backward": 43.2,
+   "left": 51.6,
+   "right": 50.1
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Shut": {
+  "grams": 948,
+  "balance_mm": [
+   3.4,
+   -2.3,
+   69.2
+  ],
+  "size_mm": [
+   140,
+   190,
+   156
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.0,
+   "backward": 29.0,
+   "left": 51.6,
+   "right": 50.1
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Considering what you gave it": {
+  "grams": 951,
+  "balance_mm": [
+   29.3,
+   -2.3,
+   69.6
+  ],
+  "size_mm": [
+   215,
+   190,
+   150
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 47.4,
+   "backward": 42.7,
+   "left": 51.4,
+   "right": 49.9
+  },
+  "passes_through_phone_mm3": []
+ },
+ "Shut, and keeping it": {
+  "grams": 948,
+  "balance_mm": [
+   3.5,
+   -2.3,
+   69.2
+  ],
+  "size_mm": [
+   140,
+   190,
+   156
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.0,
+   "backward": 29.1,
+   "left": 51.6,
+   "right": 50.1
+  },
+  "passes_through_phone_mm3": []
+ }
+}
