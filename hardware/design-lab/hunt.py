@@ -260,12 +260,12 @@ def draw(c, m, folder):
 def compare(out, folders):
     """The robots side by side, all at one scale: travelling, hiding, looking as high as they can."""
     cs = [sketch.load(f) for f in folders]
-    w, h, one = 660, 470, (np.array([-150, -150, 0]), np.array([150, 150, 350]))
+    w, h, one = 660, 470, (np.array([-125, -125, 0]), np.array([125, 125, 240]))
     img = Image.new("RGB", (len(cs) * w, 3 * h + 90), "white")
     dr = ImageDraw.Draw(img)
     for i, c in enumerate(cs):
         dr.text((i * w + 16, 8), c.NAME, fill=(20, 20, 20), font=sketch.font(36))
-        dr.text((i * w + 16, 54), "%s, %s" % (c.TEAM, {"seeker": "seeker", "hider": "hider"}.get(c.ROLE, "bot hunter and trickster")), fill=(110, 110, 110), font=sketch.font(20))
+        dr.text((i * w + 16, 54), "%s, %s" % (c.TEAM, {"seeker": "seeker", "hider": "hider"}.get(c.ROLE, "hider and seeker")), fill=(110, 110, 110), font=sketch.font(20))
         for k, (pose, text) in enumerate((("travel", "Travelling"), ("hide", "Hiding"), ("high_look", "Looking up"))):
             pic = sketch.render(robot(c, dict(c.POSES[pose], yaw=180 if eyes(c, dict(c.POSES[pose], yaw=0)).get("selfie", (0, (1.0,)))[1][0] < -0.5 else 0)), -42, 15, w - 8, h - 8, box_=one, margin=1.0)
             ImageDraw.Draw(pic).text((12, 8), text, fill=(40, 40, 40), font=sketch.font(20))
