@@ -1,0 +1,104 @@
+{
+ "largest_phone": {
+  "wood": {
+   "straight_3s_mm": 855,
+   "drift_mm": 0,
+   "stop_lean_deg": 0.1,
+   "turn_deg_per_s": 107,
+   "highest_rod_mm": 30,
+   "highest_rod_one_side_mm": 22,
+   "highest_step_mm": 18,
+   "ramp_25_up": {
+    "climbs": true,
+    "holds": true,
+    "restarts": true,
+    "most_lean_deg": 0.2
+   },
+   "ramp_25_down": {
+    "tips": true,
+    "most_lean_deg": 180.0,
+    "stopping_mm": 410
+   },
+   "ramp_25_across": {
+    "tips": false,
+    "slides_mm": 1
+   }
+  },
+  "carpet": {
+   "straight_3s_mm": 825,
+   "drift_mm": 0,
+   "stop_lean_deg": 0.1,
+   "turn_deg_per_s": 90,
+   "highest_rod_mm": 22,
+   "highest_rod_one_side_mm": 18,
+   "highest_step_mm": 22,
+   "ramp_25_up": {
+    "climbs": true,
+    "holds": true,
+    "restarts": true,
+    "most_lean_deg": 0.2
+   },
+   "ramp_25_down": {
+    "tips": true,
+    "most_lean_deg": 180.0,
+    "stopping_mm": 368
+   },
+   "ramp_25_across": {
+    "tips": false,
+    "slides_mm": 1
+   }
+  },
+  "grip_needed_to_climb_25deg": 0.5
+ },
+ "iphone_17_pro_max": {
+  "wood": {
+   "straight_3s_mm": 856,
+   "drift_mm": 0,
+   "stop_lean_deg": 0.1,
+   "turn_deg_per_s": 105,
+   "highest_rod_mm": 26,
+   "highest_rod_one_side_mm": 22,
+   "highest_step_mm": 18,
+   "ramp_25_up": {
+    "climbs": true,
+    "holds": true,
+    "restarts": true,
+    "most_lean_deg": 0.2
+   },
+   "ramp_25_down": {
+    "tips": false,
+    "most_lean_deg": 0.2,
+    "stopping_mm": 52
+   },
+   "ramp_25_across": {
+    "tips": false,
+    "slides_mm": 1
+   }
+  },
+  "carpet": {
+   "straight_3s_mm": 830,
+   "drift_mm": 0,
+   "stop_lean_deg": 0.1,
+   "turn_deg_per_s": 85,
+   "highest_rod_mm": 22,
+   "highest_rod_one_side_mm": 18,
+   "highest_step_mm": 22,
+   "ramp_25_down": {
+    "tips": false,
+    "most_lean_deg": 0.2,
+    "stopping_mm": 51
+   },
+   "ramp_25_up": {
+    "climbs": true,
+    "holds": true,
+    "restarts": true,
+    "most_lean_deg": 0.2
+   },
+   "ramp_25_across": {
+    "tips": false,
+    "slides_mm": 1
+   }
+  },
+  "grip_needed_to_climb_25deg": 0.5
+ }
+}

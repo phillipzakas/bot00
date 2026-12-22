@@ -69,21 +69,23 @@ $PY kit.py phaseN/team_x                   # numbers and preview.png, about half
 
 Run from `hardware/design-lab`. Look at `preview.png` yourself (open the image) and fix what looks wrong: floating parts, parts that pass through each other, walls too thin to print (under 1.6 mm), overhangs flatter than 45 degrees. Keep going until the rig says "no problems found by the rig", or say exactly which problem remains and why.
 
+From phase 2 on, also drive the car in the physics test and fix what it finds (about 15 seconds; needs `mujoco`):
+
+```
+python drive.py phaseN/team_x
+```
+
+`PROCESS.md` says how the phases run, which gates a design must pass and how it is scored.
+
 Rules:
 - Write only inside your own team folder. Do not edit `kit.py`, the brief, other teams' folders or anything else in the repository. Do not run git.
 - Real geometry only. If a feature is in your notes it must be in the model, or be listed under "not modelled".
 - Honest numbers. Do not tune a part's declared weight or a wheel position to flatter the rig.
 - Colours are part of the design: choose them.
 
-**Keep a journal the owner can read while you work.** The owner asked to follow each team's thinking and internal deliberations. Keep `JOURNAL.md` in your folder and add to it as you go, not at the end:
-- The first entry comes before any CAD: the two or three concepts your team weighed, what each team member argued for, and which you chose and why.
-- Then one short entry at every real decision or surprise: what the options were, where your team members disagreed (write it as the people on your team, in their own voices), what you decided and why, and what the rig said afterwards. Include ideas you dropped and why.
-- Plain language, under 120 words an entry, newest at the bottom, each with a short heading. Honest: include dead ends and doubts.
-
 Save `design.py` to disk early and often. If your folder already holds files when you start, continue from them.
 
 Hand in, in your folder:
-- `JOURNAL.md`
 - `design.py`
 - `metrics.json` and `preview.png` (the rig writes them)
 - `NOTES.md` with these headings: **Name and one-line pitch**; **Design philosophy** (under 120 words); **What is in the model** (bullets); **How the phone goes in, stays in and comes out**; **Cables**; **Room for later**; **What changed since the last phase and why** (from phase 2); **Known weaknesses**; **Not modelled**.

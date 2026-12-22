@@ -1,0 +1,185 @@
+{
+ "team": "Baseline",
+ "name": "v3 as it is today",
+ "tagline": "The current car, before the new phone and cable requirements",
+ "problems": [
+  "1 pairs of parts overlap",
+  "the largest phone does not fit its holder (overlap 259 mm3)",
+  "no cable passage named wheel_fl",
+  "no cable passage named wheel_fr",
+  "no cable passage named wheel_rl",
+  "no cable passage named wheel_rr",
+  "no cable passage named center",
+  "no cable passage named front",
+  "no cable passage named rear"
+ ],
+ "mass_g": 757.3,
+ "printed_g": 205.3,
+ "balance_point_mm": [
+  8.0,
+  0.0,
+  97.3
+ ],
+ "wheelbase_mm": 120.0,
+ "track_mm": 148.0,
+ "tips_forward_at_deg": 28.1,
+ "tips_backward_at_deg": 35.0,
+ "tips_sideways_at_deg": 37.3,
+ "on_25deg_max_brake_g_nose_down": 0.06,
+ "on_25deg_max_accel_g_nose_up": 0.21,
+ "on_flat_max_brake_g": 0.53,
+ "grip_needed_on_25deg": 0.47,
+ "torque_per_wheel_kgcm_25deg_hard_floor": 0.25,
+ "share_of_stall_at_4.8V_25deg_hard_floor": 0.19,
+ "torque_per_wheel_kgcm_25deg_carpet": 0.29,
+ "share_of_stall_at_4.8V_25deg_carpet": 0.22,
+ "top_speed_m_s": [
+  0.35,
+  0.41
+ ],
+ "weight_on_front_axle": 0.57,
+ "lowest_point_mm": 23.8,
+ "belly_clearance_mm": 23.8,
+ "belly_clearance_mid_mm": 37.0,
+ "crest_angle_deg": 57.4,
+ "approach_angle_deg": 90.0,
+ "departure_angle_deg": 90.0,
+ "size_mm": [
+  180.0,
+  156.0,
+  231.3
+ ],
+ "height_mm": 231.3,
+ "collisions_mm3": [
+  [
+   "phone cradle",
+   "phone (largest)",
+   258.6
+  ]
+ ],
+ "future_parts": [],
+ "future_collisions_mm3": [],
+ "phone": {
+  "largest": {
+   "overlap_with_holder_mm3": 258.6,
+   "play_before_stopped_mm": {
+    "toward_screen": "not stopped within 40 mm",
+    "toward_back": 0.0,
+    "left": "not stopped within 40 mm",
+    "right": "not stopped within 40 mm",
+    "down": 0.0,
+    "up_and_out": "not stopped within 40 mm"
+   },
+   "screen_covered_share": 0.0
+  },
+  "iphone_17_pro_max": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 5.0,
+    "toward_back": 0.0,
+    "left": "not stopped within 40 mm",
+    "right": "not stopped within 40 mm",
+    "down": 0.0,
+    "up_and_out": "not stopped within 40 mm"
+   },
+   "screen_covered_share": 0.0
+  }
+ },
+ "phone_sideways": false,
+ "phone_middle_height_mm": 154.5,
+ "cable_passages": {},
+ "printed_parts": [
+  {
+   "name": "wheel base",
+   "count": 1,
+   "size_mm": [
+    160.0,
+    112.0,
+    16.0
+   ],
+   "grams_each": 50.7,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 52.0
+  },
+  {
+   "name": "stud plate",
+   "count": 1,
+   "size_mm": [
+    160.0,
+    112.0,
+    4.4
+   ],
+   "grams_each": 38.1,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 2.0
+  },
+  {
+   "name": "phone cradle",
+   "count": 1,
+   "size_mm": [
+    64.0,
+    76.0,
+    96.0
+   ],
+   "grams_each": 64.9,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 1349.0
+  },
+  {
+   "name": "shelf",
+   "count": 2,
+   "size_mm": [
+    95.8,
+    79.8,
+    5.4
+   ],
+   "grams_each": 21.7,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "post 20",
+   "count": 4,
+   "size_mm": [
+    9.2,
+    8.0,
+    20.0
+   ],
+   "grams_each": 0.8,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "post 30",
+   "count": 4,
+   "size_mm": [
+    9.2,
+    8.0,
+    30.0
+   ],
+   "grams_each": 1.2,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  }
+ ],
+ "print_pieces_total": 13,
+ "notes": {}
+}
