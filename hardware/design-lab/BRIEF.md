@@ -1,104 +1,42 @@
-# bot00 car: design brief
+# bot00: design brief, second edition
 
-bot00 is a small home robot. A phone is its face, voice, eyes and brain: the screen shows two animated eyes and faces forward. Today the phone rides on a 3D-printed car with four wheels (`../print/wheels`, measured in `baseline/`). The owner wants a better car. Three teams compete over several phases; experts review each phase; a product lead decides.
+bot00 is a small robot whose brain, face, eyes, ears and voice are a phone. It needs a body. The body is a **platform from which an AI model can interact with people and the world around it, and learn from what happens**. This stage proves that concept.
 
-## What the car is for
+The first edition fixed four wheels, tank steering and a list of features. Three teams obeyed it and drew the same car three times. This edition fixes the purpose and leaves the form to you.
 
-1. **A character people love.** It should create excitement and real wonder in kids and young adults who see it move. Cool and interesting. Not a science-fair project, not a NASA rover. It talks, plays hide and seek, gets picked up and carried.
-2. **A learner.** It will be online most of the time, gather real-world data, and share what it learns publicly: how it moves through space, how people and pets react to it, how homes, outdoor spaces and gathering places are laid out.
-3. **A platform.** The owner builds on it with LEGO and will add sensors and a stronger computer later.
+## What it must do to people
 
-## Hard requirements
+Someone who sees it should want to know what it is, what it can do and what it will do next. It should make them imagine things.
 
-**Drive (fixed for now).** Four FS90R continuous-rotation servos, each with its 60 mm wheel, steered like a tank (left pair, right pair). The firmware for this exists. Electronics: a Pico 2 W on a Waveshare Pico Servo Driver (65 x 56 mm board) and a 4 x AA holder (58 x 62 x 16 mm, 105 g with cells). The owner also has N20 gear motors, Bambu CyberBrick kits and ESP32-C5 boards: you may plan for them as a later option, but the design must work with the four FS90R.
+Think about how different R2-D2, C-3PO and the slab robot from Interstellar look, and that each one's form comes from what it does. One wins you with interaction and character, one with humour and a form nobody expected, one with voice and movement. That is the standard. Do not copy them or any other existing robot, toy or character: take the lesson, not the look.
 
-**Phone holder.**
-- Largest phone: 84 wide x 170 high x 21 deep, and up to 35 deep in its upper third (a camera bump on the back). Up to 326 g (11.5 oz).
-- The test phone is an iPhone 17 Pro Max: 78 x 163.4 x 8.75 mm, 233 g. It must be held without rattling too, though the holder is sized for the largest phone.
-- **The phone may stand upright or lie on its long side.** Sideways it is 170 wide and 84 high, the camera bump is at one end, and the port is at the other end. Choose the orientation that makes the better robot, or support both. Sideways puts 326 g much lower.
-- No wider than the phone needs (today's holder is 96 mm for an upright phone).
-- Side walls, so the phone cannot slide out sideways while driving.
-- The front lip is parallel to the back rest.
-- The floor under the phone's bottom edge is square to the back rest, so the leaning phone sits flat on it.
-- A simple, non-magnetic way to secure the phone, such as small side arms. One hand in, one hand out.
-- The screen stays visible (the face lives there). The selfie camera at the top of the screen faces forward and must stay clear. The rear cameras are in the camera bump and look backward: keep their view clear. Leave a way to plug a cable into the phone's bottom port.
+- **Character comes from form, movement, timing, sound and behaviour.** Never from costume.
+- **No fake ears, tails, gills, wings, beaks or other animal parts. No stuck-on handles. No decoration.** Every part does a job. If a part were removed and nothing stopped working, remove it.
+- It can be picked up by its own body.
 
-**Cables.** Plug-sized passages (9 mm or more; 13 mm for a USB plug) down through the decks: one near each wheel, one in the very centre of every plate, and one at the centre of each end of the car.
+## What is free
 
-**Terrain.** Medium-pile carpet and wooden floors. Over pencils (about 8 mm) and similar small obstacles under the wheels. Up and down 25 degree ramps with an iPhone 17 Pro Max in the holder, easily, and still safe with the largest phone.
+Everything not listed under "What is fixed". In particular:
 
-**Printing.** Bambu P1S (250 mm usable), PETG, no supports unless you justify them. Every part one closed solid that sits flat on the bed. M3 screws and nuts are the only bought fasteners (3.4 mm clearance holes, 2.8 mm holes to cut a thread into), plus the small screws packed with the servos.
+- **How it moves:** tracks, two wheels, three, four, six, wheels of any size, a ball, legs, legs that are wheels, rolling its whole body, sliding, tilting, something new. If you choose four wheels, say why nothing better exists.
+- **The body:** thin, tall, flat, split, folding, a frame, a ring, a single slab. It may be much smaller than the phone, with the phone sticking out at the sides or the top. It may be almost nothing but the phone.
+- **The phone:** upright, sideways, or able to turn, tilt, rise or lie down. It may be part of the structure.
+- **What else moves.** The servo board drives 16 motors. The first cars used four. A robot that can nod, lean, rise, turn its face without turning its body, point, push or change shape can say far more, and learn far more.
+- Colours, materials, proportions, posture.
 
-**LEGO.** Keep a useful area of LEGO studs on top, with the kit's stud sizes (they are final, from four rounds of printed tests). Printed undersides stay plain: printed LEGO sockets did not work.
+## What is fixed
 
-**Room for later.** Show where these would go, with `add_future`, and say what each would see:
-- IR or time-of-flight distance sensors (about 13 x 18 mm boards)
-- a 60 GHz mmWave radar (about 30 x 35 mm board, needs a plastic-only path in front of it)
-- a spinning lidar (LD19 class: 39 x 39 x 34 mm, 47 g; or RPLIDAR C1: 56 x 56 x 41 mm, 110 g) with a clear ring of view
-- ultrasound (HC-SR04: 45 x 20 x 15 mm)
-- a computer with a GPU and more memory (Raspberry Pi 5: 85 x 56 x 17 mm; Jetson Orin Nano: 100 x 79 x 21 mm plus cooler), large storage (an SSD), and the bigger battery they need (a power bank about 150 x 70 x 16 mm, 200 g)
+- **The phone.** Must take an iPhone 17 Pro Max (78 x 163.4 x 8.75 mm, 233 g, the owner's phone) and be adjustable or sized for one up to 84 x 170 x 21 mm, 35 mm deep in the upper third where the cameras are, 326 g. It is held firmly, without magnets, and goes in and out with one hand. The screen, the selfie camera and the rear cameras stay clear and the charging port can be reached.
+- **Ground.** Medium-pile carpet and wooden floors, over a pencil (8 mm), and up and down a 25 degree ramp with the iPhone aboard.
+- **Electronics.** A Pico 2 W on a Waveshare servo board (65 x 56 mm, 16 servo outputs, 5 V, 3 A in total) and a 4 x AA holder (58 x 62 x 16 mm, 105 g with cells). Either may be placed anywhere, or the battery replaced by a small USB power bank.
+- **Motors.** On hand: four FS90R continuous servos (23 x 12.5 x 22 mm, 10 g, 1.3 kg cm stall, 110 rpm, no position feedback) with 60 mm wheels; some N20 gear motors, which need a small driver board; Bambu CyberBrick kits. You may add up to **six** ordinary small servos (SG90 or MG90S class, 23 x 12.5 x 22 mm, about 1.8 kg cm, 180 degrees, a few dollars each) and other cheap common parts: bearings, rubber bands or O-rings, springs, steel rod, M3 screws. List every part to buy, about $40 at most.
+- **Making it.** Bambu P1S (250 mm usable), PETG; soft TPU is allowed for tyres, tracks or bumpers. No supports. Printed LEGO studs fit real LEGO (sizes in `kit.py`); printed LEGO sockets do not.
+- **Growing.** A place for LEGO studs, and for later sensors (distance, 60 GHz radar, lidar, ultrasound), a Raspberry Pi 5 and storage. Cables with plugs on (9 mm) can get from each motor to the board and through the middle of any plate.
+- **Safe to touch.** No sharp tips, no finger-crushing joints, no small parts that come off.
 
-These sizes are typical, not measured.
+Privacy is out of scope until the concept is proven.
 
-## Targets the rig measures (heaviest phone on board)
+## The two questions every robot must answer
 
-| Measure | Baseline today | Target |
-|---|---|---|
-| Tips forward at | 28 degrees | 40 or more |
-| Tips backward at | 35 degrees | 40 or more |
-| Tips sideways at | 37 degrees | 40 or more |
-| Braking it survives nose-down on a 25 degree ramp | 0.06 g | 0.25 g or more |
-| Belly clearance | 24 mm | 20 or more |
-| Approach and departure angle | 90 degrees | 35 or more |
-| Crest it can straddle | 57 degrees | 30 or more |
-| Grip needed on a 25 degree ramp | 0.47 | say how the tyres get it |
-| Largest phone fits, and is stopped in every direction but up | no | yes |
-| Cable passages | none | all seven |
-
-The baseline's real weakness is balance: a 326 g phone standing 150 mm up puts the balance point 97 mm above the floor on a 120 mm wheelbase.
-
-## How you work
-
-Your folder holds one file you write, `design.py`, with `build()` returning a `kit.Design`. Read `kit.py` (the helpers and the rig) and `baseline/design.py` (a worked example). `../print/wheels/gen_wheel_base.py` has a servo bracket that is known to be reasonable: copy from it freely.
-
-```
-PY=/private/tmp/claude-501/s/682694265625/scratchpad/sim/bin/python
-$PY kit.py phaseN/team_x --no-picture      # numbers only, a few seconds
-$PY kit.py phaseN/team_x                   # numbers and preview.png, about half a minute
-```
-
-If the iPhone needs a spacer, liner or a part turned round, tell the rig with `d.fit_iphone(place, swap)`, so that it measures the iPhone the way it would really be used. If a future part takes the place of another, say so with `add_future(..., replaces=("battery 4xAA",))`; otherwise the rig reports a clash.
-
-Real phones have rounded corners. The rig checks that a square-cornered phone fits and that one with 12 mm corners is still held, and it measures how far the phone can rock forward (2 degrees at most).
-
-Privacy is out of scope for now: the owner wants the vehicle proven first. Physical safety is in scope.
-
-Run from `hardware/design-lab`. Look at `preview.png` yourself (open the image) and fix what looks wrong: floating parts, parts that pass through each other, walls too thin to print (under 1.6 mm), overhangs flatter than 45 degrees. Keep going until the rig says "no problems found by the rig", or say exactly which problem remains and why.
-
-From phase 2 on, also drive the car in the physics test and fix what it finds (about 15 seconds; needs `mujoco`):
-
-```
-$PY drive.py phaseN/team_x
-```
-
-`PROCESS.md` says how the phases run, which gates a design must pass and how it is scored.
-
-Rules:
-- Write only inside your own team folder. Do not edit `kit.py`, the brief, other teams' folders or anything else in the repository. Do not run git.
-- Real geometry only. If a feature is in your notes it must be in the model, or be listed under "not modelled".
-- Honest numbers. Do not tune a part's declared weight or a wheel position to flatter the rig.
-- Colours are part of the design: choose them.
-
-Save `design.py` to disk early and often. If your folder already holds files when you start, continue from them.
-
-Hand in, in your folder:
-- `design.py`
-- `metrics.json` and `preview.png` (the rig writes them)
-- `NOTES.md` with these headings: **Name and one-line pitch**; **Design philosophy** (under 120 words); **What is in the model** (bullets); **How the phone goes in, stays in and comes out**; **Cables**; **Room for later**; **What changed since the last phase and why** (from phase 2); **Known weaknesses**; **Not modelled**.
-
-## Who judges
-
-- **Mechanical engineer:** carpet, wood, pencils, 25 degree ramps, balance, grip, torque, strength of the printed parts, printability.
-- **Designer:** how it looks and whether it makes people feel wonder. Character, proportion, colour, motion.
-- **AI reviewer:** whether it can gather useful, interesting real-world data, and how well it can grow: sensors, compute, storage, power, connectivity.
-- **Product lead:** final say on which features and ideas stay, and on the winner. The winning design should be smart, clever, useful and memorable.
+1. **What does it do that makes someone lean in?** Describe ten seconds with a person: what it does, what they do, what it does back.
+2. **What does it learn by doing that?** Name what it tries, what it senses with today's phone (camera, microphone, motion sensors, touch screen), and what it would do differently the next time.
