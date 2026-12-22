@@ -1,0 +1,267 @@
+{
+ "team": "Team A",
+ "name": "GECKO",
+ "tagline": "Terrain first: the phone lies on its side between the four wheels, so it cannot fall on its face",
+ "problems": [],
+ "mass_g": 828.7,
+ "printed_g": 274.7,
+ "balance_point_mm": [
+  -4.3,
+  1.0,
+  69.3
+ ],
+ "wheelbase_mm": 152.0,
+ "track_mm": 172.0,
+ "tips_forward_at_deg": 49.2,
+ "tips_backward_at_deg": 46.0,
+ "tips_sideways_at_deg": 50.8,
+ "on_25deg_max_brake_g_nose_down": 0.63,
+ "on_25deg_max_accel_g_nose_up": 0.52,
+ "on_flat_max_brake_g": 1.16,
+ "grip_needed_on_25deg": 0.47,
+ "torque_per_wheel_kgcm_25deg_hard_floor": 0.27,
+ "share_of_stall_at_4.8V_25deg_hard_floor": 0.21,
+ "torque_per_wheel_kgcm_25deg_carpet": 0.32,
+ "share_of_stall_at_4.8V_25deg_carpet": 0.25,
+ "top_speed_m_s": [
+  0.35,
+  0.41
+ ],
+ "weight_on_front_axle": 0.47,
+ "lowest_point_mm": 23.8,
+ "belly_clearance_mm": 23.8,
+ "belly_clearance_mid_mm": 37.0,
+ "crest_angle_deg": 51.9,
+ "approach_angle_deg": 90.0,
+ "departure_angle_deg": 90.0,
+ "size_mm": [
+  212.0,
+  180.0,
+  145.2
+ ],
+ "height_mm": 145.2,
+ "collisions_mm3": [],
+ "future_parts": [
+  "ToF front L (under the hood, looks out of a rim window)",
+  "ToF front R (under the hood, looks out of a rim window)",
+  "ToF rear (under the deck, rim window)",
+  "ToF cliff (under the hood, looks down)",
+  "mmWave 60 GHz (on the hood, plastic cover only)",
+  "ultrasound HC-SR04 (on the hood)",
+  "lidar LD19 (on the roof)",
+  "Raspberry Pi 5 (on the tailgate)",
+  "SSD (in the pack, over the board)",
+  "power bank 150 x 70 x 16 (replaces the AA holder, crosswise)"
+ ],
+ "future_collisions_mm3": [
+  [
+   "power bank 150 x 70 x 16 (replaces the AA holder, crosswise)",
+   "battery 4xAA",
+   57536.0
+  ],
+  [
+   "power bank 150 x 70 x 16 (replaces the AA holder, crosswise)",
+   "LEGO 1x4 brick (battery door)",
+   1389.0
+  ]
+ ],
+ "phone": {
+  "largest": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 0.0,
+    "toward_back": 0.0,
+    "left": 0.0,
+    "right": 0.0,
+    "down": 0.0,
+    "up_and_out": 0.0
+   },
+   "screen_covered_share": 0.021
+  },
+  "iphone_17_pro_max": {
+   "overlap_with_holder_mm3": 0.0,
+   "play_before_stopped_mm": {
+    "toward_screen": 12.0,
+    "toward_back": 0.0,
+    "left": 3.0,
+    "right": 3.0,
+    "down": 0.0,
+    "up_and_out": 6.0
+   },
+   "screen_covered_share": 0.0
+  }
+ },
+ "phone_sideways": true,
+ "phone_middle_height_mm": 92.4,
+ "cable_passages": {
+  "center": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "front": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "rear": {
+   "passage_mm": [
+    13.0,
+    13.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_fl": {
+   "passage_mm": [
+    10.0,
+    10.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_fr": {
+   "passage_mm": [
+    10.0,
+    10.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rl": {
+   "passage_mm": [
+    10.0,
+    10.0
+   ],
+   "blocked_mm3": 0.0
+  },
+  "wheel_rr": {
+   "passage_mm": [
+    10.0,
+    10.0
+   ],
+   "blocked_mm3": 0.0
+  }
+ },
+ "printed_parts": [
+  {
+   "name": "chassis",
+   "count": 1,
+   "size_mm": [
+    192.0,
+    136.0,
+    16.0
+   ],
+   "grams_each": 67.8,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 33.0
+  },
+  {
+   "name": "stud plate",
+   "count": 1,
+   "size_mm": [
+    192.0,
+    136.0,
+    4.4
+   ],
+   "grams_each": 45.9,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "cradle",
+   "count": 1,
+   "size_mm": [
+    71.5,
+    102.1,
+    171.8
+   ],
+   "grams_each": 87.7,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 202.0
+  },
+  {
+   "name": "pack",
+   "count": 1,
+   "size_mm": [
+    93.4,
+    73.0,
+    67.0
+   ],
+   "grams_each": 60.9,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 365.0
+  },
+  {
+   "name": "roof plate",
+   "count": 1,
+   "size_mm": [
+    40.0,
+    64.0,
+    4.4
+   ],
+   "grams_each": 5.3,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  },
+  {
+   "name": "latch arm",
+   "count": 1,
+   "size_mm": [
+    22.6,
+    111.1,
+    22.6
+   ],
+   "grams_each": 7.0,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 11.0
+  },
+  {
+   "name": "iphone liner",
+   "count": 1,
+   "size_mm": [
+    155.0,
+    84.3,
+    21.5
+   ],
+   "grams_each": 18.3,
+   "watertight": true,
+   "pieces": 1,
+   "sits_on_bed": true,
+   "fits_bed": true,
+   "overhang_or_bridge_mm2": 0.0
+  }
+ ],
+ "print_pieces_total": 7,
+ "notes": {
+  "lean_deg": 25.0,
+  "phone": "on its long side, port end left, camera end right",
+  "studs_on_deck": 207,
+  "studs_on_roof": 34,
+  "phone_lower_back_edge_mm": [
+   20.0,
+   51.0
+  ],
+  "roof_height_mm": 115.0,
+  "liner": "the iphone liner is printed but left off the car in the rig (see NOTES.md and check_extras.py)"
+ }
+}
