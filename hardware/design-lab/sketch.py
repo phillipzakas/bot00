@@ -242,7 +242,7 @@ def _studio(m, d, cam, w, h, azim):
     ground = seg[..., 0] == floor_id
     lit = np.percentile(acc[ground], 95) if ground.any() else 230.0
     sky = seg[..., 0] < 0
-    edge = ground & np.roll(sky, 3, axis=0)                       # floor just under the horizon: let it run into the wall
+    edge = ground & np.roll(sky, 16, axis=0) & ~np.roll(sky, 6, axis=0)                       # floor just under the horizon: let it run into the wall
     if edge.sum() > 20:
         lit = np.median(acc[edge])
     acc *= 238.0 / lit                                            # expose for the paper
