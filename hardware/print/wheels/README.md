@@ -32,8 +32,8 @@ Round 3 also gave two measurements that the model now uses:
 
 ![fit test](preview_fit_test.png)
 
-1. Print `bot00_lego_fit_test4.stl` flat, as saved, studs up, in the filament and with the settings you will use for the robot. It is one strip, 2 × 16 studs, built and printed exactly like the shelf: studs on top, LEGO underside on the bed.
-2. It has four sections of 2 × 4 studs. The notches in the top edge count the section, 1 to 4. There are no walls between sections, so test with a part that sits inside one section (2 × 2, 2 × 3 or 2 × 4).
+1. Print `bot00_lego_fit_test4b.stl` flat, as saved, studs up, in the filament and with the settings you will use for the robot. It is one strip, 2 × 24 studs, built and printed exactly like the shelf: studs on top, LEGO underside on the bed. Underneath it is a LEGO 2 × 24 plate: one outer wall and an unbroken row of 23 tubes, 8.0 mm apart.
+2. It has four sections of 2 × 6 studs. The notches in the top edge sit at the middle of each section and count it, 1 to 4. Nothing separates the sections, so place the test part under the notches, in the middle four studs of a section, leaving one stud free at each end: there it touches only that section's studs and tubes. A 2 × 4 or smaller fits.
 3. Top: press a real LEGO brick onto each section. Note the section that grips like real LEGO.
 4. Underside: press each section down onto the studs of a real LEGO plate or brick. Note the section that grips best.
 5. If section 2 wins both, the files in this folder are already right. Otherwise put the winning numbers into `STUD_D` and `TUBE_GROW` at the top of `gen_wheel_base.py` and run it again.
@@ -45,7 +45,7 @@ Round 3 also gave two measurements that the model now uses:
 | 3 | 5.20 mm | +0.70 mm |
 | 4 | 5.22 mm | +0.80 mm |
 
-A higher number is tighter. All four sections have studs drawn 2.4 mm tall (2.5 mm printed) and a 2.8 mm hollow. The stud plate and the shelf use section 2.
+A higher number is tighter. The tube on the line between two sections has the looser section's size. All four sections have studs drawn 2.4 mm tall (2.5 mm printed) and a 2.8 mm hollow. The stud plate and the shelf use section 2.
 
 The top and the underside are judged separately: the best section for studs need not be the best for the underside.
 
@@ -53,7 +53,7 @@ One trade-off of the taller studs: a LEGO plate is only 2.2 mm hollow, so a 2.5 
 
 The phone cradle is bolted down, so its sockets are plain round clearance holes that only make room for the studs. It does not depend on the fit test.
 
-**Another filament.** The sizes here are for PETG. For a different filament, print the strip, measure its length (drawn 127.8 mm), set `SHRINK_XY` to measured ÷ 127.8, and choose the sections again.
+**Another filament.** The sizes here are for PETG. For a different filament, print the strip, measure its length (drawn 191.8 mm), set `SHRINK_XY` to measured ÷ 191.8, and choose the sections again.
 
 ## Files
 
@@ -65,7 +65,7 @@ The phone cradle is bolted down, so its sockets are plain round clearance holes 
 | `bot00_shelf_v3.stl` | LEGO-compatible shelf, 12 × 10 studs, with a LEGO underside | 1 per level | Flat, studs up, as saved |
 | `bot00_post_20mm_v3.stl` | Spacer post, 20 mm | 4 per level | Upright |
 | `bot00_post_30mm_v3.stl` | Spacer post, 30 mm | 4 per level | Upright |
-| `bot00_lego_fit_test4.stl` | The fit-test strip, round 4 | 1 | Flat, studs up, as saved |
+| `bot00_lego_fit_test4b.stl` | The fit-test strip, round 4 | 1 | Flat, studs up, as saved |
 | `gen_wheel_base.py` | The model as code. Every size is a named number at the top | | `python gen_wheel_base.py --preview` |
 
 Nothing needs supports. The parts fill two P1S beds. Every file is saved 0.38% larger than the sizes below, to cancel PETG's shrinkage: print them at 100% scale, and print the whole set from the same version of these files so the holes line up.
