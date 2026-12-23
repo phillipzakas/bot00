@@ -35,10 +35,10 @@ def top_cover():
     for x, y in g.COVER_SCREWS[:2]:           # posts down to the tray's back ears; M3 x 8 from below
         s += (cyl_z(x, y, TRAY + TRAY_T + .1, Z1 - .5, 7.4, 40) + box(X0 + .6, x, y - 1, y + 1, Z0, Z1 - .5)) ^ shell(.3, 40, Z1 - .3)
         s -= cyl_z(x, y, 0, TRAY + TRAY_T + 12, 2.6, 24)
-    for e in (1, -1):                         # two fingers snap under the servo braces
-        y = sorted((e * 20.6, e * 25.4))
-        s += box(-32.2, -30.2, *y, 60.4, Z1 - .5) + hull([(x, yy, z) for yy in y for x, z in ((-30.3, 63.9), (-28.4, 63.9), (-28.4, 63.2), (-30.3, 60.6))])
-        s += box(-37, -32.1, e * 23 - .8, e * 23 + .8, 76, Z1 - .5)
+    for e in (1, -1):                         # two fingers snap under the catches behind the servos
+        y = sorted((e * 29.4, e * 33.5))
+        s += box(-33.2, -31.7, *y, 62.6, Z1 - .5) + hull([(x, yy, z) for yy in y for x, z in ((-31.8, 65.8), (-30.4, 65.8), (-30.4, 65.2), (-31.8, 62.8))])
+        s += box(-37, -33.1, e * 31.5 - .8, e * 31.5 + .8, 77, Z1 - .5)
     return s
 
 
@@ -152,7 +152,7 @@ def picture():
     from PIL import Image, ImageDraw
     sketch.LOOK["now"] = "studio"; R = sketch.rgb
     CREAM, DARK = "#dfd6c2", "#303133"
-    tint = (("wheel", "#c8602b"), ("cover", CREAM), ("lid", CREAM), ("cradle", CREAM), ("clamp", "#98432f"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("side", "#47494c"), ("motor", "#26282b"), ("board", "#2f7d4f"), ("battery", "#3f6fae"))
+    tint = (("wheel", "#c8602b"), ("cover", CREAM), ("lid", CREAM), ("cradle", CREAM), ("clamp", "#98432f"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("side", "#47494c"), ("frame", "#47494c"), ("motor", "#26282b"), ("board", "#2f7d4f"), ("battery", "#3f6fae"))
     col = lambda n: next((v for k, v in tint if n.startswith(k)), DARK)
     F, P = g.fixed(); M = g.moving(); C, D = covers(); ph = g.phone()
     eyes = union([kit.rounded_rect(13, 24, 6.4).extrude(.6).rotate([90, 0, 90]).translate([6.8, y, PZ + 42]) for y in (-20, 20)])

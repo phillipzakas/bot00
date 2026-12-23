@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tacet Slab, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
-+x forward, +y left, +z up, floor at z = 0. Two flat side plates, one ladder-shaped tray, one cradle with eight turning arms.
++x forward, +y left, +z up, floor at z = 0. Two flat side plates, each with a small outside frame for its servo, one ladder-shaped tray, one cradle with eight turning arms.
 Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side.stl first.
 All parts print flat, without supports, in PETG; saved 0.38% larger along the bed.
 Run: python gen_slab.py [--picture]     (needs manifold3d trimesh numpy; the picture also mujoco pillow)"""
@@ -32,7 +32,10 @@ RIBS = (4.0, 6.0, 6.0)                        # height of the tray's cross ribs 
 COVER_SCREWS = ((-88.0, 20.0), (-88.0, -20.0), (67.0, 8.0), (67.0, -8.0))
 HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' shafts
 SEAT = IN - 2.7                               # the servos go in from inside: their 2.7 mm tabs lie against the plate's inner face
-POCKET = (-11.9, 11.3, -6.5, 6.1)             # servo opening, from the case's middle and the hinge: 0.4 mm of play (the first print had 1 mm in front and above)
+POCKET = (-12.4, 11.8, -6.5, 6.1)             # servo opening, from the case's middle and the hinge; 0.5 mm longer at both ends than the second print, which was too tight
+SHELF = 5.0                                   # the servo's shelf stands out this far on both faces of the plate: inside in one piece, outside as a screwed-on frame
+SV_SCREW = 14.3                               # the servo's own screws, from the case's middle
+FRAME = ((7.4, 59.2), (-28.7, 59.2))          # the outside frame's two M3 x 10 screws
 # ---- cradle, in its own axes: hinge on the origin, x out of the screen, z towards the phone's upper long edge
 B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
 PZ, PH, PL, RW = 15.5, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
@@ -70,6 +73,29 @@ def phone():
     return kit.phone_solid(kit.PHONE_17PM, rounded=True).rotate([-90, 0, 0]).translate([-2.0, -81.7, PZ + .4 + 39.0])
 
 
+def shelf(y0, y1):
+    """Three walls round the servo opening; open in front, where the cable leaves and the cradle turns."""
+    c = HX - SV_OFF; x1, z0, z1 = c + POCKET[1], HZ + POCKET[2], HZ + POCKET[3]
+    return box(c - 19, c + 16.4, y0, y1, z0 - 2.4, z0) + box(c - 19, x1, y0, y1, z1, z1 + 2.4) + box(c - 19, c - 16.6, y0, y1, z0 - 1, z1 + 1)
+
+
+def frame():
+    """The outside half of the left servo's shelf: a 2 mm flange with walls to 5 mm. Separate, because the side plate prints with this face on the bed."""
+    c, y0, y1 = HX - SV_OFF, OUT, OUT + 2
+    pts = [(HX + 15.4, HZ - 7.2), (HX + 10, HZ + 9), (c - 19, HZ + 9), (c - 19, HZ), (c - 22, HZ - 7), (c - 22, 64.1), (HX + 15.8, 64.1)]
+    s = hull([(x, y, z) for y in (y0, y1) for x, z in pts]) ^ (cyl_y(HX, HZ, 0, 99, 23.4, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2))
+    for (x, z), (a, b) in zip(FRAME, ((-5.0, 11.2), (-32.2, -18.0))):
+        s += pill([cyl_y(x, z, y0, y1, 7.6, 40), box(a, b, y0, y1, 64.1, 66)])
+    s += shelf(OUT, OUT + SHELF)
+    s -= box(6.4, 99, 0, 99, 64.9, 99)        # room under the sleeping cradle
+    s -= box(c + POCKET[0], c + POCKET[1], 0, 99, HZ + POCKET[2], HZ + POCKET[3])
+    for x, z in FRAME:
+        s -= cyl_y(x, z, 0, 99, 3.4, 24)
+    for x in (c - SV_SCREW, c + SV_SCREW):
+        s -= cyl_y(x, HZ, 0, 99, 1.7, 16)
+    return s
+
+
 def side():
     """The left side plate: two motors, one flip servo, three blocks for the tray and the cradle's resting pad."""
     pl = lambda pts: hull([(x, y, z) for y in (IN, OUT) for x, z in pts])
@@ -81,7 +107,7 @@ def side():
         s += hull([(x, y, z) for y in (IN - 8.6, IN + .1) for x, z in ((X(12.5), AZ - 6), (X(12.5), AZ + 6), (X(17), AZ + 6), (X(19), AZ + 4), (X(19), AZ - 4), (X(17), AZ - 6))])      # spacer up to the tab
     s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
-    tower = pl([(HX - 27, 46), (HX + 20, 46), (HX + 15.4, HZ - 7.2), (HX + 10, HZ + 9), (c - 19, HZ + 9), (c - 19, HZ - 7)])
+    tower = pl([(HX - 30, 46), (HX + 20, 46), (HX + 15.4, HZ - 7.2), (HX + 10, HZ + 9), (c - 19, HZ + 9), (c - 19, HZ), (c - 22, HZ - 7)])
     keep = cyl_y(HX, HZ, 0, 99, 23.4, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
     s += tower ^ keep
     x0, x1, z0, z1 = c + POCKET[0], c + POCKET[1], HZ + POCKET[2], HZ + POCKET[3]
@@ -91,8 +117,11 @@ def side():
     for x in BLOCKS:
         s += box(x - 4, x + 4, IN - 10, IN + .1, RIB, TRAY) + pl([(x - 7, 46), (x + 7, 46), (x + 4, TRAY), (x - 4, TRAY)])
         s -= cyl_z(x, IN - 5.5, RIB - 1, 99, 2.8, 24)
-    # The servo's brace: a shelf under it, one over it and a wall behind it, 14 mm deep, so its case carries the phone and not two small screws.
-    s += box(c - 19, c + 16.4, IN - 14, IN + .1, z0 - 2.4, z0) + box(c - 19, x1, IN - 14, IN + .1, z1, z1 + 2.4) + box(c - 19, c - 16.6, IN - 14, IN + .1, z0 - 1, z1 + 1)
+    # The servo's shelf: under it, over it and behind it. Its other half is frame(), on the outside.
+    s += shelf(IN - SHELF, IN + .1) + box(c - 21, c - 18.9, IN - SHELF, IN + .1, 66, 68.5)            # and a catch for the top cover's finger
+    for x, z in FRAME:
+        s += cyl_y(x, z, IN - SHELF, IN + .1, 7.4, 40)
+        s -= cyl_y(x, z, 0, 99, 2.8, 24)
     s += hull([(x, y, z) for y in (IN - 8, IN + .1) for x, z in ((HX - 27, RIB), (HX - 24.6, RIB), (c - 19, z0), (c - 16.6, z0))])      # a rib down each leg to the long rib
     s += hull([(x, y, z) for y in (IN - 8, IN + .1) for x, z in ((HX + 17.4, RIB), (HX + 19.8, RIB), (HX + 13.2, HZ - F0 - 9), (HX + 15.4, HZ - F0 - 9))])
     s += box(HX + 13.2, HX + 15.4, IN - 10, IN + .1, HZ - F0 - 9.2, HZ - F0 - .1)                     # the sleeping cradle rests on this
@@ -104,7 +133,9 @@ def side():
             s -= pill([cyl_y(x - sx * a, z, OUT - 1, OUT + 1, 6.4, 32) for a in (17.4, 27)])
         q = lambda y0, y1, d: pill([cyl_y(x + sx * TAB_X, AZ + dz, y0, y1, d, 32) for dz in (-1.3, 1.3)])      # M3 x 19 with a locking nut, through the motor's end tab
         s -= q(IN - 20, OUT + 1, 3.5) + q(OUT - 1, OUT + 1, 6.4)
-    for x in (c - 14, c + 14):
+    for sx in (-1, 1):                        # a lip under each motor's gear housing, 5 mm deep and 1 mm thick
+        s += box(*sorted((sx * (SHAFT_X - 24.4), sx * (SHAFT_X + 4))), IN - 5, IN + .1, AZ - MH / 2 - 1.1, AZ - MH / 2 - .1)
+    for x in (c - SV_SCREW, c + SV_SCREW):
         s -= cyl_y(x, HZ, IN - 1, OUT + 1, 1.7, 16)
     return s
 
@@ -168,7 +199,7 @@ def screw(y, e, front):
 
 def fixed():
     sd = side(); sv, horn = servo()
-    m = {"side L": sd, "side R": sd.mirror([0, 1, 0]), "tray": tray()}
+    m = {"side L": sd, "side R": sd.mirror([0, 1, 0]), "tray": tray(), "frame L": frame(), "frame R": frame().mirror([0, 1, 0])}
     top = TRAY + TRAY_T
     p = {"servo L": sv, "servo R": sv.mirror([0, 1, 0])}
     for i, x in enumerate(PACK_X):
@@ -208,8 +239,10 @@ def flat(n, m):
     """Each part as it lies on the bed."""
     if n == "side L":
         m = m.rotate([-90, 0, 0])             # outer face down
-    if n == "side R":
+    if n == "side R" or n == "frame L":
         m = m.rotate([90, 0, 0])
+    if n == "frame R":
+        m = m.rotate([-90, 0, 0])
     if n == "cradle" or n.startswith("clamp"):
         m = m.rotate([0, 90, 0])              # screen side down
     lo, _ = kit._bounds(m)
@@ -273,7 +306,7 @@ def picture():
     from PIL import Image, ImageDraw
     sketch.LOOK["now"] = "studio"; R = sketch.rgb
     def col(n):
-        for k, v in (("wheel", "#c8602b"), ("side", "#dfd6c2"), ("tray", "#3b3c3e"), ("cradle", "#dfd6c2"), ("clamp", "#98432f"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("battery", "#3f6fae"), ("board", "#2f7d4f"), ("switch", "#55575a"), ("motor", "#c9b037")):
+        for k, v in (("wheel", "#c8602b"), ("side", "#dfd6c2"), ("frame", "#dfd6c2"), ("tray", "#3b3c3e"), ("cradle", "#dfd6c2"), ("clamp", "#98432f"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("battery", "#3f6fae"), ("board", "#2f7d4f"), ("switch", "#55575a"), ("motor", "#c9b037")):
             if n.startswith(k):
                 return v
         return "#26282b"
@@ -303,8 +336,8 @@ if __name__ == "__main__":
     ok = check()
     F, _ = fixed(); M = moving()
     at = lambda n, m, x, y: flat(n, m).translate([x, y, 0])
-    save("slab_1_left_side.stl", at("side L", F["side L"], 0, 0))
-    save("slab_2_right_side_and_tray.stl", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68))
+    save("slab_1_left_side.stl", at("side L", F["side L"], 0, 0) + at("frame L", F["frame L"], 55, 70))
+    save("slab_2_right_side_and_tray.stl", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68) + at("frame R", F["frame R"], 55, 146))
     arms = union([at("clamp", clamp(30, 1, True), 45 + 14 * (i % 4), 35 + 14 * (i // 4)) for i in range(8)])
     cr = at("cradle", M["cradle"], 0, 0)
     save("slab_3_phone_cradle.stl", cr + arms)

@@ -6,7 +6,7 @@ small arms over its back; four more hold the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: a first left side plate was printed, and two motors and wheels fit it. The plates have since changed: the axles sit 3 mm further in, each motor's end tab gets its own screw, and each flip servo sits in a brace. The new plates and the rest are only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
+**Status: two versions of the left side plate were printed. The motors, their screws and the end screws fit. The servo opening was too tight, so it is now 1 mm longer, with a 5 mm shelf on both faces of the plate, and each motor rests on a lip. These newest plates and the rest are only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
@@ -21,8 +21,8 @@ from caliper photos, a few of them read off the picture. The wheels are read off
 | Pushed sideways, phone up | stands up to about 0.6 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 38% of what two MG90S can push at 4.8 V |
 | Wheels lean, standing with the phone | about 0.8 degrees; 2.2 when a sideways slide stops dead (a flat tray without ribs: 2.8 and 6.5) |
-| Side plate, one servo lifting alone | gives about 0.15 mm, twists about 0.5 degrees (without the brace: 0.6 mm, 2.2 degrees) |
-| Side plate, stopped dead sideways, phone up | gives about 0.9 mm, twists about 3 degrees and springs back: about a fifth of what printed PETG can take |
+| Side plate, one servo lifting alone | gives about 0.2 mm, twists about 0.6 degrees (outside frame not counted) |
+| Side plate, stopped dead sideways, phone up | gives about 1 mm, twists about 3.4 degrees and springs back: under a third of what printed PETG can take |
 
 **Why not narrower than 74 mm:** much closer together and a sideways slide that stops dead could tip it with the phone up.
 The program also limits sideways speed to 60% while the phone is up, so that a
@@ -34,15 +34,15 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 
 | Order | File | What it is |
 |---|---|---|
-| 1 | `slab_1_left_side.stl` | Left side plate, 21 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
-| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 48 g |
+| 1 | `slab_1_left_side.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
+| 2 | `slab_2_right_side_and_tray.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g |
 | 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor. Put the end screw in first: M3 x 19 from outside, through the plate, its spacer and the motor's end tab, with a locking nut on the tab ([picture](motor_mount.png)). Its nut sits close to the motor, so turn a flat side toward it. Tighten it only until it is snug, then tighten the two long screws.
 - **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads sink 1 mm into the plate; an earlier print has them on its surface, which leaves about 1 mm or less.
-- **Servo:** an MG90S goes in from the **inside**, between the two shelves, shaft out and nearer the front, until its two tabs lie flat against the plate ([picture](servo_mount.png)). Its cable leaves at the open front end: lead it down and back, away from the cradle. Two small servo screws go through the tabs from inside.
+- **Servo:** an MG90S goes in from the **inside**, **with its shaft pointing out of the robot, on the smooth side where the wheels go**, and nearer the front, until its two tabs lie flat against the plate ([picture](servo_mount.png)). Its body and cable stay inside: lead the cable down and back, away from the cradle. Then screw the outside frame on with two M3 x 10 screws, and put two small servo screws through the tabs from inside.
 - **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 9.8 mm. If yours differs by more than 0.5 mm, change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
@@ -51,7 +51,7 @@ Try in the left side plate:
 - From the Hiwonder kit: 4 motors in their gear housings, with their leads, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts, plus 4 M3 x 19 screws with locking nuts for the motors' end tabs. The metal frame is not used
 - From CyberBrick: 2 receiver boards, each with its chip, 2 battery packs (7.4 V), 2 switches, the charger, and leads with the small two-pin SH1.0 plug
 - 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
-- 6 M3 x 10 screws (tray), 8 M3 x 6 screws (arms), thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
+- 10 M3 x 10 screws (6 tray, 4 servo frames), 8 M3 x 6 screws (arms), thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
 
 **No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
 wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
@@ -77,7 +77,7 @@ the red and black battery wires as they are.
 ## Build
 
 1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
-2. Bolt two motors inside each side plate, long ends toward the middle. Screw a servo into each plate from inside, before the two plates are joined.
+2. Bolt two motors inside each side plate, long ends toward the middle. Fit a servo and its outside frame to each plate, shaft outward, before the two plates are joined.
 3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](frame.png)), so tighten all six screws well. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the switches on top, and the boards at the back on their three ribs.
 4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
@@ -100,7 +100,7 @@ wiring and make the robot a little easier to tip. Drawn and checked on a compute
 
 | File | What it is | Colour | Held by |
 |---|---|---|---|
-| `cover_1_top.stl`, 29 g | Top cover over boards and servos | cream | Two snap fingers under the servo braces, two M3 x 8 screws from below at the back |
+| `cover_1_top.stl`, 29 g | Top cover over boards and servos | cream | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
 | `cover_2_phone_lid.stl`, 23 g | Lid over the phone's back | cream | Four snap fingers on the ends of the cradle |
 | `cover_3_nose_tail_sides.stl`, 16 g | Nose, tail, two side panels | dark | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
 
@@ -108,7 +108,7 @@ wiring and make the robot a little easier to tip. Drawn and checked on a compute
 - They need the tray with the four screw ears (file 2 from 2026-12-23, 48 g) and the cradle with a lower arm in the middle (file 3 of the same day).
 - Order: nose, side panels, tail and top cover, then the phone and its arms, and the lid last. The lid comes off first when you take the phone out.
 - Both power switches are reached with a finger through the oval opening.
-- With covers: 828 g, 193 x 172 mm, 84 mm tall asleep. Servo load 42% (38% without). With the phone up it stands a sideways pull of 0.59 g; sliding wheels can pull 0.57 g, so keep sideways driving gentle.
+- With covers: 829 g, 193 x 172 mm, 84 mm tall asleep. Servo load 42% (38% without). With the phone up it stands a sideways pull of 0.59 g; sliding wheels can pull 0.57 g, so keep sideways driving gentle.
 - The lid covers the phone's rear cameras. The front camera stays free.
 - Change them in `gen_covers.py`; it checks the fit through the whole flip.
 
