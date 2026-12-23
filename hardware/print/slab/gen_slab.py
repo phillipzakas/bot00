@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tacet Slab, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
 +x forward, +y left, +z up, floor at z = 0. Two flat side plates, one ladder-shaped tray, one cradle with eight turning arms.
-Bought parts are drawn from makers' figures and common sizes, NOT measured: print slab_1_left_side.stl first and try them in it.
+Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side.stl first.
 All parts print flat, without supports, in PETG; saved 0.38% larger along the bed.
 Run: python gen_slab.py [--picture]     (needs manifold3d trimesh numpy; the picture also mujoco pillow)"""
 import itertools, math, os, sys
@@ -16,19 +16,22 @@ pill = kit.Manifold.batch_hull
 SHAFT_X, AZ = 61.0, 32.5                      # wheel axles, front and back
 PACK = (51.0, 28.3, 15.3)                     # CyberBrick 7.4 V pack, two 14500 cells: measured by the owner
 BOARD = (33.0, 29.0, 16.0)                    # CyberBrick receiver board, plug included: measured; the height with its chip below is a guess
-PACK_X = 9.0                                  # middle of the two packs, one under the other, between the motors
+PACK_X = (-30.5, 22.5)                        # the two packs stand on edge, end to end, between the motors
+MT, MH, ML, MCAP = 18.6, 22.3, 54.6, 22.9     # motor: housing thickness and height, shaft to far end, thickness over the clear strap
+TIES = (-53.0, -14.0, 6.0, 40.0)              # one tie at each end of each pack
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
 SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.9          # MG90S: case, shaft from the middle of the case
+SV_IN, HORN, HUB = 17.2, 15.5, 16.8           # from the tabs' underside: case behind it, horn's outer face, horn's hub (read off photos, +-1)
 # ---- side plates
 IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow as the battery and a sideways slide allow (see check)
-RIB = 44.0                                    # the stiffening rib lies just above the motors
+RIB = 44.4                                    # the stiffening rib lies just above the motors
 TRAY, TRAY_T = 52.0, 2.4                      # underside of the tray, its thickness
 BLOCKS = (-60.0, -10.0, 56.0)                 # where the tray is screwed on
 HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' shafts
 # ---- cradle, in its own axes: hinge on the origin, x out of the screen, z towards the phone's upper long edge
 B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
 PZ, PH, PL, RW = 14.7, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
-ARM0, ARM1 = OUT + 13.5, OUT + 17.5           # hinge arms
+ARM0, ARM1 = OUT + HORN, OUT + HORN + 4          # hinge arms
 CLAMPS = [(30.0, 1), (-60.0, 1), (10.0, -1), (-75.0, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 4.4                                     # screw from the pocket's edge
 ASLEEP, UP, DOWN = 180, 76, 120
@@ -43,18 +46,18 @@ def turn(m, up):
 
 
 def motor(s, front):
-    m = box(-26, 11, -9.4, 9.4, -11.25, 11.25) + (cyl_x(0, 0, -59, -26, 22.5, 32) ^ box(-60, 0, -9.4, 9.4, -12, 12))
+    m = box(-26.2, 11.3, -MT / 2, MT / 2, -MH / 2, MH / 2) + cyl_x(0, 0, -ML, -26.2, MCAP, 40) + box(11, 16.5, -1.6, 1.6, -2.6, 2.6)
     m = m if front else m.rotate([0, 0, 180])
-    return (m + cyl_y(0, 0, *sorted((s * 9.4, s * 18.4)), 5.4)).translate([SHAFT_X if front else -SHAFT_X, s * (IN - 9.5), AZ])
+    return (m + cyl_y(0, 0, *sorted((s * MT / 2, s * (MT / 2 + 9))), 5.4)).translate([SHAFT_X if front else -SHAFT_X, s * (IN - MT / 2 - .1), AZ])
 
 
 def servo():
     """Left flip servo: pushed in from outside, tabs on the plate's outer face, shaft outward on the hinge."""
-    c, y0 = HX - SV_OFF, OUT - 18.5
-    s = box(c - SV_L / 2, c + SV_L / 2, y0, y0 + 22.7, HZ - SV_W / 2, HZ + SV_W / 2) + box(c - 16.3, c + 16.3, OUT, OUT + 2.6, HZ - 6, HZ + 6)
-    s += box(c - 15, c - 13, OUT + 2.6, OUT + 4.4, HZ - 2, HZ + 2) + box(c + 13, c + 15, OUT + 2.6, OUT + 4.4, HZ - 2, HZ + 2)
-    horn = cyl_y(HX, HZ, y0 + 29.5, ARM0, 7, 24) + box(HX - 18, HX, ARM0 - 1.6, ARM0, HZ - 2.5, HZ + 2.5)
-    return s + cyl_y(HX, HZ, y0 + 22, y0 + 27, 11.8, 32) + cyl_y(HX, HZ, y0 + 27, y0 + 31, 4.8, 24), horn
+    c, y0 = HX - SV_OFF, OUT - SV_IN
+    s = box(c - SV_L / 2, c + SV_L / 2, y0, y0 + 22.7, HZ - SV_W / 2, HZ + SV_W / 2) + box(c - 16.2, c + 16.2, OUT, OUT + 2.7, HZ - 6.1, HZ + 6.1)
+    s += box(c - 15, c - 13, OUT + 2.7, OUT + 4.5, HZ - 2, HZ + 2) + box(c + 13, c + 15, OUT + 2.7, OUT + 4.5, HZ - 2, HZ + 2)
+    horn = cyl_y(HX, HZ, ARM0 - 4.6, OUT + HUB, 6.8, 24) + box(HX - 18.2, HX, ARM0 - 2.2, ARM0, HZ - 2.5, HZ + 2.5)
+    return s + cyl_y(HX, HZ, y0 + 22, y0 + 28.4, 12.2, 32) + cyl_y(HX, HZ, y0 + 28, y0 + 32.4, 4.8, 24), horn
 
 
 def phone():
@@ -67,8 +70,8 @@ def side():
     s = union([])
     for sx in (-1, 1):                        # a motor pad with clipped corners
         X = lambda a: sx * (SHAFT_X + a)
-        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-29), 47), (X(-29), 22.5), (X(-26), 19.8), (X(4), 19.8)])
-    s += box(-34, 34, IN, OUT, 36, 47)
+        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-25.4), 47), (X(-25.4), 19.8), (X(4), 19.8)])
+    s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
     tower = pl([(HX - 27, 46), (HX + 19, 46), (HX + 14.7, HZ - 7.2), (HX + 10, HZ + 9), (c - 17.6, HZ + 9), (c - 17.6, HZ - 7)])
     keep = cyl_y(HX, HZ, 0, 99, 23.8, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
@@ -83,7 +86,7 @@ def side():
     for sx in (-1, 1):                        # slots, because makers put the motors' screw holes and small peg in different places
         x = sx * SHAFT_X
         p = lambda a, b, z, d: pill([cyl_y(x - sx * a, z, IN - 1, OUT + 1, d, 24), cyl_y(x - sx * b, z, IN - 1, OUT + 1, d, 24)])
-        s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(16, 25, AZ - 8.75, 3.4) + p(16, 25, AZ + 8.75, 3.4)
+        s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(18, 21.9, AZ - 8.8, 3.6) + p(18, 21.9, AZ + 8.8, 3.6)
     for x in (c - 14, c + 14):
         s -= cyl_y(x, HZ, IN - 1, OUT + 1, 1.7, 16)
     return s
@@ -92,14 +95,14 @@ def side():
 def tray():
     """Ladder: batteries strapped under the spine, boards on top at the back."""
     z0, z1, w = TRAY, TRAY + TRAY_T, IN - .9
-    s = box(-58, 60, -11, 11, z0, z1) + box(-84, -48, -36, 36, z0, z1) + box(-50, -20, -18, 18, z0, z1)
+    s = box(-58, 60, -13, 13, z0, z1) + box(-84, -48, -36, 36, z0, z1) + box(-50, -20, -18, 18, z0, z1)
     s += box(-66, -54, -w, w, z0, z1) + box(-16, -4, -w, w, z0, z1) + box(50, 62, -w, w, z0, z1)
     for x in BLOCKS:
         s -= both(pill([cyl_z(x, y, 0, 99, 3.4, 24) for y in (IN - 6.6, IN - 4.4)]))
-    s -= kit.slab(26, 9, 3, 0, 99, 9, 0)
-    s -= union([kit.slab(3, 5, 1, 0, 99, PACK_X + e * (PACK[0] / 2 + 1.9), y) for e in (-1, 1) for y in (-5.5, 5.5)])      # two long ties round both packs
+    s -= kit.slab(24, 16, 3, 0, 99, 23, 0)
+    s -= union([kit.slab(5.5, 2.4, .9, 0, 99, x, y) for x in TIES for y in (-9.4, 9.4)])               # ties round the packs
     s -= union([kit.slab(6, 3, 1, 0, 99, x, y) for x in (-76, -56) for y in (-33.6, 0, 33.6)])      # ties over the boards
-    s -= union([kit.slab(24, 18, 4, 0, 99, -66, y) for y in (-16.5, 16.5)])                            # less plastic
+    s -= union([kit.slab(20, 18, 4, 0, 99, -68, y) for y in (-16.5, 16.5)])                            # less plastic
     s -= union([kit.slab(5, 3, 1, 0, 99, x, y) for x in (-42, -27) for y in (-8, 8)])                  # ties over the switches
     for y in (-22, 22):                       # with a 2 mm felt pad on top they carry the phone while a hand presses on it
         s += box(52, 60, y - 4, y + 4, z1 - .1, HZ - 6.75 - 2.2)
@@ -145,9 +148,8 @@ def fixed():
     m = {"side L": sd, "side R": sd.mirror([0, 1, 0]), "tray": tray()}
     top = TRAY + TRAY_T
     p = {"servo L": sv, "servo R": sv.mirror([0, 1, 0])}
-    for i in (0, 1):
-        z = TRAY - .1 - i * (PACK[2] + .1)
-        p["battery %d" % i] = box(PACK_X - PACK[0] / 2, PACK_X + PACK[0] / 2, -PACK[1] / 2, PACK[1] / 2, z - PACK[2], z)
+    for i, x in enumerate(PACK_X):
+        p["battery %d" % i] = box(x - PACK[0] / 2, x + PACK[0] / 2, -PACK[2] / 2, PACK[2] / 2, TRAY - PACK[1] - .1, TRAY - .1)
     for i, x in enumerate((-49.0, -34.0)):
         p["switch %d" % i] = box(x, x + SWITCH[0], -SWITCH[1] / 2, SWITCH[1] / 2, top + .1, top + SWITCH[2])
     for i, y in enumerate((-16.5, 16.5)):

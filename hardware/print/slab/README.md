@@ -6,23 +6,23 @@ small arms over its back; four more hold the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: drawn and checked on a computer. Nothing has been printed, wired or driven.** The battery and the board are measured.
-Motor, wheel and servo sizes are common or listed ones.
+**Status: drawn and checked on a computer. Nothing has been printed, wired or driven.** Battery, board, motor and servo sizes come
+from caliper photos, a few of them read off the picture. The wheels are not measured yet.
 
 | | Calculated |
 |---|---|
-| Printed plastic | 67 g at most (the first version: 261 g) |
+| Printed plastic | 66 g at most (the first version: 261 g) |
 | Asleep / looking down / awake | 82 / 164 / 174 mm tall |
 | Body width, across the side plates | 74 mm (was 94) |
 | Across the wheels | 142 mm |
 | Overall length x width | 190 x 169 mm; the phone sets the width |
 | Weight with phone | about 750 g |
-| Tips over at | 38 degrees or more, in every pose |
+| Tips over at | 37 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to about 0.6 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 38% of what two MG90S can push at 4.8 V |
 
-**Why not narrower than 74 mm:** any closer together and a sideways slide that stops dead could tip it with the phone up, and the
-battery packs would no longer fit between the motors. The program also limits sideways speed to 60% while the phone is up, so that a
+**Why not narrower than 74 mm:** much closer together and a sideways slide that stops dead could tip it with the phone up.
+The program also limits sideways speed to 60% while the phone is up, so that a
 door strip should not trip it. Thick carpet can still catch the wheels: try sideways on a hard floor first.
 
 ## Print
@@ -31,7 +31,7 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 
 | Order | File | What it is |
 |---|---|---|
-| 1 | `slab_1_left_side.stl` | Left side plate, 16 g. Try your motor, wheel and servo in it before you print the rest |
+| 1 | `slab_1_left_side.stl` | Left side plate, 15 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
 | 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 33 g |
 | 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
 
@@ -40,14 +40,15 @@ Try in the left side plate:
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor.
 - **Wheel:** on the shaft it must turn without rubbing the plate.
 - **Servo:** an MG90S goes in from the outside, shaft out and nearer the front, until its two tabs lie flat.
-- **A motor with a shaft on both sides:** the inner end points at the middle, where there is little room. Cut it off.
+- **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 15.5 mm. If yours differs by more than 0.5 mm, change `HORN` in `gen_slab.py` and run it again.
+- **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
 ## You also need
 
-- From the Hiwonder kit: 4 motors in their yellow gear housings, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts. The metal frame is not used
+- From the Hiwonder kit: 4 motors in their gear housings, with their leads, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts. The metal frame is not used
 - From CyberBrick: 2 receiver boards, each with its chip, 2 battery packs (7.4 V), 2 switches, the charger, and leads with the small two-pin SH1.0 plug
 - 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
-- 6 M3 x 10 screws (tray), 8 M3 x 6 screws (arms), thin zip ties (two of them at least 200 mm long), thin felt or foam tape
+- 6 M3 x 10 screws (tray), 8 M3 x 6 screws (arms), thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
 
 **No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
 wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
@@ -65,14 +66,16 @@ the two packs together:** one pack per board. The motors are rated 6 V, so the p
 | Back | M1 / M2 | Back left / back right motor |
 | Back | Battery | Switch, then the second pack |
 
-Solder a lead with an SH1.0 plug to each motor. Which wire goes where does not matter: the set-up page can reverse a motor. Keep
+The leads on the Hiwonder motors end in a white plug that looks like a 2.0 mm type, too big for the small M1 and M2 sockets (SH1.0). Do not force it. Cut
+each CyberBrick motor cable in half, cut the plug off each motor lead, and join them wire to wire: solder and heat-shrink, or small splice
+connectors. Which wire goes to which does not matter: the set-up page can reverse a motor. Keep
 the red and black battery wires as they are.
 
 ## Build
 
 1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
 2. Bolt two motors inside each side plate, long ends toward the middle. Screw a servo into each plate from outside.
-3. Screw the tray onto the six blocks. Stack the two packs flat, one under the other, and tie them under its spine with two long ties that run front to back. They sit between the motors with about 1 mm to spare on each side, so lead the motor wires up through the middle opening, not past the packs. Tie the boards and switches on top at the back.
+3. Screw the tray onto the six blocks. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the boards and switches on top at the back.
 4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X).
 5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
 6. Screw the eight arms onto the cradle, the four on the screen side turned inward. Put felt on the arms and on the two posts of the tray, where they touch the phone.
