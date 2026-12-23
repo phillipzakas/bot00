@@ -19,7 +19,7 @@ PACK = (51.0, 28.3, 15.3)                     # CyberBrick 7.4 V pack, two 14500
 BOARD = (33.0, 29.0, 16.0)                    # CyberBrick receiver board, plug included: measured; the height with its chip below is a guess
 PACK_X = (-30.5, 22.5)                        # the two packs stand on edge, end to end, between the motors
 MT, MH, ML, MCAP = 18.6, 22.3, 54.6, 22.9     # motor: housing thickness and height, shaft to far end, thickness over the clear strap
-TIES = (-53.0, -14.0, 6.0, 40.0)              # one tie at each end of each pack
+TIES = (-50.5, -20.0, 6.0, 40.0)              # one tie at each end of each pack
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
 SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.2          # MG90S: case, shaft from the middle of the case (photos: 4.6 to 5.4)
 SV_IN, HORN, HUB = 17.2, 15.5, 16.8           # from the tabs' underside: case behind it, horn's outer face, horn's hub (read off photos, +-1)
@@ -28,6 +28,7 @@ IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow 
 RIB = 44.4                                    # the stiffening rib lies just above the motors
 TRAY, TRAY_T = 52.0, 2.4                      # underside of the tray, its thickness
 BLOCKS = (-60.0, -10.0, 56.0)                 # where the tray is screwed on
+RIBS = (4.0, 6.0, 6.0)                        # height of the tray's cross ribs there: they keep the two sides, and so the wheels, upright
 HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' shafts
 SEAT = IN - 2.7                               # the servos go in from inside: their 2.7 mm tabs lie against the plate's inner face
 POCKET = (-11.9, 11.3, -6.5, 6.1)             # servo opening, from the case's middle and the hinge: 0.4 mm of play (the first print had 1 mm in front and above)
@@ -112,12 +113,15 @@ def tray():
     z0, z1, w = TRAY, TRAY + TRAY_T, IN - .9
     s = box(-58, 60, -13, 13, z0, z1) + box(-84, -48, -36, 36, z0, z1) + box(-50, -20, -18, 18, z0, z1)
     s += box(-66, -54, -w, w, z0, z1) + box(-16, -4, -w, w, z0, z1) + box(50, 62, -w, w, z0, z1)
+    for x, h in zip(BLOCKS, RIBS):            # two ribs right across, with room for the screws between them
+        s += box(x - 6, x - 3.6, -w, w, z0, z1 + h) + box(x + 3.6, x + 6, -w, w, z0, z1 + h)
+    s += box(-84, -81.6, -36, 36, z0, z1 + RIBS[0])                                                 # the boards rest on this and on the back pair
     for x in BLOCKS:
         s -= both(pill([cyl_z(x, y, 0, 99, 3.4, 24) for y in (IN - 6.6, IN - 4.4)]))
     s -= kit.slab(24, 16, 3, 0, 99, 23, 0)
     s -= union([kit.slab(5.5, 2.4, .9, 0, 99, x, y) for x in TIES for y in (-9.4, 9.4)])               # ties round the packs
-    s -= union([kit.slab(6, 3, 1, 0, 99, x, y) for x in (-76, -56) for y in (-33.6, 0, 33.6)])      # ties over the boards
-    s -= union([kit.slab(20, 18, 4, 0, 99, -68, y) for y in (-16.5, 16.5)])                            # less plastic
+    s -= union([kit.slab(6, 3, 1, 0, 99, x, y) for x in (-76, -60) for y in (-33.6, 0, 33.6)])      # ties over the boards
+    s -= union([kit.slab(12, 18, 3, 0, 99, -74, y) for y in (-16.5, 16.5)])                            # less plastic
     s -= union([kit.slab(5, 3, 1, 0, 99, x, y) for x in (-42, -27) for y in (-8, 8)])                  # ties over the switches
     for y in (-22, 22):                       # with a 2 mm felt pad on top they carry the phone while a hand presses on it
         s += box(52, 60, y - 4, y + 4, z1 - .1, HZ - 6.75 - 2.2)
@@ -168,7 +172,7 @@ def fixed():
     for i, x in enumerate((-49.0, -34.0)):
         p["switch %d" % i] = box(x, x + SWITCH[0], -SWITCH[1] / 2, SWITCH[1] / 2, top + .1, top + SWITCH[2])
     for i, y in enumerate((-16.5, 16.5)):
-        p["board %d" % i] = box(-83.5, -83.5 + BOARD[0], y - BOARD[1] / 2, y + BOARD[1] / 2, top + .1, top + BOARD[2])
+        p["board %d" % i] = box(-83.5, -83.5 + BOARD[0], y - BOARD[1] / 2, y + BOARD[1] / 2, top + RIBS[0] + .1, top + RIBS[0] + BOARD[2])
     for s, n in ((1, "L"), (-1, "R")):
         for fr in (True, False):
             p["motor %s%s" % ("F" if fr else "B", n)] = motor(s, fr)

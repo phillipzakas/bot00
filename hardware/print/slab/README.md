@@ -11,7 +11,7 @@ from caliper photos, a few of them read off the picture. The wheels are read off
 
 | | Calculated |
 |---|---|
-| Printed plastic | 78 g at most (the first version: 261 g) |
+| Printed plastic | 86 g at most (the first version: 261 g) |
 | Asleep / looking down / awake | 82 / 164 / 175 mm tall |
 | Body width, across the side plates | 74 mm (was 94) |
 | Across the wheels | 142 mm |
@@ -20,6 +20,7 @@ from caliper photos, a few of them read off the picture. The wheels are read off
 | Tips over at | 35 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to about 0.6 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 38% of what two MG90S can push at 4.8 V |
+| Wheels lean, standing with the phone | about 0.8 degrees; 2.2 when a sideways slide stops dead (a flat tray without ribs: 2.8 and 6.5) |
 | Side plate, one servo lifting alone | gives about 0.15 mm, twists about 0.5 degrees (without the brace: 0.6 mm, 2.2 degrees) |
 | Side plate, stopped dead sideways, phone up | gives about 0.9 mm, twists about 3 degrees and springs back: about a fifth of what printed PETG can take |
 
@@ -34,7 +35,7 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 | Order | File | What it is |
 |---|---|---|
 | 1 | `slab_1_left_side.stl` | Left side plate, 21 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
-| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 39 g |
+| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 47 g |
 | 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
 
 Try in the left side plate:
@@ -77,7 +78,7 @@ the red and black battery wires as they are.
 
 1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
 2. Bolt two motors inside each side plate, long ends toward the middle. Screw a servo into each plate from inside, before the two plates are joined.
-3. Screw the tray onto the six blocks. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the boards and switches on top at the back.
+3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](frame.png)), so tighten all six screws well. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the switches on top, and the boards at the back on their three ribs.
 4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
 6. Screw the eight arms onto the cradle, the four on the screen side turned inward. Put felt on the arms and on the two posts of the tray, where they touch the phone.
