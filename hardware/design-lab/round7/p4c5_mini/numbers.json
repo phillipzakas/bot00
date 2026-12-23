@@ -1,0 +1,212 @@
+{
+ "Awake": {
+  "grams": 297,
+  "balance_mm": [
+   -8.7,
+   0.0,
+   58.1
+  ],
+  "size_mm": [
+   90,
+   78,
+   138
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.4,
+   "backward": 24.3,
+   "left": 17.9,
+   "right": 17.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "ball",
+    81
+   ],
+   [
+    "upper hull",
+    "flip servo",
+    55
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ]
+  ]
+ },
+ "Looking down, 120 degrees": {
+  "grams": 297,
+  "balance_mm": [
+   -3.6,
+   0.0,
+   57.5
+  ],
+  "size_mm": [
+   90,
+   78,
+   130
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 17.0,
+   "backward": 28.6,
+   "left": 21.3,
+   "right": 21.4
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "ball",
+    81
+   ],
+   [
+    "upper hull",
+    "flip servo",
+    55
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ]
+  ]
+ },
+ "Asleep: face down, sealed": {
+  "grams": 297,
+  "balance_mm": [
+   0.0,
+   0.0,
+   51.6
+  ],
+  "size_mm": [
+   92,
+   78,
+   91
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 15.2,
+   "backward": 34.1,
+   "left": 25.8,
+   "right": 25.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "ball",
+    81
+   ],
+   [
+    "upper hull",
+    "flip servo",
+    55
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ]
+  ]
+ },
+ "Asleep, from behind": {
+  "grams": 297,
+  "balance_mm": [
+   0.0,
+   0.0,
+   51.6
+  ],
+  "size_mm": [
+   92,
+   78,
+   91
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 15.2,
+   "backward": 34.1,
+   "left": 25.8,
+   "right": 25.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "ball",
+    81
+   ],
+   [
+    "upper hull",
+    "flip servo",
+    55
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ]
+  ]
+ },
+ "The back": {
+  "grams": 297,
+  "balance_mm": [
+   -8.7,
+   0.0,
+   58.1
+  ],
+  "size_mm": [
+   90,
+   78,
+   138
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 21.4,
+   "backward": 24.3,
+   "left": 17.9,
+   "right": 17.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "ball",
+    81
+   ],
+   [
+    "upper hull",
+    "flip servo",
+    55
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ],
+   [
+    "wheel servo",
+    "board",
+    45
+   ]
+  ]
+ }
+}

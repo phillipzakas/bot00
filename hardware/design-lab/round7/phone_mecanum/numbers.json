@@ -1,0 +1,537 @@
+{
+ "Awake": {
+  "grams": 932,
+  "balance_mm": [
+   -3.4,
+   -0.3,
+   65.7
+  ],
+  "size_mm": [
+   165,
+   166,
+   139
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 39.1,
+   "backward": 35.3,
+   "left": 45.0,
+   "right": 44.7
+  },
+  "passes_through_phone_mm3": [
+   [
+    "lid",
+    252
+   ],
+   [
+    "half gear",
+    382
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "flip servo",
+    906
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "flip servo",
+    598
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "flip servo",
+    470
+   ],
+   [
+    "lid",
+    "phone",
+    252
+   ],
+   [
+    "half gear",
+    "phone",
+    382
+   ]
+  ]
+ },
+ "Looking down, 120 degrees": {
+  "grams": 932,
+  "balance_mm": [
+   4.6,
+   -0.3,
+   65.1
+  ],
+  "size_mm": [
+   165,
+   166,
+   134
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 34.9,
+   "backward": 40.0,
+   "left": 45.2,
+   "right": 44.9
+  },
+  "passes_through_phone_mm3": [
+   [
+    "lid",
+    252
+   ],
+   [
+    "half gear",
+    382
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "flip servo",
+    906
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "flip servo",
+    598
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "flip servo",
+    470
+   ],
+   [
+    "lid",
+    "phone",
+    252
+   ],
+   [
+    "half gear",
+    "phone",
+    382
+   ]
+  ]
+ },
+ "Asleep: face down, sealed": {
+  "grams": 932,
+  "balance_mm": [
+   10.6,
+   -0.3,
+   56.3
+  ],
+  "size_mm": [
+   166,
+   166,
+   90
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 35.0,
+   "backward": 47.1,
+   "left": 49.4,
+   "right": 49.1
+  },
+  "passes_through_phone_mm3": [
+   [
+    "lid",
+    252
+   ],
+   [
+    "half gear",
+    382
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "flip servo",
+    906
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "flip servo",
+    598
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "flip servo",
+    470
+   ],
+   [
+    "lid",
+    "phone",
+    252
+   ],
+   [
+    "half gear",
+    "phone",
+    382
+   ]
+  ]
+ },
+ "Asleep, from behind": {
+  "grams": 932,
+  "balance_mm": [
+   10.6,
+   -0.3,
+   56.3
+  ],
+  "size_mm": [
+   166,
+   166,
+   90
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 35.0,
+   "backward": 47.1,
+   "left": 49.4,
+   "right": 49.1
+  },
+  "passes_through_phone_mm3": [
+   [
+    "lid",
+    252
+   ],
+   [
+    "half gear",
+    382
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "flip servo",
+    906
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "flip servo",
+    598
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "flip servo",
+    470
+   ],
+   [
+    "lid",
+    "phone",
+    252
+   ],
+   [
+    "half gear",
+    "phone",
+    382
+   ]
+  ]
+ },
+ "The back": {
+  "grams": 932,
+  "balance_mm": [
+   -3.4,
+   -0.3,
+   65.7
+  ],
+  "size_mm": [
+   165,
+   166,
+   139
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 39.1,
+   "backward": 35.3,
+   "left": 45.0,
+   "right": 44.7
+  },
+  "passes_through_phone_mm3": [
+   [
+    "lid",
+    252
+   ],
+   [
+    "half gear",
+    382
+   ]
+  ],
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    37
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "motor",
+    836
+   ],
+   [
+    "lower hull",
+    "flip servo",
+    906
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "motor",
+    132
+   ],
+   [
+    "hood",
+    "flip servo",
+    598
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "flip servo",
+    470
+   ],
+   [
+    "lid",
+    "phone",
+    252
+   ],
+   [
+    "half gear",
+    "phone",
+    382
+   ]
+  ]
+ }
+}

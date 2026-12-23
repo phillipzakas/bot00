@@ -1,0 +1,407 @@
+{
+ "Awake": {
+  "grams": 559,
+  "balance_mm": [
+   -9.1,
+   0.0,
+   45.9
+  ],
+  "size_mm": [
+   165,
+   136,
+   127
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.1,
+   "backward": 41.7,
+   "left": 48.7,
+   "right": 48.7
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "battery",
+    670
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "head",
+    65
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "head",
+    65
+   ]
+  ]
+ },
+ "Looking down, 120 degrees": {
+  "grams": 559,
+  "balance_mm": [
+   -6.3,
+   0.0,
+   45.6
+  ],
+  "size_mm": [
+   165,
+   136,
+   119
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 51.0,
+   "backward": 43.8,
+   "left": 48.9,
+   "right": 48.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "battery",
+    670
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ]
+  ]
+ },
+ "Asleep: face down, sealed": {
+  "grams": 559,
+  "balance_mm": [
+   -4.4,
+   0.0,
+   42.5
+  ],
+  "size_mm": [
+   165,
+   136,
+   80
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.0,
+   "backward": 47.0,
+   "left": 50.9,
+   "right": 50.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "battery",
+    670
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ]
+  ]
+ },
+ "Asleep, from behind": {
+  "grams": 559,
+  "balance_mm": [
+   -4.4,
+   0.0,
+   42.5
+  ],
+  "size_mm": [
+   165,
+   136,
+   80
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.0,
+   "backward": 47.0,
+   "left": 50.9,
+   "right": 50.9
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "battery",
+    670
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ]
+  ]
+ },
+ "The back": {
+  "grams": 559,
+  "balance_mm": [
+   -9.1,
+   0.0,
+   45.9
+  ],
+  "size_mm": [
+   165,
+   136,
+   127
+  ],
+  "lowest_point_mm": 0.0,
+  "tips_at_deg": {
+   "forward": 52.1,
+   "backward": 41.7,
+   "left": 48.7,
+   "right": 48.7
+  },
+  "bought_parts_overlapping_mm3": [
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    368
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "motor",
+    319
+   ],
+   [
+    "lower hull",
+    "battery",
+    670
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "upper hull",
+    "motor",
+    786
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "head",
+    65
+   ],
+   [
+    "wheel hub",
+    "rollers",
+    5011
+   ],
+   [
+    "motor",
+    "head",
+    65
+   ]
+  ]
+ }
+}
