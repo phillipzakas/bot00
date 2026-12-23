@@ -29,10 +29,12 @@ RIB = 44.4                                    # the stiffening rib lies just abo
 TRAY, TRAY_T = 52.0, 2.4                      # underside of the tray, its thickness
 BLOCKS = (-60.0, -10.0, 56.0)                 # where the tray is screwed on
 HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' shafts
+SEAT = IN - 2.7                               # the servos go in from inside: their 2.7 mm tabs lie against the plate's inner face
+POCKET = (-11.9, 11.3, -6.5, 6.1)             # servo opening, from the case's middle and the hinge: 0.4 mm of play (the first print had 1 mm in front and above)
 # ---- cradle, in its own axes: hinge on the origin, x out of the screen, z towards the phone's upper long edge
 B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
-PZ, PH, PL, RW = 14.7, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
-ARM0, ARM1 = OUT + HORN, OUT + HORN + 4          # hinge arms
+PZ, PH, PL, RW = 15.5, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
+ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms
 CLAMPS = [(30.0, 1), (-60.0, 1), (10.0, -1), (-75.0, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 4.4                                     # screw from the pocket's edge
 ASLEEP, UP, DOWN = 180, 76, 120
@@ -55,11 +57,10 @@ def motor(s, front):
 
 
 def servo():
-    """Left flip servo: pushed in from outside, tabs on the plate's outer face, shaft outward on the hinge."""
-    c, y0 = HX - SV_OFF, OUT - SV_IN
-    s = box(c - SV_L / 2, c + SV_L / 2, y0, y0 + 22.7, HZ - SV_W / 2, HZ + SV_W / 2) + box(c - 16.2, c + 16.2, OUT, OUT + 2.7, HZ - 6.1, HZ + 6.1)
-    s += box(c - 15, c - 13, OUT + 2.7, OUT + 4.5, HZ - 2, HZ + 2) + box(c + 13, c + 15, OUT + 2.7, OUT + 4.5, HZ - 2, HZ + 2)
-    horn = cyl_y(HX, HZ, ARM0 - 4.6, OUT + HUB, 6.8, 24) + box(HX - 18.2, HX, ARM0 - 2.2, ARM0, HZ - 2.5, HZ + 2.5)
+    """Left flip servo: pushed in from inside, tabs on the plate's inner face, shaft outward on the hinge."""
+    c, y0 = HX - SV_OFF, SEAT - SV_IN
+    s = box(c - SV_L / 2, c + SV_L / 2 - .3, y0, y0 + 22.7, HZ - SV_W / 2 - .1, HZ + SV_W / 2 - .2) + box(c - 16.2, c + 16.2, SEAT, IN, HZ - 6.1, HZ + 6.0)
+    horn = cyl_y(HX, HZ, ARM0 - 4.6, SEAT + HUB, 6.8, 24) + box(HX - 18.2, HX, ARM0 - 2.2, ARM0, HZ - 2.5, HZ + 2.5)
     return s + cyl_y(HX, HZ, y0 + 22, y0 + 28.4, 12.2, 32) + cyl_y(HX, HZ, y0 + 28, y0 + 32.4, 4.8, 24), horn
 
 
@@ -78,16 +79,21 @@ def side():
         s += hull([(x, y, z) for y in (IN - 8.6, IN + .1) for x, z in ((X(12.5), AZ - 6), (X(12.5), AZ + 6), (X(17), AZ + 6), (X(19), AZ + 4), (X(19), AZ - 4), (X(17), AZ - 6))])      # spacer up to the tab
     s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
-    tower = pl([(HX - 27, 46), (HX + 19, 46), (HX + 14.7, HZ - 7.2), (HX + 10, HZ + 9), (c - 17.6, HZ + 9), (c - 17.6, HZ - 7)])
-    keep = cyl_y(HX, HZ, 0, 99, 22.0, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
+    tower = pl([(HX - 27, 46), (HX + 20, 46), (HX + 15.4, HZ - 7.2), (HX + 10, HZ + 9), (c - 19, HZ + 9), (c - 19, HZ - 7)])
+    keep = cyl_y(HX, HZ, 0, 99, 23.4, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
     s += tower ^ keep
-    s -= box(c - SV_L / 2 - .4, c + SV_L / 2 + .4, 0, 99, HZ - SV_W / 2 - .3, HZ + SV_W / 2 + .3)
+    x0, x1, z0, z1 = c + POCKET[0], c + POCKET[1], HZ + POCKET[2], HZ + POCKET[3]
+    s -= box(x0, x1, 0, 99, z0, z1)
     s -= hull([(x, y, z) for y in (0, 99) for x, z in ((HX - 20, 51), (HX + 10, 51), (HX + 7.5, HZ - 10), (HX - 19, HZ - 10))])      # less plastic
     s += box(-69, 69, IN - 6, IN + .1, RIB, RIB + 3)                                                # rib
     for x in BLOCKS:
         s += box(x - 4, x + 4, IN - 10, IN + .1, RIB, TRAY) + pl([(x - 7, 46), (x + 7, 46), (x + 4, TRAY), (x - 4, TRAY)])
         s -= cyl_z(x, IN - 5.5, RIB - 1, 99, 2.8, 24)
-    s += box(HX + 12.4, HX + 14.6, IN - 10, IN + .1, HZ - F0 - 9, HZ - F0 - .1)                       # the sleeping cradle rests on this
+    # The servo's brace: a shelf under it, one over it and a wall behind it, 14 mm deep, so its case carries the phone and not two small screws.
+    s += box(c - 19, c + 16.4, IN - 14, IN + .1, z0 - 2.4, z0) + box(c - 19, x1, IN - 14, IN + .1, z1, z1 + 2.4) + box(c - 19, c - 16.6, IN - 14, IN + .1, z0 - 1, z1 + 1)
+    s += hull([(x, y, z) for y in (IN - 8, IN + .1) for x, z in ((HX - 27, RIB), (HX - 24.6, RIB), (c - 19, z0), (c - 16.6, z0))])      # a rib down each leg to the long rib
+    s += hull([(x, y, z) for y in (IN - 8, IN + .1) for x, z in ((HX + 17.4, RIB), (HX + 19.8, RIB), (HX + 13.2, HZ - F0 - 9), (HX + 15.4, HZ - F0 - 9))])
+    s += box(HX + 13.2, HX + 15.4, IN - 10, IN + .1, HZ - F0 - 9.2, HZ - F0 - .1)                     # the sleeping cradle rests on this
     for sx in (-1, 1):                        # slots, because makers put the motors' screw holes and small peg in different places
         x = sx * SHAFT_X
         p = lambda a, b, z, d: pill([cyl_y(x - sx * a, z, IN - 1, OUT + 1, d, 24), cyl_y(x - sx * b, z, IN - 1, OUT + 1, d, 24)])
