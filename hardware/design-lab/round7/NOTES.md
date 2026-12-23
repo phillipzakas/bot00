@@ -19,3 +19,8 @@ flips up only when awake, the Hiwonder WonderLLM P4C5 as an alternative to the i
 
 Sketches, not parts to print: in all three some parts still overlap by a few millimetres, and wires are not drawn. The battery's
 size is assumed (75 x 40 x 21). Motor sizes are the common ones. First print: `hardware/print/tacet/tacet_fit_check.stl`.
+
+**Mini with the 4 x AA holder** (`p4c5_mini/aa_fit.py`, `aa_fit.png`): as first drawn the 58 mm holder misses by 1 mm. With the body
+4 mm wider and the back 2 mm longer, the holder, all three servos and a bare Pico fit without touching, 94 x 82 x 91 asleep; with the
+Waveshare servo board 94 x 82 x 101. Wires, screws, the hinge gear and any voltage converter are not in this check. The P4C5 needs
+5 V: four AAs give 4.8 to 6.4 V, so they need a 5 V converter for it.
