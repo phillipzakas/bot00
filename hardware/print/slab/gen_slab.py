@@ -20,7 +20,7 @@ PACK_X = (-30.5, 22.5)                        # the two packs stand on edge, end
 MT, MH, ML, MCAP = 18.6, 22.3, 54.6, 22.9     # motor: housing thickness and height, shaft to far end, thickness over the clear strap
 TIES = (-53.0, -14.0, 6.0, 40.0)              # one tie at each end of each pack
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
-SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.9          # MG90S: case, shaft from the middle of the case
+SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.2          # MG90S: case, shaft from the middle of the case (photos: 4.6 to 5.4)
 SV_IN, HORN, HUB = 17.2, 15.5, 16.8           # from the tabs' underside: case behind it, horn's outer face, horn's hub (read off photos, +-1)
 # ---- side plates
 IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow as the battery and a sideways slide allow (see check)
@@ -74,7 +74,7 @@ def side():
     s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
     tower = pl([(HX - 27, 46), (HX + 19, 46), (HX + 14.7, HZ - 7.2), (HX + 10, HZ + 9), (c - 17.6, HZ + 9), (c - 17.6, HZ - 7)])
-    keep = cyl_y(HX, HZ, 0, 99, 23.8, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
+    keep = cyl_y(HX, HZ, 0, 99, 22.0, 96) + box(-99, HX - 6.5, 0, 99, 0, 99) + box(-99, 99, 0, 99, 0, HZ - 7.2)      # the cradle turns round this
     s += tower ^ keep
     s -= box(c - SV_L / 2 - .4, c + SV_L / 2 + .4, 0, 99, HZ - SV_W / 2 - .3, HZ + SV_W / 2 + .3)
     s -= hull([(x, y, z) for y in (0, 99) for x, z in ((HX - 20, 51), (HX + 10, 51), (HX + 7.5, HZ - 10), (HX - 19, HZ - 10))])      # less plastic
