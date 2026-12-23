@@ -6,8 +6,8 @@ small arms over its back; four more hold the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: drawn and checked on a computer. Nothing has been printed, wired or driven.** Battery, board, motor and servo sizes come
-from caliper photos, a few of them read off the picture. The wheels are not measured yet.
+**Status: the left side plate is printed, and two motors and wheels fit it. The rest is only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
+from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
 |---|---|
@@ -38,7 +38,7 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor.
-- **Wheel:** on the shaft it must turn without rubbing the plate.
+- **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads sink 1 mm into the plate; an earlier print has them on its surface, which leaves about 1 mm or less.
 - **Servo:** an MG90S goes in from the outside, shaft out and nearer the front, until its two tabs lie flat.
 - **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 15.5 mm. If yours differs by more than 0.5 mm, change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
@@ -76,7 +76,7 @@ the red and black battery wires as they are.
 1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
 2. Bolt two motors inside each side plate, long ends toward the middle. Screw a servo into each plate from outside.
 3. Screw the tray onto the six blocks. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the boards and switches on top at the back.
-4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X).
+4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
 6. Screw the eight arms onto the cradle, the four on the screen side turned inward. Put felt on the arms and on the two posts of the tray, where they touch the phone.
 7. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers behind the servo's tabs.

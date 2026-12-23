@@ -70,7 +70,7 @@ def side():
     s = union([])
     for sx in (-1, 1):                        # a motor pad with clipped corners
         X = lambda a: sx * (SHAFT_X + a)
-        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-25.4), 47), (X(-25.4), 19.8), (X(4), 19.8)])
+        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-25.4), 47), (X(-25.4), 19.2), (X(4), 19.2)])
     s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
     tower = pl([(HX - 27, 46), (HX + 19, 46), (HX + 14.7, HZ - 7.2), (HX + 10, HZ + 9), (c - 17.6, HZ + 9), (c - 17.6, HZ - 7)])
@@ -87,6 +87,8 @@ def side():
         x = sx * SHAFT_X
         p = lambda a, b, z, d: pill([cyl_y(x - sx * a, z, IN - 1, OUT + 1, d, 24), cyl_y(x - sx * b, z, IN - 1, OUT + 1, d, 24)])
         s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(18, 21.9, AZ - 8.8, 3.6) + p(18, 21.9, AZ + 8.8, 3.6)
+        for z in (AZ - 8.8, AZ + 8.8):        # the screw heads sink in 1 mm: the wheel turns only 2.1 to 2.7 mm from the plate (owner's photos)
+            s -= pill([cyl_y(x - sx * a, z, OUT - 1, OUT + 1, 6.4, 32) for a in (18, 27)])
     for x in (c - 14, c + 14):
         s -= cyl_y(x, HZ, IN - 1, OUT + 1, 1.7, 16)
     return s
