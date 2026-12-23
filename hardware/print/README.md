@@ -13,3 +13,5 @@ Body design: Todd Murphy.
 No printer? Use the [cutout template](../cutout-template.html) at 100% on paper and build from any stiff material.
 
 Want wheels instead of legs? A first-draft four-wheel base is in [`wheels/`](wheels/).
+
+Other bodies: [Tacet Slab](slab/README.md) (iPhone that flips up, four mecanum wheels), [Tacet Mini](tacet/README.md), [wheeled base](wheels/README.md).

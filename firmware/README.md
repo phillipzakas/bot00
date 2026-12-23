@@ -66,6 +66,10 @@ First run, with the wheels off the floor:
 
 Not yet run on a chip: the logic was tested on a computer against a stand-in board (every servo write checked), but the timer that cuts a stalled program and the real servos' direction are only proven by the first run above.
 
+### Slab demo: mecanum wheels and a flipping phone
+
+A separate small program in [`slab_demo/`](slab_demo/), for a Pico 2 W or an ESP32-S3: the chip opens its own Wi-Fi and serves the controls. No server, no pairing, no secure link. Build steps are in [`hardware/print/slab`](../hardware/print/slab/README.md). Tested on a computer with a pretend chip only.
+
 ### Through the relay
 
 Easiest: step 02 of [bot.container23.com/build](https://bot.container23.com/build), in Chrome or Edge on a computer. It installs all of this over USB and saves your Wi-Fi.

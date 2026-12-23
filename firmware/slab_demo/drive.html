@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>bot00 Slab</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#0b0b0c;color:#dfd6c2;font:16px -apple-system,Helvetica,Arial,sans-serif;display:flex;justify-content:center;padding:20px 16px}
+main{width:100%;max-width:400px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:baseline}h1{font-size:20px;font-weight:500;margin:0}#s{font-size:14px;color:#9c9686}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:12px;min-height:56px;padding:6px;touch-action:none}
+.pad button{aspect-ratio:1.15;font-size:26px}button.on,button:active{background:#98432f}#stop{background:#c8602b;color:#0b0b0c;font-size:18px;font-weight:600}
+label{display:flex;gap:14px;align-items:center;font-size:14px;color:#9c9686}input{flex:1;accent-color:#c8602b}a{color:#9c9686}footer{display:flex;gap:20px;font-size:14px}
+</style></head><body><main>
+<header><h1>bot00 Slab</h1><span id="s">connecting</span></header>
+<div class="g pad" id="pad">
+<button data-f="1" data-r="-1" aria-label="Forward left">↖</button><button data-f="1" aria-label="Forward">↑</button><button data-f="1" data-r="1" aria-label="Forward right">↗</button>
+<button data-r="-1" aria-label="Slide left">←</button><button id="stop">Stop</button><button data-r="1" aria-label="Slide right">→</button>
+<button data-f="-1" data-r="-1" aria-label="Back left">↙</button><button data-f="-1" aria-label="Back">↓</button><button data-f="-1" data-r="1" aria-label="Back right">↘</button>
+</div>
+<div class="g" style="grid-template-columns:1fr 1fr" id="spin"><button data-w="-1">↺ Turn left</button><button data-w="1">Turn right ↻</button></div>
+<label>Speed<input id="v" type="range" min="20" max="100" value="60"></label>
+<div class="g"><button data-a="76">Wake up</button><button data-a="120">Look down</button><button data-a="180">Sleep</button></div>
+<button id="play">Play the show (needs 1.5 m of clear floor)</button>
+<footer><a href="/face">Face for the phone</a><a href="/setup">Set up wheels and flip</a></footer>
+</main><script>
+const $=q=>document.querySelector(q),S=$('#s');let held=null,busy=false,again=false,quiet=true;
+async function ask(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500),r=await fetch(u,{signal:c.signal});clearTimeout(t);const j=await r.json();S.textContent=j.show?'playing the show':'phone at '+j.angle+'°';return j}catch(e){S.textContent='no answer'}}
+function url(){const v=$('#v').value/100,d=held?held.dataset:{};return '/go?f='+(d.f||0)*v+'&r='+(d.r||0)*v+'&w='+(d.w||0)*v}
+async function send(){if(busy){again=true;return}busy=true;await ask(url());busy=false;if(again){again=false;send()}}
+setInterval(()=>{if(held)send()},150);setInterval(()=>{if(!held&&!busy)ask('/state')},1500);
+function free(){if(!held)return;held.classList.remove('on');held=null;send()}
+document.querySelectorAll('#pad button:not(#stop),#spin button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(held)held.classList.remove('on');held=b;b.classList.add('on');send()}});
+['pointerup','pointercancel','blur'].forEach(n=>window.addEventListener(n,free));document.addEventListener('visibilitychange',()=>{if(document.hidden)free()});document.oncontextmenu=e=>e.preventDefault();
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ask('/flip?a='+b.dataset.a));$('#stop').onclick=()=>ask('/stop');$('#play').onclick=()=>ask('/play');ask('/state');
+</script></body></html>
