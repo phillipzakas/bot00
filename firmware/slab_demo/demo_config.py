@@ -35,6 +35,7 @@ else:                                 # Pico 2 W: the numbers are GP numbers
 
 MOTOR_HZ = 1000
 RAMP = 3.5                            # full speed changes per second
+SIDE_UP = 0.6                         # sideways speed limit while the phone is up: the body is narrow, and a door strip could trip it
 CUT_MS = 500                          # no word from the controls for this long: stop
 LINK_PORT, LINK_MS = 4210, 300        # the two boards stop if they lose each other for this long
 

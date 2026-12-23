@@ -16,10 +16,11 @@ pill = kit.Manifold.batch_hull
 SHAFT_X, AZ = 61.0, 32.5                      # wheel axles, front and back
 PACK = (51.0, 28.3, 15.3)                     # CyberBrick 7.4 V pack, two 14500 cells: measured by the owner
 BOARD = (33.0, 29.0, 16.0)                    # CyberBrick receiver board, plug included: measured; the height with its chip below is a guess
+PACK_X = 9.0                                  # middle of the two packs, one under the other, between the motors
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
 SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.9          # MG90S: case, shaft from the middle of the case
 # ---- side plates
-IN, OUT = 44.0, 47.0                          # inner and outer face
+IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow as the battery and a sideways slide allow (see check)
 RIB = 44.0                                    # the stiffening rib lies just above the motors
 TRAY, TRAY_T = 52.0, 2.4                      # underside of the tray, its thickness
 BLOCKS = (-60.0, -10.0, 56.0)                 # where the tray is screwed on
@@ -27,7 +28,7 @@ HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' sha
 # ---- cradle, in its own axes: hinge on the origin, x out of the screen, z towards the phone's upper long edge
 B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
 PZ, PH, PL, RW = 14.7, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
-ARM0, ARM1 = 60.5, 64.5                       # hinge arms
+ARM0, ARM1 = OUT + 13.5, OUT + 17.5           # hinge arms
 CLAMPS = [(30.0, 1), (-60.0, 1), (10.0, -1), (-75.0, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 4.4                                     # screw from the pocket's edge
 ASLEEP, UP, DOWN = 180, 76, 120
@@ -91,11 +92,12 @@ def side():
 def tray():
     """Ladder: batteries strapped under the spine, boards on top at the back."""
     z0, z1, w = TRAY, TRAY + TRAY_T, IN - .9
-    s = box(-58, 60, -10, 10, z0, z1) + box(-84, -48, -36, 36, z0, z1) + box(-50, -20, -18, 18, z0, z1)
+    s = box(-58, 60, -11, 11, z0, z1) + box(-84, -48, -36, 36, z0, z1) + box(-50, -20, -18, 18, z0, z1)
     s += box(-66, -54, -w, w, z0, z1) + box(-16, -4, -w, w, z0, z1) + box(50, 62, -w, w, z0, z1)
     for x in BLOCKS:
         s -= both(pill([cyl_z(x, y, 0, 99, 3.4, 24) for y in (IN - 6.6, IN - 4.4)]))
-    s -= union([kit.slab(20, 12, 3, 0, 99, x, 0) for x in (10, 34)])
+    s -= kit.slab(26, 9, 3, 0, 99, 9, 0)
+    s -= union([kit.slab(3, 5, 1, 0, 99, PACK_X + e * (PACK[0] / 2 + 1.9), y) for e in (-1, 1) for y in (-5.5, 5.5)])      # two long ties round both packs
     s -= union([kit.slab(6, 3, 1, 0, 99, x, y) for x in (-76, -56) for y in (-33.6, 0, 33.6)])      # ties over the boards
     s -= union([kit.slab(24, 18, 4, 0, 99, -66, y) for y in (-16.5, 16.5)])                            # less plastic
     s -= union([kit.slab(5, 3, 1, 0, 99, x, y) for x in (-42, -27) for y in (-8, 8)])                  # ties over the switches
@@ -120,7 +122,7 @@ def cradle():
     s -= ring(0, 8) + box(B0 - 1, F0 + 1, -PL + 8, PL - 8, PZ, top)
     s -= box(B0 - 1, F0 + 1, -62, 62, PZ - 1.0, top + 1.0) ^ (box(-9, 9, -99, 99, PZ - 1.0, PZ + 1) + box(-9, 9, -99, 99, top - 1, top + 1.0))      # the phone's buttons stay free
     s -= box(.2, 5.0, -99, -PL + 1, zc - 12, zc + 12)                                              # the phone's loudspeaker
-    s -= both(cyl_y(0, 0, 50, 80, 7.4, 32) + pill([cyl_y(0, z, 50, 80, 2.3, 16) for z in (-8, -17.5)]))
+    s -= both(cyl_y(0, 0, ARM0 - 9, ARM1 + 15, 7.4, 32) + pill([cyl_y(0, z, ARM0 - 9, ARM1 + 15, 2.3, 16) for z in (-8, -17.5)]))
     for y, e in CLAMPS:
         s -= cyl_x(y, top + OFF if e > 0 else PZ - OFF, -20, 20, 2.8, 24)
     return s
@@ -143,8 +145,9 @@ def fixed():
     m = {"side L": sd, "side R": sd.mirror([0, 1, 0]), "tray": tray()}
     top = TRAY + TRAY_T
     p = {"servo L": sv, "servo R": sv.mirror([0, 1, 0])}
-    for i, x in enumerate((-31.0, 29.0)):
-        p["battery %d" % i] = box(x - PACK[0] / 2, x + PACK[0] / 2, -PACK[1] / 2, PACK[1] / 2, TRAY - PACK[2] - .1, TRAY - .1)
+    for i in (0, 1):
+        z = TRAY - .1 - i * (PACK[2] + .1)
+        p["battery %d" % i] = box(PACK_X - PACK[0] / 2, PACK_X + PACK[0] / 2, -PACK[1] / 2, PACK[1] / 2, z - PACK[2], z)
     for i, x in enumerate((-49.0, -34.0)):
         p["switch %d" % i] = box(x, x + SWITCH[0], -SWITCH[1] / 2, SWITCH[1] / 2, top + .1, top + SWITCH[2])
     for i, y in enumerate((-16.5, 16.5)):
@@ -231,6 +234,11 @@ def check():
             lo, hi = kit._bounds(union(every.values()))
             an = lambda d: round(math.degrees(math.atan2(d, c[2])))
             print("pose", up, who, "size", [round(float(v)) for v in hi - lo], "lowest", round(float(lo[2]), 1), "grams", round(G), "tips: forward", an(SHAFT_X - c[0]), "back", an(SHAFT_X + c[0]), "side", an(OUT + 2.5 + WWID / 2 - abs(c[1])))
+            # Sliding sideways: wheels that lock on rubber (grip 0.8) pull at most 0.8 x cos 45, because the rollers turn freely.
+            # The floor touches a mecanum wheel anywhere along its width: take a point 15% in from the inner edge.
+            hold = (OUT + 2.5 + .15 * WWID - abs(c[1])) / c[2]
+            print("    sideways it stands up to %.2f g; locked wheels pull %.2f g at most" % (hold, .8 * math.cos(math.pi / 4)))
+            ok = ok and hold > .8 * math.cos(math.pi / 4)
     print("ALL CLEAR" if ok else "NOT CLEAR")
     return ok
 

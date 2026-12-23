@@ -40,7 +40,8 @@ class Motion:
         self.heard = t
 
     def _drive(self, f, r, w):
-        self.go = (clamp(f, -1, 1), clamp(r, -1, 1), clamp(w, -1, 1))
+        side = self.cfg.SIDE_UP if min(self.angle, self.goal) < self.cfg.ASLEEP - 25 else 1.0
+        self.go = (clamp(f, -1, 1), clamp(r, -side, side), clamp(w, -1, 1))
         self.want = mix(*self.go)
 
     def one_wheel(self, k, v, t):
