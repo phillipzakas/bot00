@@ -31,6 +31,7 @@ class Motion:
         self.rest = 0.0
         self.show = None                 # steps still to play
         self.left = 0.0
+        self.whole = True                # False while the other board is missing: then no wheel turns
 
     # ---- orders
     def drive(self, f, r, w, t):
@@ -100,6 +101,10 @@ class Motion:
                     self._drive(0, 0, 0)
         elif any(self.want.values()) and (self.heard is None or t - self.heard > c.CUT_MS / 1000):
             self._drive(0, 0, 0)
+        if not self.whole:
+            self.show = None
+            self._drive(0, 0, 0)
+            self.now = {k: 0.0 for k in WHEELS}
         for k in WHEELS:
             a, b, step = self.now[k], self.want[k], c.RAMP * dt
             a = min(b, a + step) if a < b else max(b, a - step)
@@ -120,4 +125,4 @@ class Motion:
     def state(self):
         c = self.cfg
         return {"angle": round(self.angle), "goal": round(self.goal), "go": [round(x, 2) for x in self.go], "show": self.show is not None,
-                "awake": self.angle < c.ASLEEP - 25, "set": self.set_up}
+                "awake": self.angle < c.ASLEEP - 25, "whole": self.whole, "set": self.set_up}

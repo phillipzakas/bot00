@@ -1,5 +1,8 @@
 """The demo's small web server: three pages and a few orders. Plain asyncio, so it runs on the chip and on a computer."""
-import asyncio
+try:
+    import asyncio
+except ImportError:                    # older MicroPython
+    import uasyncio as asyncio
 import json
 
 PAGES = {"/": "drive.html", "/face": "face.html", "/setup": "setup.html"}

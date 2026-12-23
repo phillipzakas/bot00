@@ -1,80 +1,90 @@
 # Tacet Slab: prototype on mecanum wheels
 
-One question to answer: does a phone that flips up and down work on a small body with four mecanum wheels? The iPhone 17 Pro Max
-(no case) lies face down asleep and stands up awake. A Pico 2 W or an ESP32-S3 drives it from a web page the chip serves itself.
+One question to answer: does a phone that flips up and down work on a small body with four mecanum wheels? Two CyberBrick
+receiver boards drive it. The cradle rests down when it is empty. You lay the iPhone 17 Pro Max (no case) in face down and turn four
+small arms over its back; four more hold the front.
 
-![Slab awake, looking down, asleep, and its insides](slab.png)
+![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: drawn and checked on a computer. Nothing has been printed, wired or driven.** Motor, wheel and servo sizes are common
-or listed ones, not measured from your parts.
+**Status: drawn and checked on a computer. Nothing has been printed, wired or driven.** The battery and the board are measured.
+Motor, wheel and servo sizes are common or listed ones.
 
 | | Calculated |
 |---|---|
-| Asleep / looking down / awake | 85 / 166 / 176 mm tall |
-| Length x width | 189 x 169 mm |
-| Weight with phone | about 920 g |
+| Printed plastic | 69 g at most (the first version: 261 g) |
+| Asleep / looking down / awake | 82 / 164 / 174 mm tall |
+| Length x width | 190 x 169 mm |
+| Weight with phone | about 750 g |
 | Tips over at | 37 degrees or more, in every pose |
-| Load on the flip servos | 39% of what two MG90S can push at 4.8 V |
+| Load on the flip servos | 38% of what two MG90S can push at 4.8 V |
 
 ## Print
 
-PETG, 0.2 mm layers, 3 walls, 15% infill, no supports, 100% scale, as each file opens.
+PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file opens.
 
 | Order | File | What it is |
 |---|---|---|
-| 1 | `slab_test_first.stl` | Fit test, about 8 g: a piece of motor wall, one servo bracket, one arm |
-| 2 | `slab_plate_1.stl` | Body, deck, board tray, two servo brackets, two latches (175 g at most) |
-| 3 | `slab_plate_2.stl` | Phone tray and rear cover (86 g at most) |
+| 1 | `slab_1_left_side.stl` | Left side plate, 16 g. Try your motor, wheel and servo in it before you print the rest |
+| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 35 g |
+| 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
 
-Check with the test print, before the big plates:
+Try in the left side plate:
 
-- **Motor:** its shaft goes through the round opening and an M3 screw passes both long slots and the motor. Push the wheel on: it must turn without rubbing the wall.
-- **Servo:** the MG90S drops into the bracket and its two screw tabs lie flat on the wall.
-- **Arm:** the hub of the servo horn goes in the round hole, and two of the horn's small holes line up with the slot.
-- **A motor with a shaft on both sides:** the inner one would hit the battery. Cut it off.
+- **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor.
+- **Wheel:** on the shaft it must turn without rubbing the plate.
+- **Servo:** an MG90S goes in from the outside, shaft out and nearer the front, until its two tabs lie flat.
+- **A motor with a shaft on both sides:** the inner end may meet a battery. Cut it off.
 
 ## You also need
 
-- 4 motors and 4 wheels from the Hiwonder kit, 2 MG90S servos that turn 180 degrees (not the continuous kind)
-- 2 dual motor driver boards: DRV8833, or L9110S, or TB6612 with its PWM pins tied to 3.3 V
-- A Pico 2 W **or** an ESP32-S3 board up to 84 mm long. The Waveshare servo board is not used
-- The 18650 UPS, **only after a meter shows 4.9 to 5.2 V at its output**
-- A capacitor of 470 µF or more (10 V or higher), and a switch for 3 A or more (the cut-out is 13.4 x 8.8 mm)
-- M3 screws: 8 of 25 mm with nuts (motors), 4 of 12 mm (cover), 2 of 10 mm (front of the deck), 4 of 10 mm with nuts (brackets), 2 of 8 mm (latches); the small screws packed with the servos; two 6 mm straps or zip ties
+- From the Hiwonder kit: 4 motors in their yellow gear housings, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts. The metal frame is not used
+- From CyberBrick: 2 receiver boards, each with its chip, 2 battery packs (7.4 V), 2 switches, the charger, and leads with the small two-pin SH1.0 plug
+- 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
+- 6 M3 x 10 screws (tray), 8 M3 x 6 screws (arms), a few thin zip ties, thin felt or foam tape
+
+**No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
+wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
+
+**Do not run the boards from four AA cells:** Bambu Lab lists 7.4 to 12.6 V for them, and four AAs give about 6 V or less. **Never join
+the two packs together:** one pack per board. The motors are rated 6 V, so the program never gives them more than 70% of a full pack.
 
 ## Wire it
 
-| Signal | Pico 2 W | ESP32-S3 |
+| Board | Socket | Goes to |
 |---|---|---|
-| Front left motor, IN1 and IN2 | GP2, GP3 | 4, 5 |
-| Front right motor | GP4, GP5 | 6, 7 |
-| Back left motor | GP6, GP7 | 15, 16 |
-| Back right motor | GP8, GP9 | 17, 18 |
-| Left flip servo, signal | GP14 | 8 |
-| Right flip servo, signal | GP15 | 9 |
+| Front | M1 / M2 | Front left / front right motor |
+| Front | S1 / S2 | Left / right flip servo (V in the middle, G and S as printed on the board) |
+| Front | Battery | Switch, then the first pack |
+| Back | M1 / M2 | Back left / back right motor |
+| Back | Battery | Switch, then the second pack |
 
-- **5 V:** UPS+ through the switch to the motor supply of both drivers, the red wire of both servos, and VSYS on the Pico (the 5V pin on an ESP32-S3).
-- **Ground:** UPS−, both drivers, both servos and the chip all joined together.
-- **Capacitor:** across 5 V and ground, near the drivers. The stripe goes to ground.
-- **DRV8833:** its sleep pin (SLP, EEP or nSLEEP) goes to 3.3 V, or the motors stay off.
-- Switch the battery off while the chip is plugged into the computer.
+Solder a lead with an SH1.0 plug to each motor. Which wire goes where does not matter: the set-up page can reverse a motor. Keep
+the red and black battery wires as they are.
 
 ## Build
 
-1. Put the program on the chip first, over USB: `cd firmware/slab_demo && ./install-demo.sh`. It keeps the program already on the chip; `./install-demo.sh --restore` puts it back. An ESP32-S3 needs MicroPython on it first.
-2. Screw the motors inside the body, shafts out, long ends toward the middle. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X).
-3. Lay the UPS between the motors, socket at the rear window. Strap it down. Tie the boards to the tray, lay it on the front motors, wire everything.
-4. Screw a servo into each bracket with its shaft outward and nearer the front. Bolt the brackets loosely under the deck's round holes, then screw the front of the deck on.
-5. Stand the robot on a box. Switch on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
-6. With the servos at Upright, lower the tray over them, arms outside the horns. Slide the brackets until horn and arm touch, tighten them, and put two small screws through each arm's slot into the horn.
-7. Press Asleep **without the phone**. The tray should lie down level, just above the deck, without buzzing. Then screw on the rear cover.
-8. Put the phone in: lower long edge under the lip, camera in its window, then turn both latches over the glass.
+1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
+2. Bolt two motors inside each side plate, long ends toward the middle. Screw a servo into each plate from outside.
+3. Screw the tray onto the six blocks. Tie both packs under its spine, and the boards and switches on top at the back.
+4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X).
+5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
+6. Screw the eight arms onto the cradle, the four on the screen side turned inward. Put felt on the arms and on the two posts of the tray, where they touch the phone.
+7. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers behind the servo's tabs.
+8. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
+
+## Put the phone in
+
+1. Cradle down, four back arms turned aside.
+2. Lay the phone in face down, camera on the robot's left.
+3. Turn the four back arms over the phone and tighten their screws a little. Tug the phone gently before the first flip.
 
 ## Drive
 
-- On another phone or the computer, join `bot00` and open `http://192.168.4.1`. Hold an arrow to move; let go to stop. The robot also stops by itself half a second after it last hears from you.
-- On the robot's phone, join `bot00` too and open `http://192.168.4.1/face`. Set Auto-Lock to Never and leave rotation unlocked.
-- Press Sleep before you switch off: without power the servos let go and the phone drops onto the deck.
+- On another phone or the computer, join `bot00` and open `http://192.168.4.1`. Hold an arrow to move; let go to stop. The robot also stops by itself half a second after it last hears from you, and when the two boards lose each other.
+- On the robot's phone, open `http://192.168.4.1/face` before you lay it in. Set Auto-Lock to Never and leave rotation unlocked.
+- Press Sleep before you switch off: without power the servos let go and the phone drops.
 - **Play the show** runs about 20 seconds of flips, slides and turns. Use the floor, not a table.
 
-Change pins, Wi-Fi name and speeds in `firmware/slab_demo/demo_config.py`. Change sizes at the top of `gen_slab.py` and run it again: it re-checks that nothing touches, all through the flip.
+Change pins, Wi-Fi name and speeds in `firmware/slab_demo/demo_config.py`; one Pico 2 W or ESP32-S3 with two DRV8833 boards also
+works, with the pins listed there. Change sizes at the top of `gen_slab.py` and run it again: it re-checks that nothing touches, all
+through the flip.

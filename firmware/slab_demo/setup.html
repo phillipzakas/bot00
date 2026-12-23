@@ -3,7 +3,7 @@
 h1{font-size:20px;font-weight:500}h2{font-size:17px;font-weight:500;margin:28px 0 6px}p{margin:0 0 12px;color:#b8b1a0}a{color:#b8b1a0}.r{display:flex;gap:8px;align-items:center;margin:8px 0}.r span{flex:1}
 button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:10px;padding:12px 14px;touch-action:manipulation}button.on{background:#98432f}#s{color:#c8602b}</style></head><body><main>
 <h1>Set up Slab</h1><p id="s"></p>
-<h2>1. Wheels</h2><p>Stand the robot on a box so the wheels are free. Each test should turn that wheel <b>forward</b>. If it turns backward, press Reverse. If another wheel turns, swap the motor plugs.</p><div id="w"></div>
+<h2>1. Wheels</h2><p>Stand the robot on a box so the wheels are free. Each test should turn that wheel <b>forward</b>. If it turns backward, press Reverse. If another wheel turns, swap the motor plugs. Front motors go to the front board, back motors to the back board; left is M1, right is M2.</p><div id="w"></div>
 <h2>2. Flip servos</h2><p>Do this <b>before</b> you join the phone tray to the servos. Press Upright: both servos move to the angle where the phone stands straight up. Then press Asleep: the horns should swing <b>backward</b>. If they swing forward, press Swap direction.</p>
 <div class="r"><button data-u="/flip?a=90">Upright</button><button data-u="/flip?a=180">Asleep</button><button data-u="/swap" id="sw">Swap direction</button></div>
 <p>Press Upright again and fit the horns pointing straight down. Fine-tune each side until both point exactly down:</p>
@@ -12,7 +12,7 @@ button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:10px
 <p><a href="/">Back to the controls</a></p></main><script>
 const $=q=>document.querySelector(q),N={fl:'Front left',fr:'Front right',bl:'Back left',br:'Back right'};
 $('#w').innerHTML=Object.keys(N).map(k=>`<div class="r"><span>${N[k]}</span><button data-t="${k}">Test</button><button data-u="/reverse?k=${k}" id="r${k}">Reverse</button></div>`).join('');
-async function ask(u){try{const j=await(await fetch(u)).json();if(j.set){for(const k in N)$('#r'+k).classList.toggle('on',!!j.set.rev[k]);$('#sw').classList.toggle('on',j.set.srev);$('#t0').textContent=j.set.trim[0]+'°';$('#t1').textContent=j.set.trim[1]+'°'}$('#s').textContent=''}catch(e){$('#s').textContent='No answer from the robot'}}
+async function ask(u){try{const j=await(await fetch(u)).json();if(j.set){for(const k in N)$('#r'+k).classList.toggle('on',!!j.set.rev[k]);$('#sw').classList.toggle('on',j.set.srev);$('#t0').textContent=j.set.trim[0]+'°';$('#t1').textContent=j.set.trim[1]+'°'}$('#s').textContent=j.whole?'':'The back board is not connected, so the wheels are locked. Switch it on and wait a few seconds.'}catch(e){$('#s').textContent='No answer from the robot'}}
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>ask(b.dataset.u));
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{for(let i=0;i<6;i++){await ask(`/wheel?k=${b.dataset.t}&v=.5`);await new Promise(r=>setTimeout(r,150))}ask('/stop')});ask('/state');
 </script></body></html>

@@ -21,7 +21,7 @@ label{display:flex;gap:14px;align-items:center;font-size:14px;color:#9c9686}inpu
 <footer><a href="/face">Face for the phone</a><a href="/setup">Set up wheels and flip</a></footer>
 </main><script>
 const $=q=>document.querySelector(q),S=$('#s');let held=null,busy=false,again=false,quiet=true;
-async function ask(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500),r=await fetch(u,{signal:c.signal});clearTimeout(t);const j=await r.json();S.textContent=j.show?'playing the show':'phone at '+j.angle+'°';return j}catch(e){S.textContent='no answer'}}
+async function ask(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500),r=await fetch(u,{signal:c.signal});clearTimeout(t);const j=await r.json();S.textContent=!j.whole?'back board missing':j.show?'playing the show':'phone at '+j.angle+'°';return j}catch(e){S.textContent='no answer'}}
 function url(){const v=$('#v').value/100,d=held?held.dataset:{};return '/go?f='+(d.f||0)*v+'&r='+(d.r||0)*v+'&w='+(d.w||0)*v}
 async function send(){if(busy){again=true;return}busy=true;await ask(url());busy=false;if(again){again=false;send()}}
 setInterval(()=>{if(held)send()},150);setInterval(()=>{if(!held&&!busy)ask('/state')},1500);

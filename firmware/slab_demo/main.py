@@ -1,8 +1,10 @@
 """Slab demo: drive four mecanum wheels and flip the phone, from a web page the chip serves on its own Wi-Fi.
-Runs on MicroPython on a Pico 2 W or an ESP32-S3. Pins are in demo_config.py; build steps in hardware/print/slab/README.md."""
-import asyncio
+Runs on MicroPython on two CyberBrick receiver boards, or on one Pico 2 W or ESP32-S3. Pins are in demo_config.py; build steps in hardware/print/slab/README.md."""
+try:
+    import asyncio
+except ImportError:                    # older MicroPython
+    import uasyncio as asyncio
 import json
-import sys
 import time
 
 import machine
@@ -10,14 +12,14 @@ import network
 from machine import PWM, Pin
 
 import demo_config as cfg
-from motion import WHEELS, Motion
-from web import Web
+from motion import Motion
 
-ESP = sys.platform == "esp32"
+ESP = cfg.CHIP != "rp2"
+BACK = cfg.TWO_BOARDS and cfg.ROLE == "back"
 
 
 class Motor:
-    """Two pins: one pulses, the other stays low. Only the pulsing pin owns a PWM channel (an ESP32-S3 has eight, a C5 six)."""
+    """Two pins: one pulses, the other stays low. Only the pulsing pin owns a PWM channel (an ESP32-C3 has six)."""
 
     def __init__(self, pins):
         self.pins, self.pwm, self.on, self.duty = pins, None, None, 0
@@ -72,17 +74,15 @@ def save(d):
         json.dump(d, f)
 
 
-motors = {k: Motor(cfg.MOTORS[k]) for k in WHEELS}
-servos = (Servo(cfg.SERVO_LEFT), Servo(cfg.SERVO_RIGHT))
+motors = {k: Motor(p) for k, p in cfg.MOTORS.items()}
 clock = lambda: time.ticks_ms() / 1000
-motion = Motion(cfg, lambda k, v: motors[k](v), lambda s, us: servos[s](us), load())
 beat = [time.ticks_ms()]
 
 
 def all_off():
-    for k in WHEELS:
+    for m in motors.values():
         try:
-            motors[k](0)
+            m(0)
         except Exception as e:
             print("motor off:", e)
 
@@ -110,22 +110,77 @@ def hotspot():
     return ap.ifconfig()[0]
 
 
-async def run():
+async def front():
+    from web import Web
+    servos = (Servo(cfg.SERVO_LEFT), Servo(cfg.SERVO_RIGHT))
+    far = {"bl": 0.0, "br": 0.0}          # speeds for wheels on the other board
+
+    def motor(k, v):
+        if k in motors:
+            motors[k](v)
+        else:
+            far[k] = v
+
+    motion = Motion(cfg, motor, lambda s, us: servos[s](us), load())
     ip = hotspot()
+    link = None
+    if cfg.TWO_BOARDS:
+        from link import Link
+        link = Link(cfg.LINK_PORT)
     await asyncio.start_server(Web(motion, clock, save).serve, "0.0.0.0", 80)
     print("slab demo ready: Wi-Fi", cfg.WIFI_NAME, " http://%s" % ip)
     last = time.ticks_ms()
     while True:
         now = time.ticks_ms()
-        motion.tick(now / 1000, time.ticks_diff(now, last) / 1000)
+        t = now / 1000
+        if link:
+            motion.whole = link.alive(t, cfg.LINK_MS)
+        motion.tick(t, time.ticks_diff(now, last) / 1000)
+        if link:
+            link.lead(far["bl"], far["br"], t)
         last = beat[0] = now
+        await asyncio.sleep_ms(20)
+
+
+async def back():
+    """The second CyberBrick board: joins the front board's Wi-Fi and does what it says."""
+    from link import FRONT, Link
+    w = network.WLAN(network.STA_IF)
+    w.active(True)
+    try:
+        w.config(pm=network.WLAN.PM_NONE)     # no radio naps: quicker answers
+    except (AttributeError, ValueError):
+        pass
+    link, tried = None, None
+    while True:
+        now = time.ticks_ms()
+        t = now / 1000
+        if not w.isconnected():
+            all_off()
+            link = None
+            if tried is None or time.ticks_diff(now, tried) > 8000:
+                tried = now
+                try:
+                    w.disconnect()
+                    w.connect(cfg.WIFI_NAME, cfg.WIFI_PASSWORD)
+                except OSError as e:
+                    print("wifi:", e)
+        else:
+            if link is None:
+                link = Link(cfg.LINK_PORT, FRONT)
+                print("back board linked")
+            l, r = link.follow(t)
+            ok = link.alive(t, cfg.LINK_MS)
+            motors["bl"](l if ok else 0)
+            motors["br"](r if ok else 0)
+        beat[0] = now
         await asyncio.sleep_ms(20)
 
 
 timer = machine.Timer(0) if ESP else machine.Timer()
 timer.init(period=100, mode=machine.Timer.PERIODIC, callback=guard)
 try:
-    asyncio.run(run())
+    asyncio.run(back() if BACK else front())
 finally:
     all_off()
     timer.deinit()

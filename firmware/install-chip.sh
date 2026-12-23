@@ -45,9 +45,9 @@ if [ -z "$PORT" ]; then
 fi
 echo "Pico found at $PORT"
 
-if [ -z "${MPREMOTE:-}" ] && [ ! -x .venv-chip/bin/mpremote ]; then
+if [ -z "${MPREMOTE:-}" ] && ! { [ -x .venv-chip/bin/python ] && .venv-chip/bin/python -c "import mpremote" 2>/dev/null; }; then      # also when the project folder was moved
   echo "Setting up the copy tool (mpremote), one time..."
-  python3 -m venv .venv-chip
+  python3 -m venv --clear .venv-chip
   .venv-chip/bin/python -m pip install --quiet --disable-pip-version-check mpremote
 fi
 MP="${MPREMOTE:-.venv-chip/bin/mpremote}"; PY=".venv-chip/bin/python"; [ -x "$PY" ] || PY=python3

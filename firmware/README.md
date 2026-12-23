@@ -68,7 +68,7 @@ Not yet run on a chip: the logic was tested on a computer against a stand-in boa
 
 ### Slab demo: mecanum wheels and a flipping phone
 
-A separate small program in [`slab_demo/`](slab_demo/), for a Pico 2 W or an ESP32-S3: the chip opens its own Wi-Fi and serves the controls. No server, no pairing, no secure link. Build steps are in [`hardware/print/slab`](../hardware/print/slab/README.md). Tested on a computer with a pretend chip only.
+A separate small program in [`slab_demo/`](slab_demo/), for two CyberBrick receiver boards, or for one Pico 2 W or ESP32-S3 with motor drivers: the chip opens its own Wi-Fi and serves the controls. No server, no pairing, no secure link. Build steps are in [`hardware/print/slab`](../hardware/print/slab/README.md). Tested on a computer with a pretend chip only.
 
 ### Through the relay
 
