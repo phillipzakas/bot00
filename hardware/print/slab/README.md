@@ -11,11 +11,11 @@ from caliper photos, a few of them read off the picture. The wheels are read off
 
 | | Calculated |
 |---|---|
-| Printed plastic | 86 g at most (the first version: 261 g) |
+| Printed plastic | 87 g at most (the first version: 261 g) |
 | Asleep / looking down / awake | 82 / 164 / 175 mm tall |
 | Body width, across the side plates | 74 mm (was 94) |
 | Across the wheels | 142 mm |
-| Overall length x width | 188 x 169 mm; the phone sets the width |
+| Overall length x width | 191 x 169 mm; the phone sets the width |
 | Weight with phone | about 750 g |
 | Tips over at | 35 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to about 0.6 g; locked wheels on rubber can pull about 0.57 g |
@@ -35,7 +35,7 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 | Order | File | What it is |
 |---|---|---|
 | 1 | `slab_1_left_side.stl` | Left side plate, 21 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
-| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 47 g |
+| 2 | `slab_2_right_side_and_tray.stl` | Right side plate and the tray, 48 g |
 | 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
 
 Try in the left side plate:
@@ -90,6 +90,27 @@ the red and black battery wires as they are.
 1. Cradle down, four back arms turned aside.
 2. Lay the phone in face down, camera on the robot's left.
 3. Turn the four back arms over the phone and tighten their screws a little. Tug the phone gently before the first flip.
+
+## Covers (optional)
+
+![The covers: awake, looking down, asleep, and taken apart](covers.png)
+
+They give the frame the look of the original drawing. **Print them only after the bare frame drives and flips well:** they hide the
+wiring and make the robot a little easier to tip. Drawn and checked on a computer, not printed yet.
+
+| File | What it is | Colour | Held by |
+|---|---|---|---|
+| `cover_1_top.stl`, 29 g | Top cover over boards and servos | cream | Two snap fingers under the servo braces, two M3 x 8 screws from below at the back |
+| `cover_2_phone_lid.stl`, 23 g | Lid over the phone's back | cream | Four snap fingers on the ends of the cradle |
+| `cover_3_nose_tail_sides.stl`, 16 g | Nose, tail, two side panels | dark | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+
+- PETG, no supports. Print each file in one colour; a brim helps the two side panels, which stand on edge.
+- They need the tray with the four screw ears (file 2 from 2026-12-23, 48 g) and the cradle with a lower arm in the middle (file 3 of the same day).
+- Order: nose, side panels, tail and top cover, then the phone and its arms, and the lid last. The lid comes off first when you take the phone out.
+- Both power switches are reached with a finger through the oval opening.
+- With covers: 828 g, 193 x 172 mm, 84 mm tall asleep. Servo load 42% (38% without). With the phone up it stands a sideways pull of 0.59 g; sliding wheels can pull 0.57 g, so keep sideways driving gentle.
+- The lid covers the phone's rear cameras. The front camera stays free.
+- Change them in `gen_covers.py`; it checks the fit through the whole flip.
 
 ## Drive
 

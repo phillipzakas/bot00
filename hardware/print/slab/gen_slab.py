@@ -29,6 +29,7 @@ RIB = 44.4                                    # the stiffening rib lies just abo
 TRAY, TRAY_T = 52.0, 2.4                      # underside of the tray, its thickness
 BLOCKS = (-60.0, -10.0, 56.0)                 # where the tray is screwed on
 RIBS = (4.0, 6.0, 6.0)                        # height of the tray's cross ribs there: they keep the two sides, and so the wheels, upright
+COVER_SCREWS = ((-88.0, 20.0), (-88.0, -20.0), (67.0, 8.0), (67.0, -8.0))
 HX, HZ = -5.0, 73.0                           # the hinge: both flip servos' shafts
 SEAT = IN - 2.7                               # the servos go in from inside: their 2.7 mm tabs lie against the plate's inner face
 POCKET = (-11.9, 11.3, -6.5, 6.1)             # servo opening, from the case's middle and the hinge: 0.4 mm of play (the first print had 1 mm in front and above)
@@ -36,7 +37,7 @@ POCKET = (-11.9, 11.3, -6.5, 6.1)             # servo opening, from the case's m
 B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
 PZ, PH, PL, RW = 15.5, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
 ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms
-CLAMPS = [(30.0, 1), (-60.0, 1), (10.0, -1), (-75.0, -1)]      # y, upper or lower edge; clear of the camera plateau
+CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-66.0, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 4.4                                     # screw from the pocket's edge
 ASLEEP, UP, DOWN = 180, 76, 120
 
@@ -116,6 +117,9 @@ def tray():
     for x, h in zip(BLOCKS, RIBS):            # two ribs right across, with room for the screws between them
         s += box(x - 6, x - 3.6, -w, w, z0, z1 + h) + box(x + 3.6, x + 6, -w, w, z0, z1 + h)
     s += box(-84, -81.6, -36, 36, z0, z1 + RIBS[0])                                                 # the boards rest on this and on the back pair
+    for x, y in COVER_SCREWS:                 # four ears for the covers (gen_covers.py); without covers they do nothing
+        s += box(*((-93, -83) if x < 0 else (60, 72)), y - 4.5, y + 4.5, z0, z1)
+        s -= cyl_z(x, y, 0, 99, 3.4, 24)
     for x in BLOCKS:
         s -= both(pill([cyl_z(x, y, 0, 99, 3.4, 24) for y in (IN - 6.6, IN - 4.4)]))
     s -= kit.slab(24, 16, 3, 0, 99, 23, 0)
