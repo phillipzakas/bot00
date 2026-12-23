@@ -13,7 +13,8 @@ from common import mecanum, WWID
 
 pill = kit.Manifold.batch_hull
 # ---- bought parts
-SHAFT_X, AZ = 61.0, 32.5                      # wheel axles, front and back
+SHAFT_X, AZ = 58.0, 32.5                      # wheel axles, front and back: where the owner's motors sat in the first printed plate
+TAB_X, TAB_Y, TAB_T = 14.2, 8.9, 2.8          # the motor's end tab: hole ahead of the shaft (+-0.5), near face from the plate, thickness (read off photos)
 PACK = (51.0, 28.3, 15.3)                     # CyberBrick 7.4 V pack, two 14500 cells: measured by the owner
 BOARD = (33.0, 29.0, 16.0)                    # CyberBrick receiver board, plug included: measured; the height with its chip below is a guess
 PACK_X = (-30.5, 22.5)                        # the two packs stand on edge, end to end, between the motors
@@ -46,8 +47,10 @@ def turn(m, up):
 
 
 def motor(s, front):
-    m = box(-26.2, 11.3, -MT / 2, MT / 2, -MH / 2, MH / 2) + cyl_x(0, 0, -ML, -26.2, MCAP, 40) + box(11, 16.5, -1.6, 1.6, -2.6, 2.6)
+    m = box(-26.2, 11.3, -MT / 2, MT / 2, -MH / 2, MH / 2) + cyl_x(0, 0, -ML, -26.2, MCAP, 40)
     m = m if front else m.rotate([0, 0, 180])
+    e, y = (1 if front else -1), s * (MT / 2 - TAB_Y)      # the end tab, with its 3 mm hole
+    m += box(*sorted((e * 11, e * 16.6)), *sorted((y, y - s * TAB_T)), -2.5, 2.5) - cyl_y(e * TAB_X, 0, -20, 20, 3.0, 24)
     return (m + cyl_y(0, 0, *sorted((s * MT / 2, s * (MT / 2 + 9))), 5.4)).translate([SHAFT_X if front else -SHAFT_X, s * (IN - MT / 2 - .1), AZ])
 
 
@@ -70,7 +73,9 @@ def side():
     s = union([])
     for sx in (-1, 1):                        # a motor pad with clipped corners
         X = lambda a: sx * (SHAFT_X + a)
-        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-25.4), 47), (X(-25.4), 19.2), (X(4), 19.2)])
+        s += pl([(X(9), 25), (X(9), 40), (X(4), 47), (X(-24.4), 47), (X(-24.4), 19.2), (X(4), 19.2)])
+        s += pl([(X(8), 23.5), (X(8), 41.5), (X(16), 39), (X(19), 36), (X(19), 29), (X(16), 26)])       # 7 mm longer than the first print, for the end screw
+        s += hull([(x, y, z) for y in (IN - 8.6, IN + .1) for x, z in ((X(12.5), AZ - 6), (X(12.5), AZ + 6), (X(17), AZ + 6), (X(19), AZ + 4), (X(19), AZ - 4), (X(17), AZ - 6))])      # spacer up to the tab
     s += box(-46, 46, IN, OUT, RIB, 53)                                                              # above the motors' straps, which are thicker than their housings
     c = HX - SV_OFF
     tower = pl([(HX - 27, 46), (HX + 19, 46), (HX + 14.7, HZ - 7.2), (HX + 10, HZ + 9), (c - 17.6, HZ + 9), (c - 17.6, HZ - 7)])
@@ -86,9 +91,11 @@ def side():
     for sx in (-1, 1):                        # slots, because makers put the motors' screw holes and small peg in different places
         x = sx * SHAFT_X
         p = lambda a, b, z, d: pill([cyl_y(x - sx * a, z, IN - 1, OUT + 1, d, 24), cyl_y(x - sx * b, z, IN - 1, OUT + 1, d, 24)])
-        s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(18, 21.9, AZ - 8.8, 3.6) + p(18, 21.9, AZ + 8.8, 3.6)
+        s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(17.4, 21, AZ - 8.8, 3.6) + p(17.4, 21, AZ + 8.8, 3.6)
         for z in (AZ - 8.8, AZ + 8.8):        # the screw heads sink in 1 mm: the wheel turns only 2.1 to 2.7 mm from the plate (owner's photos)
-            s -= pill([cyl_y(x - sx * a, z, OUT - 1, OUT + 1, 6.4, 32) for a in (18, 27)])
+            s -= pill([cyl_y(x - sx * a, z, OUT - 1, OUT + 1, 6.4, 32) for a in (17.4, 27)])
+        q = lambda y0, y1, d: pill([cyl_y(x + sx * TAB_X, AZ + dz, y0, y1, d, 32) for dz in (-1.3, 1.3)])      # M3 x 19 with a locking nut, through the motor's end tab
+        s -= q(IN - 20, OUT + 1, 3.5) + q(OUT - 1, OUT + 1, 6.4)
     for x in (c - 14, c + 14):
         s -= cyl_y(x, HZ, IN - 1, OUT + 1, 1.7, 16)
     return s
