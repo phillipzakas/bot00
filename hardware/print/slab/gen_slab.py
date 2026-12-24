@@ -43,7 +43,9 @@ B0, F0, F1 = -1.9, 6.5, 8.35                  # back of the ring, where it rests
 PZ, PH, PL, RW = 16.6, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; wall below the phone
 LIP = 1.6                                     # the rim reaches this far over the pocket; the phone's picture starts about 2.5 mm from its edge
 HEAD = 8.7                                    # wall above the phone: room for two arms under the lid
-ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms
+ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms: inner face, and the seat of the two screws' heads
+ARM2 = ARM1 + 4                                   # outer face: 8 mm of solid plastic round the horn's hub and beside the screws (owner: the hollow ring looked too weak)
+HSCREW = (-12.2, -17.1)                           # the two screws go into the horn's third hole from the end and its last one, about 12.7 and 16.6 from the shaft
 CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-54.2, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 3.6                                     # screw from the pocket's edge
 SNAP = (34.0, 78.0)                           # the lid's snap fingers, height in the cradle's axes: beside the loudspeaker
@@ -186,7 +188,8 @@ def cradle():
         s += cyl_x(y, z, B0, F1, 7.6, 40) + (box(B0, F1, y - 5, y + 5, top + 1, top + HEAD - 1) if e > 0 else hull([(x, y + d, zz) for x in (B0, F1) for d, zz in ((-5, PZ - 1), (5, PZ - 1), (-3.4, z - 1.6), (3.4, z - 1.6))]))
     arm = pill([cyl_y(0, 0, ARM0, ARM1, 2 * KN, 72), box(B0, F1, ARM0, ARM1, PZ - RW, PZ - 1)]) + pill([cyl_y(0, 0, ARM0, ARM1, 14, 48), cyl_y(0, -17, ARM0, ARM1, 9, 32), box(F1 - 1, F1, ARM0, ARM1, -20, 0)])
     arm += hull([(x, y, z) for x in (B0, F1) for y, z in ((ARM1 - .5, 5), (ARM1 - .5, PZ - 1), (ARM1 + 9, PZ - 1), (ARM1 + 9, PZ - RW))])
-    arm += cyl_y(0, 0, ARM1 - .1, ARM1 + 9, 2 * KN, 72) - cyl_y(0, 0, ARM1 - 1, ARM1 + 10, 2 * KN - 3.6, 72)      # knuckle: closes the hinge line
+    arm += pill([cyl_y(0, 0, ARM0, ARM2, 2 * KN, 72), box(B0, F1, ARM0, ARM2, PZ - RW, PZ - 1)]) + pill([cyl_y(0, 0, ARM0, ARM2, 14, 48), cyl_y(0, -16, ARM0, ARM2, 11, 40), box(F1 - 1, F1, ARM0, ARM2, -20, 0)])
+    arm += cyl_y(0, 0, ARM1 - .1, ARM1 + 9, 2 * KN, 72) - cyl_y(0, 0, ARM2 - 1, ARM1 + 10, 2 * KN - 3.6, 72)      # knuckle: closes the hinge line
     arm += box(F1 - 1.3, F1, ARM1 - .1, ARM1 + 9, -6.35, 6.35)                                     # its flat front, on the bed
     s += both(arm ^ (box(B0, F1, 0, 99, -40, PZ - .5) + (cyl_y(0, 0, 0, 99, 2 * KN, 72) ^ box(-KN, F1, 0, 99, -KN, KN)) + box(-KN, F1, 0, 99, -40, 0)))
     mid = pill([cyl_y(0, 0, -4, 4, 2 * KN, 72), box(B0, F1, -4, 4, PZ - RW, PZ - 1)]) ^ (box(B0, F1, -9, 9, 0, 99) + cyl_y(0, 0, -9, 9, 2 * KN, 72)) ^ box(-KN, F1, -9, 9, -40, 99)
@@ -199,7 +202,8 @@ def cradle():
     s -= box(B0 - 1, F0 + .01, -62, 62, PZ - 1.0, top + 1.0) ^ (box(-9, 9, -99, 99, PZ - 1.0, PZ + 1) + box(-9, 9, -99, 99, top - 1, top + 1.0))      # the phone's buttons stay free
     s -= box(.2, 5.0, -99, -PL + 1, zc - 12, zc + 12)                                              # the phone's loudspeaker
     s -= both(box(F0, F1 + 1, 23.2, 42.8, 0, PZ - .4))                                               # it rests on the side plates here
-    s -= both(cyl_y(0, 0, ARM0 - 9, ARM1 + 15, 7.4, 32) + pill([cyl_y(0, z, ARM0 - 9, ARM1 + 15, 2.3, 16) for z in (-8, -17.5)]))
+    s -= both(cyl_y(0, 0, ARM0 - 9, ARM0 + 1.6, 7.4, 32) + cyl_y(0, 0, ARM0, ARM1 + 15, 5.4, 32)              # the hub's seat, and the way to the horn's own screw
+              + pill([cyl_y(0, z, ARM0 - 9, ARM1 + 15, 2.3, 16) for z in HSCREW]) + pill([cyl_y(0, z, ARM1, ARM1 + 15, 5.0, 32) for z in HSCREW]))
     s -= both(box(F0, F1 + 1, 36.4, 42.8, 0, PZ + .3))                                               # and clears the corner of the servo's outside frame
     for z in SNAP:                            # pockets for the lid's four snap fingers, inside the end walls
         s -= both(box(B0 - 1, 5, PL - .5, PL + 1.3, z - 4.6, z + 4.6) + box(2.2, 4.4, PL + 1, PL + 1.9, z - 4.6, z + 4.6))

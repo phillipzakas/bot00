@@ -6,7 +6,7 @@ small arms over its back; the cradle's thin rim holds the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: side plates, tray, motors and servos are assembled and fit. A first cradle (R8) was printed: its arms stood about 1 mm too far out per side and two hinge rings came loose, so R9 replaces it. R9 and the covers are only checked on a computer, and nothing has been wired or driven yet.** Battery, board, motor and servo sizes come
+**Status: side plates, tray, motors and servos are assembled and fit. A first cradle (R8) was printed: its arms stood about 1 mm too far out per side and two hinge rings came loose, so R10 replaces it, with hinge arms 8 mm thick instead of 4. R10 and the covers are only checked on a computer, and nothing has been wired or driven yet.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
@@ -39,14 +39,14 @@ different numbers. The folder holds only the newest of each; older ones are in t
 |---|---|---|
 | 1 | `slab_1_left_side_R9.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
 | 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g. Already printed R11? Keep it: only the tray's two square posts changed. Shave about 1 mm off their outer sides if the front screw heads touch |
-| 3 | `slab_3_phone_cradle_R9.stl` | Cradle and five turning arms (one spare), 31 g. Do check 1 first |
+| 3 | `slab_3_phone_cradle_R10.stl` | Cradle and five turning arms (one spare), 35 g. Print it with 5 walls and 50% infill, so the two hinge arms come out nearly solid. Do check 1 first |
 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor. Put the end screw in first: M3 x 19 from outside, through the plate, its spacer and the motor's end tab, with a locking nut on the tab ([picture](motor_mount.png)). Its nut sits close to the motor, so turn a flat side toward it. Tighten it only until it is snug, then tighten the two long screws.
 - **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads lie on the plate, which leaves the wheel about 1 mm or less: spin every wheel by hand after tightening.
 - **Servo:** an MG90S goes in from the **inside**, **with its shaft pointing out of the robot, on the smooth side where the wheels go**, and nearer the front, until its two tabs lie flat against the plate's inner face ([picture](servo_mount.png)). Pushed in from the wheel side the tabs end up on the outside frame, and the horn sits 7.7 mm too far out ([right and wrong](servo_side.png)). Its body and cable stay inside: lead the cable down and back, away from the cradle. Then screw the outside frame on with two M3 x 10 screws, and put two small servo screws through the tabs from inside.
-- **Check 1, horns:** do this on the screwed-together frame, because it came out about 1 mm narrower than drawn (82.92 across the servo frames, drawn 84). Press a one-armed horn onto **both** servos, tighten their screws, and measure straight across the robot from one flat arm to the other. Print the cradle R9 if you read 92.4 to 93.4 mm: its two arms stand 93.4 mm apart. This span is worked out from the owner's 90.37 across the bare shafts, not yet measured. Outside that range change `HORN` in `gen_slab.py` and run it again.
+- **Check 1, horns:** do this on the screwed-together frame, because it came out about 1 mm narrower than drawn (82.92 across the servo frames, drawn 84). Press a one-armed horn onto **both** servos, tighten their screws, and measure straight across the robot from one flat arm to the other. Print the cradle R10 if you read 92.4 to 93.4 mm: its two arms stand 93.4 mm apart. This span is worked out from the owner's 90.37 across the bare shafts, not yet measured. Outside that range change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
 ## You also need
@@ -86,7 +86,7 @@ the red and black battery wires as they are.
 5. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 6. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
 7. Screw the four arms onto the back of the cradle. Put felt on the arms and on the two posts of the tray, where they touch the phone.
-8. With the servos at Upright and the horns pointing straight down, lower the cradle over them, screen side to the front, its hinge arms **outside** the horns ([picture](cradle_mount.png)). Spread the arms a little: each horn's hub reaches about 0.5 mm into the round hole. Then put two small screws per side from outside through the slot into the horn: into its **last hole and the third from the end**. The ring round the hinge blocks the heads at the other holes. Screws about 6 to 8 mm long, heads no wider than 4 mm. A small gap can be filled with washers between the arm and the horn.
+8. With the servos at Upright and the horns pointing straight down, lower the cradle over them, screen side to the front, its hinge arms **outside** the horns ([picture](cradle_mount.png)). Spread the arms a little: each horn's hub reaches about 0.5 mm into the round hole. The horn lies flat on the **inside** of the arm, toothed socket toward the servo; it does not go into the slot or the ring ([picture](horn_place.png)). Then put two small screws per side from outside through the slot into the horn. The slot shows the horn's last three holes: use the **last one and the third from the end**. Screws about 6 to 8 mm long, no thicker than 2.2 mm, heads no wider than 4 mm. A small gap can be filled with washers between the arm and the horn.
 9. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
 
 ## Put the phone in
