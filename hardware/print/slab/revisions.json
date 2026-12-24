@@ -8,16 +8,16 @@
   "sha256": "4d939da87643e76a56fbfb8b37587c955e9e7a83dc661bf80332377c5ca655e0"
  },
  "slab_3_phone_cradle": {
-  "revision": 7,
-  "sha256": "ceb04099572a301a69fe8af2460fcf76f625d44126f598e1e39fd3f03086b8ff"
+  "revision": 8,
+  "sha256": "199b0786fd2b5b7eb5a0e7269623f7b015869e773f1b58eaf3d58b177822b667"
  },
  "cover_1_top": {
-  "revision": 4,
-  "sha256": "7c2201f09bc7236ebba33ec45f3fcfa1b6f0eb6aed122b2bd74a800104c21fd3"
+  "revision": 5,
+  "sha256": "d06cb6166ffcdbf01c60a9c23ed5bc1ab9a381c893a0b9fc899ffa30ad216349"
  },
  "cover_2_phone_lid": {
-  "revision": 3,
-  "sha256": "937d663b26c431f50e44f1bf4c5b226ae1033f935746c41bffccd78811891f27"
+  "revision": 4,
+  "sha256": "4a5fa788980d36d8d0e33afaeabd39b74ad723694f53e33f2c13b9552eb0fb28"
  },
  "cover_3_hatch": {
   "revision": 1,

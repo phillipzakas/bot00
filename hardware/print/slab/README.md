@@ -39,14 +39,14 @@ different numbers. The folder holds only the newest of each; older ones are in t
 |---|---|---|
 | 1 | `slab_1_left_side_R9.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
 | 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g. Already printed R11? Keep it: only the tray's two square posts changed. Shave about 1 mm off their outer sides if the front screw heads touch |
-| 3 | `slab_3_phone_cradle_R7.stl` | Cradle and five turning arms (one spare), 31 g. Do check 1 first |
+| 3 | `slab_3_phone_cradle_R8.stl` | Cradle and five turning arms (one spare), 31 g. Do check 1 first |
 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor. Put the end screw in first: M3 x 19 from outside, through the plate, its spacer and the motor's end tab, with a locking nut on the tab ([picture](motor_mount.png)). Its nut sits close to the motor, so turn a flat side toward it. Tighten it only until it is snug, then tighten the two long screws.
 - **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads lie on the plate, which leaves the wheel about 1 mm or less: spin every wheel by hand after tightening.
 - **Servo:** an MG90S goes in from the **inside**, **with its shaft pointing out of the robot, on the smooth side where the wheels go**, and nearer the front, until its two tabs lie flat against the plate's inner face ([picture](servo_mount.png)). Pushed in from the wheel side the tabs end up on the outside frame, and the horn sits 7.7 mm too far out ([right and wrong](servo_side.png)). Its body and cable stay inside: lead the cable down and back, away from the cradle. Then screw the outside frame on with two M3 x 10 screws, and put two small servo screws through the tabs from inside.
-- **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 11.6 mm: the owner's servos gave 11.5 (worked out from five caliper readings of the servo, 0.4 mm apart). With the outside frame on, that is 6.5 mm from the frame's outer edge. If yours is more than 11.8 or less than 11, change `HORN` in `gen_slab.py` and run it again.
+- **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face. The end of the horn's hub should be about 11.2 mm out, its flat arm about 10.1 to 10.5 mm (the owner's read 11.1, worked out from 19.14 to the inner shelf, and 10.12). The cradle's arm is drawn at 10.6 mm: it lies against the flat arm, and the hub's end sits in its hole. If your flat arm is more than 10.7 or less than 9.6 mm out, change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
 ## You also need
@@ -110,8 +110,8 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 
 | File | What it is | Colour | Look | Held by |
 |---|---|---|---|---|
-| `cover_1_top_R4.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
-| `cover_2_phone_lid_R3.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
+| `cover_1_top_R5.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
+| `cover_2_phone_lid_R4.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
 | `cover_3_hatch_R1.stl`, 1 g | Button over the opening for both power switches | dark wine red | 1, 2 | Clicks in; pull it out with two fingernails |
 | `cover_4_body_nose_tail_sides_R1.stl`, 22 g | Front deck with nose, tail, two side panels | black | 2 | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
 
