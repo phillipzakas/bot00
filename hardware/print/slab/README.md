@@ -6,7 +6,7 @@ small arms over its back; the cradle's thin rim holds the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: both side plates and the tray are printed. Motors, wheels, servo and the servo's outside frame fit. The horn is measured, and cradle and top cover are drawn for it. Cradle and covers are only checked on a computer; the frame is not screwed together yet, and nothing has been wired or driven.** Battery, board, motor and servo sizes come
+**Status: side plates, tray, motors and servos are assembled and fit. A first cradle (R8) was printed: its arms stood about 1 mm too far out per side and two hinge rings came loose, so R9 replaces it. R9 and the covers are only checked on a computer, and nothing has been wired or driven yet.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
