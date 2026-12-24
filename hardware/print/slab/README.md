@@ -133,3 +133,12 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 Change pins, Wi-Fi name and speeds in `firmware/slab_demo/demo_config.py`; one Pico 2 W or ESP32-S3 with two DRV8833 boards also
 works, with the pins listed there. Change sizes at the top of `gen_slab.py` and run it again: it re-checks that nothing touches, all
 through the flip. `--release` then saves each changed part under its next revision number; correct the file names in this guide too.
+
+## Concept: two gears, phone face up (no print files yet)
+
+![Concept: asleep with the screen up, awake, looking down, the gears, from behind](concept_gears.png)
+
+`concept_gears.py` keeps the printed side plates, tray, motors and servos. A 20-tooth gear on each servo horn turns a half gear (25 teeth to the full
+circle, 8 mm wide) on the cradle, which hangs on its own pins. Checked on a computer from 0 to 120 degrees: nothing touches, the teeth mesh with about
+1 degree of play, the servos need 23% of what they can push instead of 45%, and it stands a sideways pull of 0.62 g with the phone up instead of 0.58.
+It is 106 mm tall asleep instead of 85.
