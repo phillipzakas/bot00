@@ -86,7 +86,7 @@ the red and black battery wires as they are.
 5. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 6. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
 7. Screw the four arms onto the back of the cradle. Put felt on the arms and on the two posts of the tray, where they touch the phone.
-8. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers between the arm and the horn.
+8. With the servos at Upright and the horns pointing straight down, lower the cradle over them, screen side to the front, its hinge arms **outside** the horns ([picture](cradle_mount.png)). Spread the arms a little: each horn's hub reaches 0.6 mm into the round hole. Then put two small screws per side from outside through the slot into the horn: into its **last hole and the third from the end**. The ring round the hinge blocks the heads at the other holes. Screws about 6 to 8 mm long, heads no wider than 4 mm. A small gap can be filled with washers between the arm and the horn.
 9. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
 
 ## Put the phone in
