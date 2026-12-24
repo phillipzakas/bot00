@@ -382,8 +382,6 @@ if __name__ == "__main__":
     at = lambda n, m, x, y: flat(n, m).translate([x, y, 0])
     save("slab_1_left_side", at("side L", F["side L"], 0, 0) + at("frame L", F["frame L"], 55, 70))
     save("slab_2_right_side_and_tray", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68) + at("frame R", F["frame R"], 55, 146))
-    arms = union([at("clamp", clamp(30, 1), 45 + 14 * (i % 3), 35 + 14 * (i // 3)) for i in range(5)])      # one spare
-    cr = at("cradle", M["cradle"], 0, 0)
-    save("slab_3_phone_cradle", cr + arms)
+    # The cradle in this file sat straight on the servo horns, phone face down (revisions up to R10). gen_gears.py replaced it and saves slab_3, 4 and 5.
     if "--picture" in sys.argv:
         picture()

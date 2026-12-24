@@ -8,23 +8,23 @@
   "sha256": "4d939da87643e76a56fbfb8b37587c955e9e7a83dc661bf80332377c5ca655e0"
  },
  "slab_3_phone_cradle": {
-  "revision": 10,
-  "sha256": "ef682d796b1e680ab24236f486bc3b5c88377d28237061704a2388f6f1cf68c0"
- },
- "cover_1_top": {
-  "revision": 6,
-  "sha256": "6ea9d105b8cffac69f0748ec5fbbdbfd9e8fee04e08a26cb7efdf7f7868aa854"
- },
- "cover_2_phone_lid": {
-  "revision": 4,
-  "sha256": "4a5fa788980d36d8d0e33afaeabd39b74ad723694f53e33f2c13b9552eb0fb28"
- },
- "cover_3_hatch": {
-  "revision": 1,
-  "sha256": "3e4f811a9624530da12dcdb52a93b546db4e72c7bdd48d60145df7f06da803dd"
+  "revision": 11,
+  "sha256": "8183f3c7ec3c3ab2ab4f6ed2b8da359ebe41c6a6bde1c4f72a06101bd598a0c2"
  },
  "cover_4_body_nose_tail_sides": {
   "revision": 1,
   "sha256": "fe951118794339b28b681d7c0dc80317ba120edfad4418bca61882f3d651991e"
+ },
+ "slab_4_servo_frames": {
+  "revision": 1,
+  "sha256": "5d4cdeb6ca47d3847016f378e9b80c24c842df383aec5e31eef3c94d4dd23876"
+ },
+ "slab_5_gears": {
+  "revision": 1,
+  "sha256": "3df5a6c69729a2eb7a632117d1d7949d961479b5f84bb40ba7dea1f53db07d60"
+ },
+ "cover_1_rear_hood": {
+  "revision": 1,
+  "sha256": "39db627d825bb8df2fd9bb4c0746c1792631f2432eeb4cab4a25232a2eace596"
  }
 }

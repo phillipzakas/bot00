@@ -2,7 +2,7 @@
 import math
 
 WHEELS = ("fl", "fr", "bl", "br")
-MID = 128.0
+MID = 60.0                             # the phone's angle with both servos in the middle
 
 
 def mix(f, r, w):
@@ -40,7 +40,7 @@ class Motion:
         self.heard = t
 
     def _drive(self, f, r, w):
-        side = self.cfg.SIDE_UP if min(self.angle, self.goal) < self.cfg.ASLEEP - 25 else 1.0
+        side = self.cfg.SIDE_UP if max(self.angle, self.goal) > self.cfg.ASLEEP + 25 else 1.0
         self.go = (clamp(f, -1, 1), clamp(r, -side, side), clamp(w, -1, 1))
         self.want = mix(*self.go)
 
@@ -51,8 +51,14 @@ class Motion:
         self.heard = t
 
     def flip(self, a):
-        self.goal = clamp(float(a), self.cfg.AWAKE, self.cfg.ASLEEP)
+        lo, hi = self.reach()
+        self.goal, self.angle = clamp(float(a), lo, hi), clamp(self.angle, lo, hi)
         self.live, self.rest = True, 0.0
+
+    def reach(self):
+        """Lowest and highest angle that BOTH servos can still follow with their trims; past it one would stop early and fight the other."""
+        c, far = self.cfg, self.cfg.US_REACH / self.cfg.US_PER_DEG
+        return max(c.ASLEEP, MID - (far - max(self.set_up["trim"])) / c.GEAR), min(c.DOWN, MID + (far + min(self.set_up["trim"])) / c.GEAR)
 
     def stop(self):
         """At once, no ramp; the phone stays where it is."""
@@ -76,17 +82,17 @@ class Motion:
 
     def trim(self, side, d):
         self.set_up["trim"][side] = clamp(self.set_up["trim"][side] + d, -20, 20)
-        self.live, self.rest = True, 0.0
+        self.flip(self.goal)
 
     def swap_servos(self):
         self.set_up["srev"] = not self.set_up["srev"]
 
     # ---- every 20 ms
     def pulse(self, side):
-        d = (self.angle - MID + self.set_up["trim"][side]) * self.cfg.US_PER_DEG
+        d = ((MID - self.angle) * self.cfg.GEAR + self.set_up["trim"][side]) * self.cfg.US_PER_DEG
         if (side == 1) != self.set_up["srev"]:                    # the two servos face opposite ways
             d = -d
-        return int(clamp(self.cfg.US_MID + d, 600, 2400))
+        return int(clamp(self.cfg.US_MID + d, self.cfg.US_MID - self.cfg.US_REACH, self.cfg.US_MID + self.cfg.US_REACH))
 
     def tick(self, t, dt):
         c = self.cfg
@@ -118,7 +124,7 @@ class Motion:
             self.speed = fast if abs(gap) > .05 else 0.0
             self.angle = self.goal if abs(gap) <= fast * dt else self.angle + math.copysign(fast * dt, gap)
             self.rest = self.rest + dt if self.angle == self.goal else 0.0
-            if self.angle == c.ASLEEP and self.rest > 1.5:           # lying down it needs no strength: let go
+            if self.angle <= self.reach()[0] and self.rest > 1.5:           # lying down it needs no strength: let go
                 self.live = False
             for side in (0, 1):
                 self.servo(side, self.pulse(side) if self.live else None)
@@ -126,4 +132,4 @@ class Motion:
     def state(self):
         c = self.cfg
         return {"angle": round(self.angle), "goal": round(self.goal), "go": [round(x, 2) for x in self.go], "show": self.show is not None,
-                "awake": self.angle < c.ASLEEP - 25, "whole": self.whole, "set": self.set_up}
+                "awake": self.angle > c.ASLEEP + 25, "whole": self.whole, "set": self.set_up}

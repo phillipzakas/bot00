@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>bot00 face</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center;gap:13vmax}
 i{display:block;width:8vmax;height:17vmax;border-radius:4vmax;background:#fff;transition:transform .28s ease-out}</style></head><body><i></i><i></i><script>
-const e=[...document.querySelectorAll('i')];let s={awake:false,go:[0,0,0],angle:180},shut=false;
+const e=[...document.querySelectorAll('i')];let s={awake:false,go:[0,0,0],angle:0},shut=false;
 function draw(){const w=innerWidth,down=s.angle>100&&s.angle<150?.05*w:0,x=(s.go[1]+s.go[2])*.06*w,y=down-s.go[0]*.015*w,o=!s.awake||shut?.05:1;e.forEach(i=>i.style.transform=`translate(${x}px,${y}px) scaleY(${o})`)}
 async function look(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500);s=await(await fetch('/state',{signal:c.signal})).json();clearTimeout(t)}catch(_){}draw();setTimeout(look,200)}
 function blink(){shut=true;draw();setTimeout(()=>{shut=false;draw()},160);setTimeout(blink,2500+Math.random()*4000)}

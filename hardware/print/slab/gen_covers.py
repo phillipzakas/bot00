@@ -225,9 +225,7 @@ def picture():
 
 if __name__ == "__main__":
     ok = check(); C, D = covers(); f = lambda n: flat(n, {**C, **D}[n])
-    g.save("cover_1_top", f("cover"))
-    g.save("cover_2_phone_lid", f("lid"))
-    g.save("cover_3_hatch", f("hatch"))
+    # Top cover, lid and hatch belonged to the face-down cradle; gen_gears.py has the new rear hood. Only the lower body is still in use.
     g.save("cover_4_body_nose_tail_sides", f("nose") + f("tail").translate([80, 0, 0]) + f("panel L").translate([0, 85, 0]) + f("panel R").translate([60, 85, 0]))
     if "--picture" in sys.argv:
         picture()

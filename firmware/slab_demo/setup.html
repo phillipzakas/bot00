@@ -4,9 +4,9 @@ h1{font-size:20px;font-weight:500}h2{font-size:17px;font-weight:500;margin:28px 
 button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:10px;padding:12px 14px;touch-action:manipulation}button.on{background:#98432f}#s{color:#c8602b}</style></head><body><main>
 <h1>Set up Slab</h1><p id="s"></p>
 <h2>1. Wheels</h2><p>Stand the robot on a box so the wheels are free. Each test should turn that wheel <b>forward</b>. If it turns backward, press Reverse. If another wheel turns, swap the motor plugs. Front motors go to the front board, back motors to the back board; left is M1, right is M2.</p><div id="w"></div>
-<h2>2. Flip servos</h2><p>Do this <b>before</b> you join the phone tray to the servos. Press Upright: both servos move to the angle where the phone stands straight up. Then press Asleep: the horns should swing <b>backward</b>. If they swing forward, press Swap direction.</p>
-<div class="r"><button data-u="/flip?a=90">Upright</button><button data-u="/flip?a=180">Asleep</button><button data-u="/swap" id="sw">Swap direction</button></div>
-<p>Press Upright again and fit the horns pointing straight down. Fine-tune each side until both point exactly down:</p>
+<h2>2. Flip servos</h2><p>Do this <b>before</b> the red half gears and the phone tray go on. Press Awake, then push both servo gears on, their long arms pointing straight down. Press Asleep: the arms should swing <b>backward</b> and up. If they swing forward, press Swap direction.</p>
+<div class="r"><button data-u="/flip?a=76">Awake</button><button data-u="/flip?a=0">Asleep</button><button data-u="/swap" id="sw">Swap direction</button></div>
+<p>Press Awake again. Put each gear on the notch that comes closest to straight down, then fine-tune until both arms point exactly down. More than 9° means the gear belongs one notch further:</p>
 <div class="r"><span>Left <b id="t0"></b></span><button data-u="/trim?s=0&d=-1">− 1°</button><button data-u="/trim?s=0&d=1">+ 1°</button></div>
 <div class="r"><span>Right <b id="t1"></b></span><button data-u="/trim?s=1&d=-1">− 1°</button><button data-u="/trim?s=1&d=1">+ 1°</button></div>
 <p><a href="/">Back to the controls</a></p></main><script>

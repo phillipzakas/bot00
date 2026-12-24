@@ -39,7 +39,9 @@ SIDE_UP = 0.6                         # sideways speed limit while the phone is 
 CUT_MS = 500                          # no word from the controls for this long: stop
 LINK_PORT, LINK_MS = 4210, 300        # the two boards stop if they lose each other for this long
 
-# The phone's angle: 180 asleep, face down; 120 looking down; 90 upright; 76 awake
-ASLEEP, DOWN, UPRIGHT, AWAKE = 180.0, 120.0, 90.0, 76.0
+# The phone's angle: 0 asleep, flat with the screen up; 76 awake; 90 upright; 120 looking down
+ASLEEP, AWAKE, UPRIGHT, DOWN = 0.0, 76.0, 90.0, 120.0
+GEAR = 25 / 20                        # a servo turns this much further than the phone: teeth of the half gear's full circle over the servo gear's
 FLIP_SPEED = 75.0                     # degrees per second at the fastest
-US_MID, US_PER_DEG = 1500, 11.1       # servo pulse at angle 128, and per degree (180-degree servos, 500 to 2500)
+US_MID, US_PER_DEG = 1500, 11.1       # servo pulse with the phone at 60 degrees, and per degree of the servo (180-degree servos, 500 to 2500)
+US_REACH = 900                        # never further than this from the middle: a servo pushed against its own end stop overheats
