@@ -13,6 +13,7 @@ BAR = 13.4                                    # the top cover rolls down over th
 SPLIT = HZ - g.B0 + .1                        # where the lid sits on the cradle
 KNUCKLE = (g.ARM0 - .9, g.ARM1 + 10.1)                       # here the cradle's own knuckles close the hinge line
 WIDE = 36.9                                   # the lower body stays inside the side plates' outer faces: the owner's wheels turn 1 mm from them
+TROUGH = (35.5, 45.5, 57.0)                    # its floor: from, to, height
 DECK = 61.8                                   # top of the front deck; the sleeping cradle is 2.8 mm above it
 HATCH = (-36.5, 26.0, 17.0)                   # opening over both power switches: middle, length, width
 world = lambda m: m.rotate([0, 90, 0]).translate([HX, 0, HZ])            # cradle axes, asleep
@@ -86,6 +87,12 @@ def bar(pts, y, c):
     return hull([(x, yy, z) for x, z in pts for yy in ((-y, y) if z < top else (-y + c, y - c))] + [(x, yy, z - c) for x, z in pts if z == top for yy in (-y, y)])
 
 
+def trough(d):
+    """A shallow groove across the deck: looking down, the cradle's two lower clips dip into it. d: that much bigger, for the skin below."""
+    x0, x1, z = TROUGH; h = DECK - z
+    return hull([(x, y, zz) for y in (-60, 60) for x, zz in ((x0 - h - d, DECK + .01), (x0 - d * .5, z - d), (x1 + d * .5, z - d), (x1 + h + d, DECK + .01))])
+
+
 def nose():
     """Front deck and nose in one: hides tray and batteries when the face is up. Lies on the tray's ribs."""
     pts = lambda d: [(63 if d == 0 else 40, DECK - d), (71.5 - .4 * d, DECK - d), (81.5 - d, 52 - .4 * d), (81.5 - d, 30 + .4 * d), (76 - d * .8, 21 if d == 0 else 10), (63 if d == 0 else 40, 21 if d == 0 else 10)]
@@ -93,6 +100,8 @@ def nose():
     s = bar(pts(0), WIDE, c) - bar(pts(T), WIDE - T, c)
     s += bar([(13.4, DECK), (66, DECK), (66, 55.0), (13.4, 55.0)], WIDE, c) - bar([(0, DECK - T), (70, DECK - T), (70, 40), (0, 40)], WIDE - T, c) - bar([(66, DECK - T), (90, DECK - T), (90, 40), (66, 40)], WIDE - T, c)
     s -= both(box(0, 77.4, 24, 99, 0, 54.6))  # room for the side plates' ends and the motors' end screws
+    s += trough(T) ^ box(0, 99, -WIDE + .01, WIDE - .01, 0, DECK)
+    s -= trough(0)
     s -= both(box(50.9, 61.1, 16.9, 27.1, DECK - 5, 99))                                            # the tray's two rests for the phone come through
     for x, y in g.COVER_SCREWS[2:]:
         s += box(63, 80, y - 3.6, y + 3.6, TRAY + TRAY_T + .1, DECK - .4) ^ prism(pts(.3), 30)

@@ -8,12 +8,12 @@
   "sha256": "4d939da87643e76a56fbfb8b37587c955e9e7a83dc661bf80332377c5ca655e0"
  },
  "slab_3_phone_cradle": {
-  "revision": 11,
-  "sha256": "8183f3c7ec3c3ab2ab4f6ed2b8da359ebe41c6a6bde1c4f72a06101bd598a0c2"
+  "revision": 12,
+  "sha256": "bfe41ff90508044362e71948280502359168fd69a8256d4f4ac93b55b8535bb0"
  },
  "cover_4_body_nose_tail_sides": {
-  "revision": 1,
-  "sha256": "fe951118794339b28b681d7c0dc80317ba120edfad4418bca61882f3d651991e"
+  "revision": 2,
+  "sha256": "7a50e8a4cfde6778d9ee675ad98dc6f08caaa5407c732e5ab8eced9c244f7657"
  },
  "slab_4_servo_frames": {
   "revision": 2,
@@ -26,5 +26,13 @@
  "cover_1_rear_hood": {
   "revision": 1,
   "sha256": "39db627d825bb8df2fd9bb4c0746c1792631f2432eeb4cab4a25232a2eace596"
+ },
+ "slab_6_clips": {
+  "revision": 1,
+  "sha256": "acc22e4be65ae11f1de63b7ff57da2983e306648a9af631e7e44a254bc5243c8"
+ },
+ "slab_7_iphone_14_spacer": {
+  "revision": 1,
+  "sha256": "ac64c60ff2fb084de421ae59dfc248d3144aa165966bf210327bc64538812434"
  }
 }

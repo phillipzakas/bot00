@@ -49,17 +49,24 @@ def steps():
     both = [(m, col, e) for m, col, e in done + [(b, c(WINE), False), (F["cap L"], c(SILVER), False), (m3(t.PX, t.PZ, t.GY1 + 2, 9), steel, False)]]
     both += [(m.mirror([0, 1, 0]), col, e) for m, col, e in both if m is not A["tray"]]
     off = lambda m, d: place(m.translate([d, 0, 0]), 76)
-    m8 = [(off(cyl_x(e * y, z, t.BACK + 30, t.BACK + 38, 3, 20) + cyl_x(e * y, z, t.BACK + 38, t.BACK + 40, 5.5, 24), 0), steel, False) for y, z in t.SCREWS for e in (1, -1)]
-    flat = lambda m: place(m, 0); ph = t.phone().translate([-t.BACK, 0, 0]).rotate([0, 0, 0])
-    tilt = t.phone().translate([-t.BACK, 0, -t.LOW]).rotate([0, 14, 0]).translate([t.BACK + 1, 0, t.LOW + 1.5])
-    aside = lambda y: t.arm(y).translate([0, -y, -t.PEG]).rotate([180, 0, 0]).translate([0, y, t.PEG])
-    rest = both + [(flat(L["cradle"]), c("#3b3d41"), False)]
-    asleep = [(m, col, e) for m, col, e in rest if m is not b]
+    m8 = [(off(cyl_x(e * y, z, t.BACK + 32, t.BACK + 38, 3, 20) + cyl_x(e * y, z, t.BACK + 38, t.BACK + 40, 5.5, 24), 0), steel, False) for y, z in t.SCREWS for e in (1, -1)]
+    lie = lambda m: m.rotate([0, -90, 0])
+    drop = [(lie(L["cradle"]), c("#4a4d52"), False), (lie(t.phone().translate([24, 0, 0])), c("#0c0c0e"), False)] + [(lie(m), c(WINE), False) for m in t.clips(turned=(180, 180)).values()]
     near = {"box_": ((-34, 30, 48), (46, 78, 104))}
     sheet("gear_mount.png", [
         (one, -128, 14, "1. Horn into the gear's pocket", {}), (plate + servo + fr, 58, 14, "2. New frame, same screws", near), (done, 70, 8, "3. Press Awake: gear's arm straight down", near),
-        (plate + servo + post + half, 60, 14, "4. Both gears on together, dot to dot", near), (both + [(off(L["cradle"], 26), c("#3b3d41"), False)] + m8, 28, 22, "5. Cradle on the feet: four M3 x 8", {}),
-        ([(L["cradle"].rotate([0, -90, 0]), c("#4a4d52"), False), (tilt.rotate([0, -90, 0]), c("#0c0c0e"), False)] + [(aside(y).rotate([0, -90, 0]), c(WINE), False) for y in (-50, 50)], 208, 34, "6. Phone under the lips, then the arms", {})], size=23)
+        (plate + servo + post + half, 60, 14, "4. Both gears on together, dot to dot", near), (both + [(off(L["cradle"], 26), c("#3b3d41"), False)] + m8, 28, 22, "5. Cradle on the feet: four M3 x 6", {}),
+        (drop, 208, 34, "6. Phone in, then turn the four clips", {})], size=23)
+
+
+def phones():
+    """The same cradle with three phones, seen from the front."""
+    c = lambda h: sketch.rgb(h); (F, L) = PARTS[1]; v = []; lie = lambda m: m.rotate([0, -90, 0])
+    screw = lambda y, e: g.cyl_x(y, t.ZC + e * t.PEG, t.TOP + 3.3, t.TOP + 5.3, 5.5, 24)
+    for n, title in (("iPhone 17 Pro Max", "iPhone 17 Pro Max: clips turned sideways"), ("Galaxy A", "Galaxy A (A17 drawn): clips turned sideways"), ("iPhone 14", "iPhone 14: with its spacer, upper clips straight")):
+        r = [(lie(L["cradle"]), c("#55585d"), False), (lie(t.phone(n)), c("#0b0b0d"), False)] + [(lie(m), c(WINE), False) for m in t.clips(n).values()] + [(lie(screw(y, e)), c(SILVER), False) for y, e in t.CLIPS]
+        v.append((r + ([(lie(t.spacer()), c("#c9452c"), False)] if n == "iPhone 14" else []), 0, 62, title, {}))
+    sheet("phones.png", v, w=900, h=470, cols=1, size=28)
 
 
 def main():
@@ -68,6 +75,7 @@ def main():
     sheet("gears.png", [(scene(0, False), 48, 26, "Asleep: flat, screen up", {}), (scene(76), 42, 14, "Awake", {}), (scene(120), 42, 14, "Looking down", {}),
                         (scene(0, False, ("wheel",)), 62, 8, "The gears asleep (wheels hidden)", near), (scene(76, True, ("wheel",)), 62, 8, "Awake: the two dots meet", near), (scene(76), 142, 24, "From behind", {})])
     steps()
+    phones()
 
 
 if __name__ == "__main__":
