@@ -42,10 +42,10 @@ def steps():
     sg = t.servo_gear(76); b = place(L["gear L"], 76); steel = c("#a4a7aa"); dark = c("#1c1c1e"); servo = [(A["servo L"], c("#6f7f98"), False)]
     plate = [(A["side L"], c("#55585c"), False), (A["tray"], c("#55585c"), False)]
     small = lambda y, l: [(cyl_y(HX, HZ - d, y - l, y, 1.8, 16) + cyl_y(HX, HZ - d, y, y + 1.4, 3.8, 20), steel, False) for d in (8.8, 16.7)]
-    one = [(sg, c(SILVER), False), (horn.translate([0, -16, 0]), dark, False)] + small(t.GY1 + 9, 7)
+    one = [(sg, c(SILVER), False), (horn.translate([0, -16, 0]), dark, False)] + small(t.SEAT_Y + 14, 7)
     post = [(F["post L"], c(BONE), False)]; fr = [(F["post L"].translate([0, 16, 0]), c(BONE), False)] + [(m3(x, z, g.OUT + 32, 10), steel, False) for x, z in g.FRAME]
     done = plate + servo + post + [(sg, c(SILVER), False)]
-    half = [(b.translate([0, 18, 0]), c(WINE), False), (F["cap L"].translate([0, 26, 0]), c(SILVER), False), (m3(t.PX, t.PZ, t.GY1 + 42, 10), steel, False)]
+    half = [(b.translate([0, 18, 0]), c(WINE), False), (sg.translate([0, 18, 0]), c(SILVER), False), (F["cap L"].translate([0, 27, 0]), c(SILVER), False), (m3(t.PX, t.PZ, t.GY1 + 44, 10), steel, False)]
     both = [(m, col, e) for m, col, e in done + [(b, c(WINE), False), (F["cap L"], c(SILVER), False), (m3(t.PX, t.PZ, t.GY1 + 2, 9), steel, False)]]
     both += [(m.mirror([0, 1, 0]), col, e) for m, col, e in both if m is not A["tray"]]
     off = lambda m, d: place(m.translate([d, 0, 0]), 76)
@@ -57,8 +57,8 @@ def steps():
     asleep = [(m, col, e) for m, col, e in rest if m is not b]
     near = {"box_": ((-34, 30, 48), (46, 78, 104))}
     sheet("gear_mount.png", [
-        (one, -128, 14, "1. Horn into the gear's pocket", {}), (plate + servo + fr, 58, 14, "2. New frame, same screws", near), (done, 70, 8, "3. Press Awake, gear on: arm straight down", near),
-        (done + half, 60, 14, "4. Half gear: dot to dot, cap, M3 x 10", near), (both + [(off(L["cradle"], 26), c("#3b3d41"), False)] + m8, 28, 22, "5. Cradle on the feet: four M3 x 8", {}),
+        (one, -128, 14, "1. Horn into the gear's pocket", {}), (plate + servo + fr, 58, 14, "2. New frame, same screws", near), (done, 70, 8, "3. Press Awake: gear's arm straight down", near),
+        (plate + servo + post + half, 60, 14, "4. Both gears on together, dot to dot", near), (both + [(off(L["cradle"], 26), c("#3b3d41"), False)] + m8, 28, 22, "5. Cradle on the feet: four M3 x 8", {}),
         ([(L["cradle"].rotate([0, -90, 0]), c("#4a4d52"), False), (tilt.rotate([0, -90, 0]), c("#0c0c0e"), False)] + [(aside(y).rotate([0, -90, 0]), c(WINE), False) for y in (-50, 50)], 208, 34, "6. Phone under the lips, then the arms", {})], size=23)
 
 

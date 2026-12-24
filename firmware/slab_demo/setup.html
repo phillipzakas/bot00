@@ -6,7 +6,7 @@ button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:10px
 <h2>1. Wheels</h2><p>Stand the robot on a box so the wheels are free. Each test should turn that wheel <b>forward</b>. If it turns backward, press Reverse. If another wheel turns, swap the motor plugs. Front motors go to the front board, back motors to the back board; left is M1, right is M2.</p><div id="w"></div>
 <h2>2. Flip servos</h2><p>Do this <b>before</b> the red half gears and the phone tray go on. Press Awake, then push both servo gears on, their long arms pointing straight down. Press Asleep: the arms should swing <b>backward</b> and up. If they swing forward, press Swap direction.</p>
 <div class="r"><button data-u="/flip?a=76">Awake</button><button data-u="/flip?a=0">Asleep</button><button data-u="/swap" id="sw">Swap direction</button></div>
-<p>Press Awake again. Put each gear on the notch that comes closest to straight down, then fine-tune until both arms point exactly down. More than 9° means the gear belongs one notch further:</p>
+<p>Press Awake again. Put each gear on the notch that comes closest to straight down, then fine-tune until both arms point exactly down. More than 9° means the gear belongs one notch further. When both are right, pull each gear off once more and slide it back onto the same notch <b>together with its half gear</b>, dot beside dot:</p>
 <div class="r"><span>Left <b id="t0"></b></span><button data-u="/trim?s=0&d=-1">− 1°</button><button data-u="/trim?s=0&d=1">+ 1°</button></div>
 <div class="r"><span>Right <b id="t1"></b></span><button data-u="/trim?s=1&d=-1">− 1°</button><button data-u="/trim?s=1&d=1">+ 1°</button></div>
 <p><a href="/">Back to the controls</a></p></main><script>

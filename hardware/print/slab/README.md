@@ -2,7 +2,7 @@
 
 One question to answer: does a phone that flips up and down work on a small body with four mecanum wheels? Two CyberBrick
 receiver boards drive it. Asleep, the iPhone 17 Pro Max (no case) lies flat on top with its screen up. A gear on each servo turns a
-half gear that raises it. The cradle hangs on two pins of its own, so the servos' shafts do not carry the phone.
+half gear that raises it; their herringbone teeth, 10 mm wide, run smoothly and keep the pair in line. The cradle hangs on two pins of its own, so the servos' shafts do not carry the phone.
 
 ![Asleep, awake, looking down, the gears close up, and from behind](gears.png)
 
@@ -14,7 +14,7 @@ from caliper photos, a few of them read off the picture; the horns were measured
 | Asleep / looking down / awake | 106 / 146 / 168 mm tall |
 | Body width, across the side plates | 74 mm |
 | Overall length x width | 183 x 169 mm; the phone sets the width |
-| Weight with phone | about 810 g bare, 860 g with all covers |
+| Weight with phone | about 820 g bare, 870 g with all covers |
 | Tips over at | 33 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to 0.59 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 24% of what two MG90S can push at 4.8 V |
@@ -35,13 +35,13 @@ different numbers. The folder holds only the newest of each; older ones are in t
 |---|---|---|
 | 1 | `slab_1_left_side_R9.stl` | Left side plate and a plain servo frame, 22 g |
 | 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, a plain servo frame and the tray, 48 g. R11 is fine too: only the tray's two square posts changed |
-| 3 | `slab_4_servo_frames_R1.stl` | Two servo frames with the hinge pins, 11 g. They replace the plain ones of files 1 and 2 |
-| 4 | `slab_5_gears_R1.stl` | Two servo gears, two half gears, three caps (one spare), 23 g |
+| 3 | `slab_4_servo_frames_R2.stl` | Two servo frames with the hinge pins, 11 g. They replace the plain ones of files 1 and 2 |
+| 4 | `slab_5_gears_R2.stl` | Two servo gears, two half gears, three caps (one spare), 33 g. Herringbone teeth, 10 mm wide |
 | 5 | `slab_3_phone_cradle_R11.stl` | Cradle and three turning arms (one spare), 46 g |
 | 6 | `cover_1_rear_hood_R1.stl` | Rear hood over the boards, 24 g |
 
 Files 3 and 4: **5 walls, 50% infill**, so pins and teeth come out nearly solid. Print and try them before the cradle: the gears should turn
-freely by hand. If they bind, clean the first layer's edge off the teeth with a knife. Colours as drawn: frames and hood bone white, half gears and arms
+freely by hand. Herringbone gears cannot be pushed into each other from the side: roll the pair together in your hand, then slide both on at once. If they bind, clean the first layer's edge off the teeth with a knife. Colours as drawn: frames and hood bone white, half gears and arms
 dark wine red, servo gears silver, cradle and body black. Split a file into objects in the slicer to give its parts different colours.
 
 Try in the left side plate:
@@ -88,8 +88,8 @@ the red and black battery wires as they are.
 4. Now push each servo in from inside, horn off, shaft outward. Screw on its outside frame, **the one with the hinge pin**, and its two small screws before you fit the second servo. Already built with the plain frames? Undo those four screws on one side, swap the frame, then do the other side.
 5. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 6. Lay a one-armed horn into the pocket on the back of each servo gear, hub and all, and fix it with two thin screws from the front, through the gear into the horn. The pocket turns the gear; the screws only keep it on. The horn's holes are 1 mm: widen those two with the screw or a pin first.
-7. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. At **Awake** the servo gears' long arms point straight down. Fix each gear with the servo's own small screw, through the hole in the middle.
-8. Still at Awake, push each half gear onto its pin from outside, foot toward the middle and up, **its dot next to the dot of the servo gear**. Both sides must match, or the servos fight each other. Then the cap and an M3 x 10 screw. Tighten it only until it is snug: the half gear must turn freely.
+7. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. At **Awake** the servo gears' long arms point straight down. Do this with the servo gears alone, only pushed on, no screw yet.
+8. Still at Awake, pull one servo gear off again. Hold it and its half gear together with **the two dots side by side**, the long arm straight down, the half gear's foot up and toward the middle. Slide **both on at once**: servo gear onto the same notch of the servo, half gear onto its pin. Put the servo's own small screw through the hole in the servo gear, then the cap and an M3 x 10 screw on the pin, only snug: the half gear must turn freely and can move about half a millimetre sideways. Then the other side. Both sides must match, or the servos fight each other.
 9. Hold the cradle against the two feet, screen side to the front, the side with the two fixed lips down, and put four M3 x 8 screws in from the front ([picture of steps 6 to 9](gear_mount.png)). The holes are 1.6 mm longer sideways, so nothing needs force.
 10. Screw the two arms on with M3 x 6 screws, loosely. Press Asleep **without the phone**: the cradle should come to lie on the two small posts behind the servos, without buzzing.
 

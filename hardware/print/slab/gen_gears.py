@@ -14,11 +14,14 @@ RP, RG, GAP = M * NP / 2, M * NG / 2, .1
 PZ = 83.0; PX = HX + math.sqrt((RP + RG + GAP) ** 2 - (PZ - HZ) ** 2)            # the hinge, up and in front of the servos
 SQ = .54                                      # the screwed-together frame is this much narrower per side than drawn (82.92 across the servo frames, drawn 84)
 ARM_OUT, HUB_OUT = 92.99 / 2, 94.30 / 2       # the horns' flat arms and hubs, from the middle: measured by the owner across both
-GY0, GY1 = 44.6, 51.0                         # both gears; 4.4 mm of solid plastic outside the horn, so a 6 to 8 mm screw reaches it without a recess
+GY0, GY1 = 44.6, 54.6                         # both gears, 10 mm wide
+FLOAT = .5                                    # the half gear may move this far sideways on its pin: the V of the teeth lines it up with the servo gear
+HELIX = 25                                    # herringbone: the teeth lean this much, one half each way. They run smoother and keep the gears in line; the pair goes on together
 PIN, HOLE, CAP = 7.0, 7.3, 10.4               # hinge pin, the half gear's bore, the cap that keeps it on
 BACK, LOW, RIM, TOP = 12.0, -4.0, 2.4, 12.0 + 8.75     # phone's back in front of the hinge line, its lower edge below it, wall round it, its glass
 PAN, FLOOR = 5.4, 1.6                         # underside of the cradle and thickness of its floor; the phone's camera hangs in between
 ZC = LOW + 39                                 # middle of the phone
+SEAT_Y = 50.2                                 # the horn screws' heads sit about 4.4 mm outside the horn, in holes that widen at 45 degrees: they print without a ceiling
 FOOT = 4.0                                    # the half gear's foot under the cradle
 SCREWS = ((31.0, 15.0), (31.0, 27.0))         # M3 x 8 from the phone's side through the cradle into the foot
 PEG = LOW + 78.4 + 3.4                        # the two turning arms' screws
@@ -46,6 +49,14 @@ def stand(cs, y0, y1):                        # outline (x, z) to a solid betwee
     return cs.extrude(y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0])
 
 
+def herring(cs, r, hand):
+    """The outline (x, z) between GY0 and GY1, turned a little toward both faces, so that the teeth form a V with its tip in the middle. hand: +1 or -1, opposite for a pair."""
+    h = (GY1 - GY0) / 2
+    m = cs.extrude(h, 12, math.degrees(h * math.tan(math.radians(HELIX)) / r) * hand)
+    return (m + m.mirror([0, 0, 1])).rotate([90, 0, 0]).translate([0, GY0 + h, 0])
+
+
+twist = lambda r: math.degrees((GY1 - GY0) / 2 * math.tan(math.radians(HELIX)) / r)      # how far the teeth have turned at the faces
 spin = lambda m, deg: m.rotate([0, -deg, 0])  # counter-clockwise in the side view, x right, z up
 place = lambda m, a: m.rotate([0, a - 90.0, 0]).translate([PX, 0, PZ])           # cradle axes to the robot, phone at angle a
 TOOTH = MESH - 90 + AWAKE                     # awake, a tooth of the half gear points straight at the servo: this one, in the cradle's axes
@@ -54,7 +65,7 @@ TOOTH = MESH - 90 + AWAKE                     # awake, a tooth of the half gear 
 def big():
     """Left half gear and its foot in one piece, in the cradle's axes."""
     arc = (TOOTH - 6.5 * 360 / NG, TOOTH + 4.5 * 360 / NG)                        # both ends between two teeth: no thin slivers
-    teeth = spin(stand(CrossSection([involute(NG)]), GY0, GY1), TOOTH) ^ stand(wedge(*arc, 60), GY0, GY1)
+    teeth = herring(CrossSection([involute(NG)]).rotate(TOOTH) ^ wedge(*arc, 60), RG, 1)
     s = cyl_y(0, 0, GY0, GY1, 13, 64)
     s += hull([(x, y, z) for y in (GY0, GY1) for x, z in ((PAN, -4), (PAN, 31), (PAN - FOOT, 31), (-9, 13), (-6, -4))])
     s = s ^ box(-60, PAN, 0, 99, -60, 60)
@@ -66,7 +77,7 @@ def big():
     s -= cyl_y(0, 0, 0, 99, HOLE, 64)
     for y, z in SCREWS:
         s -= cyl_x(y, z, -9, 20, 2.8, 24)
-    a = math.radians(TOOTH); r = RG - 1.25 * M - 2.0
+    a = math.radians(TOOTH + twist(RG)); r = RG - 1.25 * M - 2.0
     return s - cyl_y(r * math.cos(a), r * math.sin(a), 0, 99, 1.8, 20)             # the dot
 
 
@@ -74,14 +85,16 @@ def small():
     """Left servo gear, asleep, its axis on the origin. The horn lies in a pocket on the inner side: the pocket turns the gear, two screws only keep it on."""
     m0 = MESH - 180                           # towards the hinge
     gap = m0 - AWAKE * NG / NP                # this gap faces the half gear's tooth when awake
-    s = spin(stand(CrossSection([involute(NP)]), GY0, GY1), gap + 180 / NP) ^ stand(wedge(gap - 4 * 360 / NP, gap + 7 * 360 / NP, 60), GY0, GY1)
+    s = herring(CrossSection([involute(NP)]).rotate(gap + 180 / NP) ^ wedge(gap - 4 * 360 / NP, gap + 7 * 360 / NP, 60), RP, -1)
     s += cyl_y(0, 0, GY0, GY1, 21, 64)
     s += spin(pill([cyl_y(0, 0, GY0, GY1, 15, 48), cyl_y(16.3, 0, GY0, GY1, 10, 40)]), LOBE)
     s -= spin(pill([cyl_y(0, 0, 0, ARM_OUT + .1, 7.1, 48), cyl_y(16.3, 0, 0, ARM_OUT + .1, 4.3, 32)]) + cyl_y(0, 0, 0, HUB_OUT + .25, 7.1, 48), LOBE)
     s -= cyl_y(0, 0, 0, 99, 5.4, 32)          # the servo's own screw and its driver
     for d in (8.8, 16.7):                     # over the horn's third hole and its last one
-        s -= spin(pill([cyl_y(d - .4, 0, 0, 99, 2.3, 20), cyl_y(d + .4, 0, 0, 99, 2.3, 20)]), LOBE)
-    a = math.radians(gap); r = RP - 1.25 * M - 2.0
+        two = lambda f: pill([f.translate([d - .4, 0, 0]), f.translate([d + .4, 0, 0])])
+        s -= spin(two(cyl_y(0, 0, 0, 99, 2.3, 20)), LOBE)
+        s -= spin(two(pill([cyl_y(0, 0, SEAT_Y, SEAT_Y + .01, 2.3, 32), cyl_y(0, 0, SEAT_Y + 1.45, 99, 5.2, 32)])), LOBE)
+    a = math.radians(gap - twist(RP)); r = RP - 1.25 * M - 2.0
     return s - cyl_y(r * math.cos(a), r * math.sin(a), 0, 99, 1.8, 20)             # the dot
 
 
@@ -90,19 +103,19 @@ def servo_gear(a):
 
 
 def cap():
-    return cyl_y(PX, PZ, GY1 + .35, GY1 + 1.95, CAP, 48) - cyl_y(PX, PZ, 0, 99, 3.4, 24)
+    return cyl_y(PX, PZ, GY1 + FLOAT + .05, GY1 + FLOAT + 1.65, CAP, 48) - cyl_y(PX, PZ, 0, 99, 3.4, 24)
 
 
 def post():
     """Left servo frame with the hinge pin, as it sits on the drawn side plate; replaces gen_slab.frame(). Same two M3 x 10 screws."""
-    w = SQ; c = HX - g.SV_OFF; y1 = GY0 - .3 + w                                  # the frame sits w further in than drawn, so everything here stands w further out
+    w = SQ; c = HX - g.SV_OFF; y1 = GY0 - FLOAT + w                                  # the frame sits w further in than drawn, so everything here stands w further out
     s = g.frame()
     s += pill([cyl_y(PX, PZ, OUT, y1, 9.6, 48), box(12, 15, OUT, y1, 74, 80)]) + hull([(x, y, z) for y in (OUT, OUT + 5) for x, z in ((8.6, 80.5), (15, 80), (15, 60), (8.6, 58))])
     s += hull([(x, y, z) for y in (OUT, OUT + 5) for x, z in ((14, 60), (14, 66), (PX - 3, PZ - 2), (PX + 3, PZ - 4), (22, 72))])
     s += box(c - 19.6, c - 16.0, OUT, OUT + 5, 70, PZ + PAN - .4)                 # the sleeping cradle rests on this
     s -= box(c + g.POCKET[0], c + g.POCKET[1], 0, 99, HZ + g.POCKET[2], HZ + g.POCKET[3])
     s -= cyl_y(HX, HZ, OUT + 5.01, 99, 2 * (RP + M + .8), 64)
-    s += cyl_y(PX, PZ, OUT, GY1 + .3 + w, PIN, 48)
+    s += cyl_y(PX, PZ, OUT, GY1 + FLOAT + w, PIN, 48)
     s -= cyl_y(PX, PZ, OUT + 1, 99, 2.7, 24)                                      # M3 x 10 or longer through the cap; it also stiffens the pin
     for x, z in g.FRAME:
         s -= cyl_y(x, z, 0, 99, 3.4, 24) + cyl_y(x, z, OUT + 2, 99, 6.6, 32)
@@ -222,8 +235,11 @@ def check():
         t = place(L["gear L"], a); f = lambda d: (servo_gear(a + d) ^ t).volume()
         slack.append([next((k / 4 for k in range(1, 40) if f(e * k / 4) > .15), 99) for e in (1, -1)])
     print("play of the phone in the gears: %.2f to %.2f degrees each way" % (min(map(min, slack)), max(map(max, slack)))); ok = ok and max(map(max, slack)) < 2 and min(map(min, slack)) >= .5
-    slide = max((place(L["gear L"], AWAKE).translate([0, d, 0]) ^ q).volume() for d in range(1, 40, 2) for k, q in {**H, "sg": servo_gear(AWAKE)}.items() if k != "cap L")
-    print("half gear slides on from outside, awake: worst overlap %.2f" % slide); ok = ok and slide < .3
+    t0 = place(L["gear L"], 60); off = [round((servo_gear(60) ^ t0.translate([0, d, 0])).volume(), 2) for d in (-FLOAT, -.3, .3, FLOAT)]
+    print("teeth when the two gears sit 0.5 and 0.3 mm out of line sideways: overlap", off); ok = ok and max(off) < .3
+    pair = place(L["gear L"], AWAKE) + servo_gear(AWAKE)
+    slide = max((pair.translate([0, d, 0]) ^ q).volume() for d in range(1, 40, 2) for k, q in H.items() if k != "cap L" and not k.startswith("servo"))
+    print("the pair slides on together from outside, awake: worst overlap %.2f" % slide); ok = ok and slide < .3
     gap = min((place(union(L.values()), a).min_gap(union([q for n, q in H.items() if not n.startswith(("cap", "post"))]), 5), a) for a in range(0, DOWN + 1, 4))
     print("closest the turning parts come to anything but the hinge: %.2f mm at %d degrees" % gap)
     W = lambda q: sum(g.grams(n, m) for n, m in q.items()); C = lambda q: sum(g.grams(n, m) * kit._centroid(m) for n, m in q.items()) / W(q)

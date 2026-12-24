@@ -16,12 +16,12 @@
   "sha256": "fe951118794339b28b681d7c0dc80317ba120edfad4418bca61882f3d651991e"
  },
  "slab_4_servo_frames": {
-  "revision": 1,
-  "sha256": "5d4cdeb6ca47d3847016f378e9b80c24c842df383aec5e31eef3c94d4dd23876"
+  "revision": 2,
+  "sha256": "730ef9819e8e24c790fe1ae6bdacf9826f64247d0ea6894ac847b426c9574a4e"
  },
  "slab_5_gears": {
-  "revision": 1,
-  "sha256": "3df5a6c69729a2eb7a632117d1d7949d961479b5f84bb40ba7dea1f53db07d60"
+  "revision": 2,
+  "sha256": "037f4097fd34e2a5d1c051932b0534f948b691f1397ac6c38c479a805c660109"
  },
  "cover_1_rear_hood": {
   "revision": 1,
