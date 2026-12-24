@@ -22,7 +22,7 @@ MT, MH, ML, MCAP = 18.6, 22.3, 54.6, 22.9     # motor: housing thickness and hei
 TIES = (-50.5, -20.0, 6.0, 40.0)              # one tie at each end of each pack
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
 SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.2          # MG90S: case, shaft from the middle of the case (photos: 4.6 to 5.4)
-SV_IN, HORN, HUB = 17.2, 15.5, 16.8           # from the tabs' underside: case behind it, horn's outer face, horn's hub (read off photos, +-1)
+SV_IN, HORN, HUB = 17.2, 17.3, 17.2           # from the tabs' underside: case behind it, the cradle arm's inner face, end of the horn's hub (three caliper readings: 17.0 to 17.2)
 # ---- side plates
 IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow as the battery and a sideways slide allow (see check)
 RIB = 44.4                                    # the stiffening rib lies just above the motors
@@ -42,7 +42,7 @@ PZ, PH, PL, RW = 16.6, 78.8, 82.1, 2.4        # phone pocket: lower edge above t
 LIP = 1.6                                     # the rim reaches this far over the pocket; the phone's picture starts about 2.5 mm from its edge
 HEAD = 8.7                                    # wall above the phone: room for two arms under the lid
 ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms
-CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-53.4, -1)]      # y, upper or lower edge; clear of the camera plateau
+CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-55.2, -1)]      # y, upper or lower edge; clear of the camera plateau
 OFF = 3.6                                     # screw from the pocket's edge
 SNAP = (34.0, 78.0)                           # the lid's snap fingers, height in the cradle's axes: beside the loudspeaker
 KN = 10.5                                     # the hinge knuckles' radius: flush with the closed top
@@ -164,7 +164,7 @@ def tray():
     s -= union([kit.slab(12, 18, 3, 0, 99, -74, y) for y in (-16.5, 16.5)])                            # less plastic
     s -= union([kit.slab(5, 3, 1, 0, 99, x, y) for x in (-42, -27) for y in (-8, 8)])                  # ties over the switches
     for y in (-22, 22):                       # with a 2 mm felt pad on top they carry the phone while a hand presses on it
-        s += box(52, 60, y - 4, y + 4, z1 - .1, HZ - 6.75 - 2.2)
+        s += box(52, 60, *sorted((math.copysign(18, y), math.copysign(23.5, y))), z1 - .1, HZ - 6.75 - 2.2)      # clear of the front screws' heads and the screwdriver
     return s
 
 

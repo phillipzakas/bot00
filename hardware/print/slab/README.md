@@ -6,7 +6,7 @@ small arms over its back; the cradle's thin rim holds the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: three versions of the left side plate were printed. Motors, wheels, servo and the servo's outside frame fit, and the horn has room to turn. The recesses round the motor screws printed badly, so the holes are plain again. Tray, cradle and covers are only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
+**Status: both side plates and the tray are printed. Motors, wheels, servo and the servo's outside frame fit. The horn is measured, and cradle and top cover are drawn for it. Cradle and covers are only checked on a computer; the frame is not screwed together yet, and nothing has been wired or driven.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
@@ -38,15 +38,15 @@ different numbers. The folder holds only the newest of each; older ones are in t
 | Order | File | What it is |
 |---|---|---|
 | 1 | `slab_1_left_side_R9.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
-| 2 | `slab_2_right_side_and_tray_R11.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g |
-| 3 | `slab_3_phone_cradle_R6.stl` | Cradle and five turning arms (one spare), 31 g. Wait with it until check 1 is done |
+| 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g. Already printed R11? Keep it: only the tray's two square posts changed. Shave about 1 mm off their outer sides if the front screw heads touch |
+| 3 | `slab_3_phone_cradle_R7.stl` | Cradle and five turning arms (one spare), 31 g. Do check 1 first |
 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor. Put the end screw in first: M3 x 19 from outside, through the plate, its spacer and the motor's end tab, with a locking nut on the tab ([picture](motor_mount.png)). Its nut sits close to the motor, so turn a flat side toward it. Tighten it only until it is snug, then tighten the two long screws.
 - **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads lie on the plate, which leaves the wheel about 1 mm or less: spin every wheel by hand after tightening.
 - **Servo:** an MG90S goes in from the **inside**, **with its shaft pointing out of the robot, on the smooth side where the wheels go**, and nearer the front, until its two tabs lie flat against the plate ([picture](servo_mount.png)). Its body and cable stay inside: lead the cable down and back, away from the cradle. Then screw the outside frame on with two M3 x 10 screws, and put two small servo screws through the tabs from inside.
-- **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 9.8 mm. If yours differs by more than 0.5 mm, change `HORN` in `gen_slab.py` and run it again.
+- **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 11.6 mm: the owner's servos gave 11.5 (three caliper readings of the servo, 0.2 mm apart). If yours is more than 11.8 or less than 11, change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
 ## You also need
@@ -80,13 +80,14 @@ the red and black battery wires as they are.
 ## Build
 
 1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware/slab_demo && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
-2. Bolt two motors inside each side plate, long ends toward the middle. Fit a servo and its outside frame to each plate, shaft outward, before the two plates are joined.
-3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](frame.png)), so tighten all six screws well. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the switches on top, and the boards at the back on their three ribs.
-4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
-5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
-6. Screw the four arms onto the back of the cradle. Put felt on the arms and on the two posts of the tray, where they touch the phone.
-7. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers between the arm and the horn.
-8. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
+2. Bolt two motors inside each side plate, long ends toward the middle. Leave the servos out for now: they would cover the two middle screws of the next step.
+3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](frame.png)), so tighten all six M3 x 10 screws well, not longer ones: the motors are right below. The tray's two square posts go in front ([picture](tray_mount.png)). Start with the two middle screws. They sit just under the servo shelf, so use a thin driver, 4 mm or less, and tilt its handle about 10 degrees toward the middle of the robot. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the switches on top, and the boards at the back on their three ribs.
+4. Now push each servo in from inside, horn off, shaft outward. Screw on its outside frame and its two small screws before you fit the second servo.
+5. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
+6. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
+7. Screw the four arms onto the back of the cradle. Put felt on the arms and on the two posts of the tray, where they touch the phone.
+8. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers between the arm and the horn.
+9. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
 
 ## Put the phone in
 
@@ -109,8 +110,8 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 
 | File | What it is | Colour | Look | Held by |
 |---|---|---|---|---|
-| `cover_1_top_R3.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
-| `cover_2_phone_lid_R2.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
+| `cover_1_top_R4.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
+| `cover_2_phone_lid_R3.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
 | `cover_3_hatch_R1.stl`, 1 g | Button over the opening for both power switches | dark wine red | 1, 2 | Clicks in; pull it out with two fingernails |
 | `cover_4_body_nose_tail_sides_R1.stl`, 22 g | Front deck with nose, tail, two side panels | black | 2 | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
 
@@ -118,7 +119,7 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 - Use a brim for file 4: tail and side panels stand on edge.
 - Order: front deck, side panels, tail and top cover, then the phone and its arms, and the lid last. The lid comes off first when you take the phone out.
 - Calculated: 829 g for look 1, 850 g for look 2, 85 mm tall asleep. Servo load 45%. With the phone up they stand a sideways pull of 0.57 and 0.58 g; sliding wheels can pull 0.57 g. **That is hardly any margin: keep sideways driving slow while the phone is up**, or lower the phone first.
-- The turning parts pass the top cover with 0.7 mm to spare, so measure the horn (check 1) before printing cradle and covers.
+- The turning parts pass the top cover with 0.7 mm to spare, so do check 1 before printing cradle and covers.
 - The lid covers the phone's rear cameras. The front camera stays free.
 - Change them in `gen_covers.py`; it checks both looks through the whole flip.
 
