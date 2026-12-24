@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tacet Slab, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
-+x forward, +y left, +z up, floor at z = 0. Two flat side plates, each with a small outside frame for its servo, one ladder-shaped tray, one cradle with eight turning arms.
++x forward, +y left, +z up, floor at z = 0. Two flat side plates, each with a small outside frame for its servo, one ladder-shaped tray, one cradle with four turning arms.
 Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side.stl first.
 All parts print flat, without supports, in PETG; saved 0.38% larger along the bed.
 Run: python gen_slab.py [--picture]     (needs manifold3d trimesh numpy; the picture also mujoco pillow)"""
@@ -37,11 +37,18 @@ SHELF = 5.0                                   # the servo's shelf stands out thi
 SV_SCREW = 14.3                               # the servo's own screws, from the case's middle
 FRAME = ((7.4, 59.2), (-28.7, 59.2))          # the outside frame's two M3 x 10 screws
 # ---- cradle, in its own axes: hinge on the origin, x out of the screen, z towards the phone's upper long edge
-B0, F0 = -1.9, 6.5                            # back and front of the ring; the phone (8.75) stands out a little on both sides
-PZ, PH, PL, RW = 15.5, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; ring wall
+B0, F0, F1 = -1.9, 6.5, 8.35                  # back of the ring, where it rests on the side plates, front of its rim; the phone's glass is at 6.75
+PZ, PH, PL, RW = 16.6, 78.8, 82.1, 2.4        # phone pocket: lower edge above the hinge, height, half length; wall below the phone
+LIP = 1.6                                     # the rim reaches this far over the pocket; the phone's picture starts about 2.5 mm from its edge
+HEAD = 8.7                                    # wall above the phone: room for two arms under the lid
 ARM0, ARM1 = SEAT + HORN, SEAT + HORN + 4        # hinge arms
-CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-66.0, -1)]      # y, upper or lower edge; clear of the camera plateau
-OFF = 4.4                                     # screw from the pocket's edge
+CLAMPS = [(30.0, 1), (-60.0, 1), (0.0, -1), (-53.4, -1)]      # y, upper or lower edge; clear of the camera plateau
+OFF = 3.6                                     # screw from the pocket's edge
+SNAP = (34.0, 78.0)                           # the lid's snap fingers, height in the cradle's axes: beside the loudspeaker
+KN = 10.5                                     # the hinge knuckles' radius: flush with the closed top
+# ---- the closed slab, asleep: one outline for cradle, lid and top cover
+X0, X1, W = -93.0, HX + PZ + PH + HEAD, 85.0  # back, front, half width
+ZB, Z1 = HZ - F1, 83.7                        # lower rim, top. The servo towers end at 82
 ASLEEP, UP, DOWN = 180, 76, 120
 
 
@@ -129,10 +136,8 @@ def side():
         x = sx * SHAFT_X
         p = lambda a, b, z, d: pill([cyl_y(x - sx * a, z, IN - 1, OUT + 1, d, 24), cyl_y(x - sx * b, z, IN - 1, OUT + 1, d, 24)])
         s -= cyl_y(x, AZ, IN - 1, OUT + 1, 14, 48) + p(7, 14, AZ, 5.5) + p(17.4, 21, AZ - 8.8, 3.6) + p(17.4, 21, AZ + 8.8, 3.6)
-        for z in (AZ - 8.8, AZ + 8.8):        # the screw heads sink in 1 mm: the wheel turns only 2.1 to 2.7 mm from the plate (owner's photos)
-            s -= pill([cyl_y(x - sx * a, z, OUT - 1, OUT + 1, 6.4, 32) for a in (17.4, 27)])
         q = lambda y0, y1, d: pill([cyl_y(x + sx * TAB_X, AZ + dz, y0, y1, d, 32) for dz in (-1.3, 1.3)])      # M3 x 19 with a locking nut, through the motor's end tab
-        s -= q(IN - 20, OUT + 1, 3.5) + q(OUT - 1, OUT + 1, 6.4)
+        s -= q(IN - 20, OUT + 1, 3.5)         # plain holes: recesses for the heads printed badly on the bed side
     for sx in (-1, 1):                        # a lip under each motor's gear housing, 5 mm deep and 1 mm thick
         s += box(*sorted((sx * (SHAFT_X - 24.4), sx * (SHAFT_X + 4))), IN - 5, IN + .1, AZ - MH / 2 - 1.1, AZ - MH / 2 - .1)
     for x in (c - SV_SCREW, c + SV_SCREW):
@@ -164,37 +169,48 @@ def tray():
 
 
 def cradle():
-    top = PZ + PH
-    zc = PZ + PH / 2
-    ring = lambda g, r: kit.rounded_rect(2 * PL + 2 * g, PH + 2 * g, r).extrude(F0 - B0).rotate([90, 0, 90]).translate([B0, 0, zc])
-    s = ring(RW, 10)
+    """Ring with a thin rim in front, which holds the phone's screen side; four arms behind; two hinge knuckles. Prints rim down."""
+    top, zc = PZ + PH, PZ + PH / 2
+    lay = lambda cs, x0, x1, z: cs.extrude(x1 - x0).rotate([90, 0, 90]).translate([x0, 0, z])
+    out = lambda i, x0, x1: lay(kit.rounded_rect(2 * (W - i), 120 - 2 * i, 9 - i), x0, x1, top + HEAD - 60)
+    s = hull([tuple(v) for m in (out(0, B0, F1 - 1.2), out(1.2, F1 - .02, F1)) for v in kit.to_trimesh(m).vertices]) ^ box(-20, 20, -99, 99, PZ - RW, 200)
+    s -= lay(kit.rounded_rect(2 * PL, PH, 8), B0 - 1, F1 - 1.5, zc)                                  # the phone goes in from behind
+    s -= lay(kit.rounded_rect(2 * (PL - LIP), PH - 2 * LIP, 8), B0, F1 + 1, zc)                      # and looks out here
+    s -= box(F1 - 2, F1 + 1, PL - 5, PL - LIP + 1.2, zc - 14, zc + 14)                               # the earpiece stays free
+    for a, b in ((-73, -65.5), (-54.5, 24.5), (35.5, 73)):                                          # less plastic in the wide edge, under the lid
+        s -= box(B0 - 1, F1 - 1.5, a, b, top + 1.8, top + HEAD - 1.8)
     for y, e in CLAMPS:
         z = top + OFF if e > 0 else PZ - OFF
-        s += cyl_x(y, z, B0, F0, 8.4, 40) + hull([(x, y + d, zz) for x in (B0, F0) for d, zz in ((-7, z - e * (OFF - 1)), (7, z - e * (OFF - 1)), (-3.4, z + e * 2.4), (3.4, z + e * 2.4))])
-    x9 = -9.0
-    arm = pill([cyl_y(0, 0, ARM0, ARM1, 18, 48), box(B0, F0, ARM0, ARM1, PZ - RW, PZ - 1)]) + pill([cyl_y(0, 0, ARM0, ARM1, 14, 48), cyl_y(0, -17, ARM0, ARM1, 9, 32), box(F0 - 1, F0, ARM0, ARM1, -20, 0)])
-    arm += hull([(x, y, z) for x in (B0, F0) for y, z in ((ARM1 - .5, 2), (ARM1 - .5, PZ - 1), (ARM1 + 9, PZ - 1), (ARM1 + 9, PZ - RW))])
-    arm += hull([(x, y, z) for x in (B0, F0) for y, z in ((ARM0 + .5, 11.0), (ARM0 + .5, PZ - 1), (ARM0 - 4, PZ - 1), (ARM0 - 4, PZ - RW))])
-    s += both(arm ^ box(x9, F0, 0, 99, -40, 99))
-    s -= ring(0, 8) + box(B0 - 1, F0 + 1, -PL + 8, PL - 8, PZ, top)
-    s -= box(B0 - 1, F0 + 1, -62, 62, PZ - 1.0, top + 1.0) ^ (box(-9, 9, -99, 99, PZ - 1.0, PZ + 1) + box(-9, 9, -99, 99, top - 1, top + 1.0))      # the phone's buttons stay free
+        s += cyl_x(y, z, B0, F1, 7.6, 40) + (box(B0, F1, y - 5, y + 5, top + 1, top + HEAD - 1) if e > 0 else hull([(x, y + d, zz) for x in (B0, F1) for d, zz in ((-5, PZ - 1), (5, PZ - 1), (-3.4, z - 1.6), (3.4, z - 1.6))]))
+    arm = pill([cyl_y(0, 0, ARM0, ARM1, 2 * KN, 72), box(B0, F1, ARM0, ARM1, PZ - RW, PZ - 1)]) + pill([cyl_y(0, 0, ARM0, ARM1, 14, 48), cyl_y(0, -17, ARM0, ARM1, 9, 32), box(F1 - 1, F1, ARM0, ARM1, -20, 0)])
+    arm += hull([(x, y, z) for x in (B0, F1) for y, z in ((ARM1 - .5, 5), (ARM1 - .5, PZ - 1), (ARM1 + 9, PZ - 1), (ARM1 + 9, PZ - RW))])
+    arm += cyl_y(0, 0, ARM1 - .1, ARM1 + 9, 2 * KN, 72) - cyl_y(0, 0, ARM1 - 1, ARM1 + 10, 2 * KN - 2.8, 72)      # knuckle: closes the hinge line
+    arm += box(F1 - 1.3, F1, ARM1 - .1, ARM1 + 9, -6.35, 6.35)                                     # its flat front, on the bed
+    s += both(arm ^ (box(B0, F1, 0, 99, -40, PZ - .5) + (cyl_y(0, 0, 0, 99, 2 * KN, 72) ^ box(-KN, F1, 0, 99, -KN, KN)) + box(-KN, F1, 0, 99, -40, 0)))
+    mid = pill([cyl_y(0, 0, -4, 4, 2 * KN, 72), box(B0, F1, -4, 4, PZ - RW, PZ - 1)]) ^ (box(B0, F1, -9, 9, 0, 99) + cyl_y(0, 0, -9, 9, 2 * KN, 72)) ^ box(-KN, F1, -9, 9, -40, 99)
+    s += mid - (cyl_y(0, 0, -9, 9, 2 * KN - 2.8, 72) - box(B0 + 3, 20, -9, 9, 0, 20)) - box(-20, B0 - .05, -9, 9, PZ - OFF - 3.9, 99)      # a third knuckle in the middle
+    s += box(F1 - 1.3, F1, -4, 4, -6.35, 6.35)
+    y, z = CLAMPS[3][0], PZ - OFF
+    s -= box(-20, B0 - .05, y - 9, y + 4.4, z - 3.9, 99)                                           # room to turn the outer lower arm aside
+    s -= box(B0 - 1, F0 + .01, -62, 62, PZ - 1.0, top + 1.0) ^ (box(-9, 9, -99, 99, PZ - 1.0, PZ + 1) + box(-9, 9, -99, 99, top - 1, top + 1.0))      # the phone's buttons stay free
     s -= box(.2, 5.0, -99, -PL + 1, zc - 12, zc + 12)                                              # the phone's loudspeaker
+    s -= both(box(F0, F1 + 1, 23.2, 42.8, 0, PZ - .4))                                               # it rests on the side plates here
     s -= both(cyl_y(0, 0, ARM0 - 9, ARM1 + 15, 7.4, 32) + pill([cyl_y(0, z, ARM0 - 9, ARM1 + 15, 2.3, 16) for z in (-8, -17.5)]))
+    for z in SNAP:                            # pockets for the lid's four snap fingers, inside the end walls
+        s -= both(box(B0 - 1, 5, PL - .5, PL + 1.3, z - 4.6, z + 4.6) + box(2.2, 4.4, PL + 1, PL + 1.9, z - 4.6, z + 4.6))
     for y, e in CLAMPS:
-        s -= cyl_x(y, top + OFF if e > 0 else PZ - OFF, -20, 20, 2.8, 24)
+        s -= cyl_x(y, top + OFF if e > 0 else PZ - OFF, -20, F0 - .8, 2.8, 24)
     return s
 
 
-def clamp(y, e, front):
+def clamp(y, e, front=False):
     """One turning arm, closed over the phone's edge. Each has its own short M3 screw."""
     z = PZ + PH + OFF if e > 0 else PZ - OFF
-    x = 6.8 if front else -2.05 - 2.4
-    return pill([cyl_x(y, z, x, x + 2.4, 8.2, 32), cyl_x(y, z - e * 4.6, x, x + 2.4, 8.2, 32)]) - cyl_x(y, z, -30, 30, 3.4, 24)
+    return pill([cyl_x(y, z, -4.45, -2.05, 7.4, 32), cyl_x(y, z - e * 4.6, -4.45, -2.05, 7.0, 32)]) - cyl_x(y, z, -30, 30, 3.4, 24)
 
 
-def screw(y, e, front):
-    z = PZ + PH + OFF if e > 0 else PZ - OFF
-    return cyl_x(y, z, 9.2, 11.2, 5.7, 20) if front else cyl_x(y, z, -6.45, -4.45, 5.7, 20)
+def screw(y, e, front=False):
+    return cyl_x(y, PZ + PH + OFF if e > 0 else PZ - OFF, -6.45, -4.45, 5.7, 20)
 
 
 def fixed():
@@ -219,9 +235,8 @@ def fixed():
 def moving():
     r = {"cradle": cradle()}
     for i, (y, e) in enumerate(CLAMPS):
-        for f in (True, False):
-            r["clamp %s%d" % ("front" if f else "back", i)] = clamp(y, e, f)
-            r["screw %s%d" % ("front" if f else "back", i)] = screw(y, e, f)
+        r["clamp back%d" % i] = clamp(y, e)
+        r["screw back%d" % i] = screw(y, e)
     return r
 
 
@@ -306,7 +321,7 @@ def picture():
     from PIL import Image, ImageDraw
     sketch.LOOK["now"] = "studio"; R = sketch.rgb
     def col(n):
-        for k, v in (("wheel", "#c8602b"), ("side", "#dfd6c2"), ("frame", "#dfd6c2"), ("tray", "#3b3c3e"), ("cradle", "#dfd6c2"), ("clamp", "#98432f"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("battery", "#3f6fae"), ("board", "#2f7d4f"), ("switch", "#55575a"), ("motor", "#c9b037")):
+        for k, v in (("wheel", "#d2652c"), ("motor", "#3a3b3e"), ("side", "#2b2c2e"), ("frame", "#2b2c2e"), ("tray", "#2b2c2e"), ("cradle", "#e6dfce"), ("clamp", "#5e1a24"), ("screw", "#a4a7aa"), ("phone", "#0c0c0e"), ("battery", "#3f6fae"), ("board", "#2f7d4f"), ("switch", "#55575a")):
             if n.startswith(k):
                 return v
         return "#26282b"
@@ -338,7 +353,7 @@ if __name__ == "__main__":
     at = lambda n, m, x, y: flat(n, m).translate([x, y, 0])
     save("slab_1_left_side.stl", at("side L", F["side L"], 0, 0) + at("frame L", F["frame L"], 55, 70))
     save("slab_2_right_side_and_tray.stl", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68) + at("frame R", F["frame R"], 55, 146))
-    arms = union([at("clamp", clamp(30, 1, True), 45 + 14 * (i % 4), 35 + 14 * (i // 4)) for i in range(8)])
+    arms = union([at("clamp", clamp(30, 1), 45 + 14 * (i % 3), 35 + 14 * (i // 3)) for i in range(5)])      # one spare
     cr = at("cradle", M["cradle"], 0, 0)
     save("slab_3_phone_cradle.stl", cr + arms)
     if "--picture" in sys.argv:

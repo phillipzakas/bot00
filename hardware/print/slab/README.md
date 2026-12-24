@@ -2,24 +2,24 @@
 
 One question to answer: does a phone that flips up and down work on a small body with four mecanum wheels? Two CyberBrick
 receiver boards drive it. The cradle rests down when it is empty. You lay the iPhone 17 Pro Max (no case) in face down and turn four
-small arms over its back; four more hold the front.
+small arms over its back; the cradle's thin rim holds the front.
 
 ![Loading the phone, awake, looking down, and from behind](slab.png)
 
-**Status: two versions of the left side plate were printed. The motors, their screws and the end screws fit. The servo opening was too tight, so it is now 1 mm longer, with a 5 mm shelf on both faces of the plate, and each motor rests on a lip. These newest plates and the rest are only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
+**Status: three versions of the left side plate were printed. Motors, wheels, servo and the servo's outside frame fit, and the horn has room to turn. The recesses round the motor screws printed badly, so the holes are plain again. Tray, cradle and covers are only drawn and checked on a computer; nothing has been wired or driven.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide, 2.1 to 2.7 mm from the plate.
 
 | | Calculated |
 |---|---|
-| Printed plastic | 87 g at most (the first version: 261 g) |
-| Asleep / looking down / awake | 82 / 164 / 175 mm tall |
+| Printed plastic, without covers | 100 g at most (the first version: 261 g) |
+| Asleep / looking down / awake | 84 / 164 / 176 mm tall |
 | Body width, across the side plates | 74 mm (was 94) |
 | Across the wheels | 142 mm |
-| Overall length x width | 191 x 169 mm; the phone sets the width |
-| Weight with phone | about 750 g |
+| Overall length x width | 192 x 170 mm; the phone sets the width |
+| Weight with phone | about 770 g |
 | Tips over at | 35 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to about 0.6 g; locked wheels on rubber can pull about 0.57 g |
-| Load on the flip servos | 38% of what two MG90S can push at 4.8 V |
+| Load on the flip servos | 41% of what two MG90S can push at 4.8 V |
 | Wheels lean, standing with the phone | about 0.8 degrees; 2.2 when a sideways slide stops dead (a flat tray without ribs: 2.8 and 6.5) |
 | Side plate, one servo lifting alone | gives about 0.2 mm, twists about 0.6 degrees (outside frame not counted) |
 | Side plate, stopped dead sideways, phone up | gives about 1 mm, twists about 3.4 degrees and springs back: under a third of what printed PETG can take |
@@ -36,12 +36,12 @@ PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file 
 |---|---|---|
 | 1 | `slab_1_left_side.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
 | 2 | `slab_2_right_side_and_tray.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g |
-| 3 | `slab_3_phone_cradle.stl` | Cradle and eight turning arms, 18 g |
+| 3 | `slab_3_phone_cradle.stl` | Cradle and five turning arms (one spare), 31 g. Wait with it until check 1 is done |
 
 Try in the left side plate:
 
 - **Motor:** on the inside, shaft out through the round opening. An M3 screw must pass both long slots and the motor. Put the end screw in first: M3 x 19 from outside, through the plate, its spacer and the motor's end tab, with a locking nut on the tab ([picture](motor_mount.png)). Its nut sits close to the motor, so turn a flat side toward it. Tighten it only until it is snug, then tighten the two long screws.
-- **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads sink 1 mm into the plate; an earlier print has them on its surface, which leaves about 1 mm or less.
+- **Wheel:** on the shaft it must turn without touching the plate or the two motor screws. The screw heads lie on the plate, which leaves the wheel about 1 mm or less: spin every wheel by hand after tightening.
 - **Servo:** an MG90S goes in from the **inside**, **with its shaft pointing out of the robot, on the smooth side where the wheels go**, and nearer the front, until its two tabs lie flat against the plate ([picture](servo_mount.png)). Its body and cable stay inside: lead the cable down and back, away from the cradle. Then screw the outside frame on with two M3 x 10 screws, and put two small servo screws through the tabs from inside.
 - **Check 1, horn:** press a one-armed horn onto the servo, tighten its screw, and measure from the plate's outer face to the arm's outer face, near its tip. The cradle is drawn for 9.8 mm. If yours differs by more than 0.5 mm, change `HORN` in `gen_slab.py` and run it again.
 - **Check 2, wheel:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
@@ -51,7 +51,7 @@ Try in the left side plate:
 - From the Hiwonder kit: 4 motors in their gear housings, with their leads, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts, plus 4 M3 x 19 screws with locking nuts for the motors' end tabs. The metal frame is not used
 - From CyberBrick: 2 receiver boards, each with its chip, 2 battery packs (7.4 V), 2 switches, the charger, and leads with the small two-pin SH1.0 plug
 - 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
-- 10 M3 x 10 screws (6 tray, 4 servo frames), 8 M3 x 6 screws (arms), thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
+- 10 M3 x 10 screws (6 tray, 4 servo frames), 4 M3 x 6 screws (arms), 4 M3 x 8 screws (covers), thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
 
 **No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
 wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
@@ -81,7 +81,7 @@ the red and black battery wires as they are.
 3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](frame.png)), so tighten all six screws well. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots. Tie the switches on top, and the boards at the back on their three ribs.
 4. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 5. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. The servo horns end up pointing straight down.
-6. Screw the eight arms onto the cradle, the four on the screen side turned inward. Put felt on the arms and on the two posts of the tray, where they touch the phone.
+6. Screw the four arms onto the back of the cradle. Put felt on the arms and on the two posts of the tray, where they touch the phone.
 7. With the servos at Upright, bring the cradle down over them, its hinge arms outside the horns. Put two small screws through each slot into the horn. A small gap can be filled with washers between the arm and the horn.
 8. Press Asleep **without the phone**. The cradle should come down onto its two rests without buzzing.
 
@@ -91,26 +91,33 @@ the red and black battery wires as they are.
 2. Lay the phone in face down, camera on the robot's left.
 3. Turn the four back arms over the phone and tighten their screws a little. Tug the phone gently before the first flip.
 
-## Covers (optional)
+## Covers: two looks from one frame
 
-![The covers: awake, looking down, asleep, and taken apart](covers.png)
+All covers come off again. **Print them only after the bare frame drives and flips well:** they hide the wiring and make the robot
+a little easier to tip. Drawn and checked on a computer, not printed yet.
 
-They give the frame the look of the original drawing. **Print them only after the bare frame drives and flips well:** they hide the
-wiring and make the robot a little easier to tip. Drawn and checked on a computer, not printed yet.
+**Look 1: open frame, bone white top**
 
-| File | What it is | Colour | Held by |
-|---|---|---|---|
-| `cover_1_top.stl`, 29 g | Top cover over boards and servos | cream | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
-| `cover_2_phone_lid.stl`, 23 g | Lid over the phone's back | cream | Four snap fingers on the ends of the cradle |
-| `cover_3_nose_tail_sides.stl`, 16 g | Nose, tail, two side panels | dark | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+![Look 1: awake, asleep, looking down, from behind, covers lifted off](look_1_open_frame.png)
 
-- PETG, no supports. Print each file in one colour; a brim helps the two side panels, which stand on edge.
-- They need the tray with the four screw ears (file 2 from 2026-12-23, 48 g) and the cradle with a lower arm in the middle (file 3 of the same day).
-- Order: nose, side panels, tail and top cover, then the phone and its arms, and the lid last. The lid comes off first when you take the phone out.
-- Both power switches are reached with a finger through the oval opening.
-- With covers: 829 g, 193 x 172 mm, 84 mm tall asleep. Servo load 42% (38% without). With the phone up it stands a sideways pull of 0.59 g; sliding wheels can pull 0.57 g, so keep sideways driving gentle.
+**Look 2: the full design, with a closed black body**
+
+![Look 2: the same views](look_2_full_body.png)
+
+| File | What it is | Colour | Look | Held by |
+|---|---|---|---|---|
+| `cover_1_top.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
+| `cover_2_phone_lid.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
+| `cover_3_hatch.stl`, 1 g | Button over the opening for both power switches | dark wine red | 1, 2 | Clicks in; pull it out with two fingernails |
+| `cover_4_body_nose_tail_sides.stl`, 22 g | Front deck with nose, tail, two side panels | black | 2 | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+
+- PETG, no supports. Frame and tray in black, cradle in bone white, its arms in dark wine red. File 3 holds cradle and arms together: split it into objects in the slicer to print two colours.
+- Use a brim for file 4: tail and side panels stand on edge.
+- Order: front deck, side panels, tail and top cover, then the phone and its arms, and the lid last. The lid comes off first when you take the phone out.
+- Calculated: 829 g for look 1, 850 g for look 2, 85 mm tall asleep. Servo load 45%. With the phone up they stand a sideways pull of 0.57 and 0.58 g; sliding wheels can pull 0.57 g. **That is hardly any margin: keep sideways driving slow while the phone is up**, or lower the phone first.
+- The turning parts pass the top cover with 0.7 mm to spare, so measure the horn (check 1) before printing cradle and covers.
 - The lid covers the phone's rear cameras. The front camera stays free.
-- Change them in `gen_covers.py`; it checks the fit through the whole flip.
+- Change them in `gen_covers.py`; it checks both looks through the whole flip.
 
 ## Drive
 
