@@ -22,7 +22,8 @@ MT, MH, ML, MCAP = 18.6, 22.3, 54.6, 22.9     # motor: housing thickness and hei
 TIES = (-50.5, -20.0, 6.0, 40.0)              # one tie at each end of each pack
 SWITCH = (14.0, 36.0, 9.0)                    # CyberBrick switch module: read off a photo
 SV_L, SV_W, SV_OFF = 23.0, 12.4, 5.2          # MG90S: case, shaft from the middle of the case (photos: 4.6 to 5.4)
-SV_IN, HORN, HUB = 17.2, 16.3, 16.9           # from the tabs' underside: case behind it, the cradle arm's inner face, end of the horn's hub (six caliper readings: 16.8 to 17.3)
+SV_IN, HORN, HUB = 17.2, 15.4, 15.9           # from the tabs' underside: case behind it, the cradle arm's inner face, end of the horn's hub. The screwed-together frame decides:
+#                                               82.92 across the servo frames (drawn 84), 90.37 across the shafts, a horn adds 2.04 per side: hubs 94.4 apart, flat arms 92.4 to 93.3
 #                                               The horn's flat arm lies 0.6 to 1.0 below its hub's end; the hub reaches into the cradle arm's hole and centres it
 # ---- side plates
 IN, OUT = 34.0, 37.0                          # inner and outer face: as narrow as the battery and a sideways slide allow (see check)
@@ -185,12 +186,14 @@ def cradle():
         s += cyl_x(y, z, B0, F1, 7.6, 40) + (box(B0, F1, y - 5, y + 5, top + 1, top + HEAD - 1) if e > 0 else hull([(x, y + d, zz) for x in (B0, F1) for d, zz in ((-5, PZ - 1), (5, PZ - 1), (-3.4, z - 1.6), (3.4, z - 1.6))]))
     arm = pill([cyl_y(0, 0, ARM0, ARM1, 2 * KN, 72), box(B0, F1, ARM0, ARM1, PZ - RW, PZ - 1)]) + pill([cyl_y(0, 0, ARM0, ARM1, 14, 48), cyl_y(0, -17, ARM0, ARM1, 9, 32), box(F1 - 1, F1, ARM0, ARM1, -20, 0)])
     arm += hull([(x, y, z) for x in (B0, F1) for y, z in ((ARM1 - .5, 5), (ARM1 - .5, PZ - 1), (ARM1 + 9, PZ - 1), (ARM1 + 9, PZ - RW))])
-    arm += cyl_y(0, 0, ARM1 - .1, ARM1 + 9, 2 * KN, 72) - cyl_y(0, 0, ARM1 - 1, ARM1 + 10, 2 * KN - 2.8, 72)      # knuckle: closes the hinge line
+    arm += cyl_y(0, 0, ARM1 - .1, ARM1 + 9, 2 * KN, 72) - cyl_y(0, 0, ARM1 - 1, ARM1 + 10, 2 * KN - 3.6, 72)      # knuckle: closes the hinge line
     arm += box(F1 - 1.3, F1, ARM1 - .1, ARM1 + 9, -6.35, 6.35)                                     # its flat front, on the bed
     s += both(arm ^ (box(B0, F1, 0, 99, -40, PZ - .5) + (cyl_y(0, 0, 0, 99, 2 * KN, 72) ^ box(-KN, F1, 0, 99, -KN, KN)) + box(-KN, F1, 0, 99, -40, 0)))
     mid = pill([cyl_y(0, 0, -4, 4, 2 * KN, 72), box(B0, F1, -4, 4, PZ - RW, PZ - 1)]) ^ (box(B0, F1, -9, 9, 0, 99) + cyl_y(0, 0, -9, 9, 2 * KN, 72)) ^ box(-KN, F1, -9, 9, -40, 99)
-    s += mid - (cyl_y(0, 0, -9, 9, 2 * KN - 2.8, 72) - box(B0 + 3, 20, -9, 9, 0, 20)) - box(-20, B0 - .05, -9, 9, PZ - OFF - 3.9, 99)      # a third knuckle in the middle
+    s += mid - (cyl_y(0, 0, -9, 9, 2 * KN - 3.6, 72) - box(B0 + 3, 20, -9, 9, 0, 20)) - box(-20, B0 - .05, -9, 9, PZ - OFF - 3.9, 99)      # a third knuckle in the middle
     s += box(F1 - 1.3, F1, -4, 4, -6.35, 6.35)
+    root = hull([(x, y, z) for y in (-1, 1) for x, z in ((2, 9.05), (2, 8.6), (-1.5, 6.9), (-6, 6.9), (-6, 9.05))]) ^ cyl_y(0, 0, -9, 9, 2 * KN, 72)      # rings and cradle meet here under the
+    s += root.scale([1, 4, 1]) + both(root.scale([1, 4.5, 1]).translate([0, ARM1 + 4.5, 0]))                                                     # turning arms: without this only 0.2 mm thick
     y, z = CLAMPS[3][0], PZ - OFF
     s -= box(-20, B0 - .05, y - 9, y + 4.4, z - 3.9, 99)                                           # room to turn the outer lower arm aside
     s -= box(B0 - 1, F0 + .01, -62, 62, PZ - 1.0, top + 1.0) ^ (box(-9, 9, -99, 99, PZ - 1.0, PZ + 1) + box(-9, 9, -99, 99, top - 1, top + 1.0))      # the phone's buttons stay free

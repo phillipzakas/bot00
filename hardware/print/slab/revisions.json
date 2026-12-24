@@ -8,12 +8,12 @@
   "sha256": "4d939da87643e76a56fbfb8b37587c955e9e7a83dc661bf80332377c5ca655e0"
  },
  "slab_3_phone_cradle": {
-  "revision": 8,
-  "sha256": "199b0786fd2b5b7eb5a0e7269623f7b015869e773f1b58eaf3d58b177822b667"
+  "revision": 9,
+  "sha256": "c089f27dd2806119f46643287e6497de2efe860b55cdef30264f6ed903105642"
  },
  "cover_1_top": {
-  "revision": 5,
-  "sha256": "d06cb6166ffcdbf01c60a9c23ed5bc1ab9a381c893a0b9fc899ffa30ad216349"
+  "revision": 6,
+  "sha256": "6ea9d105b8cffac69f0748ec5fbbdbfd9e8fee04e08a26cb7efdf7f7868aa854"
  },
  "cover_2_phone_lid": {
   "revision": 4,
