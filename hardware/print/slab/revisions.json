@@ -1,0 +1,30 @@
+{
+ "slab_1_left_side": {
+  "revision": 9,
+  "sha256": "8f4aebb58f0c9ea5abeb7e64464a3e6f45fa0cce50dfb2eed267ff3cbd1e7832"
+ },
+ "slab_2_right_side_and_tray": {
+  "revision": 11,
+  "sha256": "45e805f06c4e1ef554e260f453177f742f57a773232ab2680708d3794a8594e5"
+ },
+ "slab_3_phone_cradle": {
+  "revision": 6,
+  "sha256": "f6f2f653220767ca17865e9fde76dc2050a20eaeb134a139d22ef1b503e88408"
+ },
+ "cover_1_top": {
+  "revision": 3,
+  "sha256": "de33b8d23d1f94e7ce60cd5e5cf19e01dbe2d3dfc9209f163183a5c9635592c4"
+ },
+ "cover_2_phone_lid": {
+  "revision": 2,
+  "sha256": "85116ebb22af8bbdea7f351b9c05a202724c6994b0386338683166d6810e6459"
+ },
+ "cover_3_hatch": {
+  "revision": 1,
+  "sha256": "3e4f811a9624530da12dcdb52a93b546db4e72c7bdd48d60145df7f06da803dd"
+ },
+ "cover_4_body_nose_tail_sides": {
+  "revision": 1,
+  "sha256": "fe951118794339b28b681d7c0dc80317ba120edfad4418bca61882f3d651991e"
+ }
+}

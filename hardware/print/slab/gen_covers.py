@@ -2,7 +2,7 @@
 """Removable covers for the Slab. Two looks from one frame, same axes and sizes as gen_slab.py:
   "top":  top cover, hatch and phone lid. Asleep they close to one bone white slab; the frame below stays open.
   "full": the same top, plus a closed dark lower body (front deck with nose, tail, two side panels), as in the first drawing.
-The robot drives and flips without any of them. Run: python gen_covers.py [--picture]"""
+The robot drives and flips without any of them. Run: python gen_covers.py [--picture] [--release]"""
 import itertools, math, os, sys
 import gen_slab as g
 from gen_slab import box, cyl_x, cyl_y, cyl_z, hull, union, pill, kit, both, HX, HZ, IN, OUT, PZ, TRAY, TRAY_T, X0, X1, W, ZB, Z1, SNAP
@@ -225,9 +225,9 @@ def picture():
 
 if __name__ == "__main__":
     ok = check(); C, D = covers(); f = lambda n: flat(n, {**C, **D}[n])
-    g.save("cover_1_top.stl", f("cover"))
-    g.save("cover_2_phone_lid.stl", f("lid"))
-    g.save("cover_3_hatch.stl", f("hatch"))
-    g.save("cover_4_body_nose_tail_sides.stl", f("nose") + f("tail").translate([80, 0, 0]) + f("panel L").translate([0, 85, 0]) + f("panel R").translate([60, 85, 0]))
+    g.save("cover_1_top", f("cover"))
+    g.save("cover_2_phone_lid", f("lid"))
+    g.save("cover_3_hatch", f("hatch"))
+    g.save("cover_4_body_nose_tail_sides", f("nose") + f("tail").translate([80, 0, 0]) + f("panel L").translate([0, 85, 0]) + f("panel R").translate([60, 85, 0]))
     if "--picture" in sys.argv:
         picture()

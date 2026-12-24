@@ -32,11 +32,14 @@ door strip should not trip it. Thick carpet can still catch the wheels: try side
 
 PETG, 0.2 mm layers, 3 walls, 25% infill, no supports, 100% scale, as each file opens.
 
+**Revisions.** The number at the end of a file name (`_R9`) goes up only when that part changes, so parts of one robot can have
+different numbers. The folder holds only the newest of each; older ones are in the git history. Write the number on a print with a marker.
+
 | Order | File | What it is |
 |---|---|---|
-| 1 | `slab_1_left_side.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
-| 2 | `slab_2_right_side_and_tray.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g |
-| 3 | `slab_3_phone_cradle.stl` | Cradle and five turning arms (one spare), 31 g. Wait with it until check 1 is done |
+| 1 | `slab_1_left_side_R9.stl` | Left side plate and the outside half of its servo shelf, 22 g. Try your motor, wheel and servo in it, and do the two checks below, before you print the rest |
+| 2 | `slab_2_right_side_and_tray_R11.stl` | Right side plate, the outside half of its servo shelf and the tray, 48 g |
+| 3 | `slab_3_phone_cradle_R6.stl` | Cradle and five turning arms (one spare), 31 g. Wait with it until check 1 is done |
 
 Try in the left side plate:
 
@@ -106,10 +109,10 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 
 | File | What it is | Colour | Look | Held by |
 |---|---|---|---|---|
-| `cover_1_top.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
-| `cover_2_phone_lid.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
-| `cover_3_hatch.stl`, 1 g | Button over the opening for both power switches | dark wine red | 1, 2 | Clicks in; pull it out with two fingernails |
-| `cover_4_body_nose_tail_sides.stl`, 22 g | Front deck with nose, tail, two side panels | black | 2 | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+| `cover_1_top_R3.stl`, 33 g | Top cover over boards and servos, rolls down over the hinge | bone white | 1, 2 | Two snap fingers under the catches behind the servos, two M3 x 8 screws from below at the back |
+| `cover_2_phone_lid_R2.stl`, 24 g | Lid over the phone's back | bone white | 1, 2 | Four snap tongues inside the ends of the cradle |
+| `cover_3_hatch_R1.stl`, 1 g | Button over the opening for both power switches | dark wine red | 1, 2 | Clicks in; pull it out with two fingernails |
+| `cover_4_body_nose_tail_sides_R1.stl`, 22 g | Front deck with nose, tail, two side panels | black | 2 | Nose: two M3 x 8 from below. Tail: the top cover's two screws. Panels hook over the side plates; a bit of tape stops rattling |
 
 - PETG, no supports. Frame and tray in black, cradle in bone white, its arms in dark wine red. File 3 holds cradle and arms together: split it into objects in the slicer to print two colours.
 - Use a brim for file 4: tail and side panels stand on edge.
@@ -128,4 +131,4 @@ a little easier to tip. Drawn and checked on a computer, not printed yet.
 
 Change pins, Wi-Fi name and speeds in `firmware/slab_demo/demo_config.py`; one Pico 2 W or ESP32-S3 with two DRV8833 boards also
 works, with the pins listed there. Change sizes at the top of `gen_slab.py` and run it again: it re-checks that nothing touches, all
-through the flip.
+through the flip. `--release` then saves each changed part under its next revision number; correct the file names in this guide too.

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Tacet Slab, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
 +x forward, +y left, +z up, floor at z = 0. Two flat side plates, each with a small outside frame for its servo, one ladder-shaped tray, one cradle with four turning arms.
-Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side.stl first.
+Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side first.
 All parts print flat, without supports, in PETG; saved 0.38% larger along the bed.
-Run: python gen_slab.py [--picture]     (needs manifold3d trimesh numpy; the picture also mujoco pillow)"""
-import itertools, math, os, sys
+Run: python gen_slab.py [--picture] [--release]     (needs manifold3d trimesh numpy; the picture also mujoco pillow)"""
+import hashlib, itertools, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "..", "design-lab"), os.path.join(HERE, "..", "..", "design-lab", "round7")]
 import kit
@@ -265,10 +265,30 @@ def flat(n, m):
 
 
 def save(name, m):
+    """Print files carry a revision: NAME_R9.stl. revisions.json holds the number and a fingerprint. A changed part is saved only with --release, under the next number."""
     k = 1 / kit.SHRINK_XY
-    t = kit.to_trimesh(m.scale([k, k, 1])); t.export(os.path.join(HERE, name))
+    t = kit.to_trimesh(m.scale([k, k, 1])); data = t.export(file_type="stl")
+    book = os.path.join(HERE, "revisions.json")
+    with open(book) as f:
+        revs = json.load(f)
+    old = revs.get(name, {"revision": 0, "sha256": ""}); mark = hashlib.sha256(data).hexdigest(); rev = old["revision"]
+    path = lambda r: os.path.join(HERE, "%s_R%d.stl" % (name, r))
+    if mark == old["sha256"]:
+        note = "unchanged"
+        if not os.path.exists(path(rev)):
+            open(path(rev), "wb").write(data)
+    elif "--release" in sys.argv:
+        rev += 1; note = "NEW REVISION"
+        open(path(rev), "wb").write(data)
+        if os.path.exists(path(rev - 1)):
+            os.remove(path(rev - 1))
+        revs[name] = {"revision": rev, "sha256": mark}
+        with open(book, "w") as f:
+            f.write(json.dumps(revs, indent=1) + "\n")
+    else:
+        note = "CHANGED, NOT SAVED: add --release to save it as R%d" % (rev + 1)
     lo, hi = kit._bounds(m)
-    print("%-34s %s  watertight %s  pieces %d  %.0f g at most" % (name, [round(float(v), 1) for v in hi - lo], t.is_watertight, len(m.decompose()), m.volume() / 1000 * kit.PETG))
+    print("%-32s R%-3d %s  watertight %s  pieces %d  %.0f g at most  %s" % (name, rev, [round(float(v), 1) for v in hi - lo], t.is_watertight, len(m.decompose()), m.volume() / 1000 * kit.PETG, note))
 
 
 def check():
@@ -351,10 +371,10 @@ if __name__ == "__main__":
     ok = check()
     F, _ = fixed(); M = moving()
     at = lambda n, m, x, y: flat(n, m).translate([x, y, 0])
-    save("slab_1_left_side.stl", at("side L", F["side L"], 0, 0) + at("frame L", F["frame L"], 55, 70))
-    save("slab_2_right_side_and_tray.stl", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68) + at("frame R", F["frame R"], 55, 146))
+    save("slab_1_left_side", at("side L", F["side L"], 0, 0) + at("frame L", F["frame L"], 55, 70))
+    save("slab_2_right_side_and_tray", at("side R", F["side R"], 0, 0) + at("tray", F["tray"], 0, 68) + at("frame R", F["frame R"], 55, 146))
     arms = union([at("clamp", clamp(30, 1), 45 + 14 * (i % 3), 35 + 14 * (i // 3)) for i in range(5)])      # one spare
     cr = at("cradle", M["cradle"], 0, 0)
-    save("slab_3_phone_cradle.stl", cr + arms)
+    save("slab_3_phone_cradle", cr + arms)
     if "--picture" in sys.argv:
         picture()
