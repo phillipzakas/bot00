@@ -66,9 +66,9 @@ First run, with the wheels off the floor:
 
 Not yet run on a chip: the logic was tested on a computer against a stand-in board (every servo write checked), but the timer that cuts a stalled program and the real servos' direction are only proven by the first run above.
 
-### Slab demo: mecanum wheels and a flipping phone
+### Slab: mecanum wheels and a flipping phone
 
-A separate small program in [`slab_demo/`](slab_demo/), for two CyberBrick receiver boards, or for one Pico 2 W or ESP32-S3 with motor drivers: the chip opens its own Wi-Fi and serves the controls. No server, no pairing, no secure link. Build steps are in [`hardware/print/slab`](../hardware/print/slab/README.md). Tested on a computer with a pretend chip only.
+Its programs are in their own repository: [bot00-slab](https://github.com/phillipzakas/bot00-slab).
 
 ### Through the relay
 
