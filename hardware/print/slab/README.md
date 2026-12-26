@@ -72,7 +72,11 @@ the two packs together:** one pack per board. The motors are rated 6 V, so the p
 
 ![Every plug, seen from above with the robot's front at the top](wiring.png)
 
-Lay both boards on the ribs at the back with their sockets up, the chip below and **the power plug toward the front of the robot**. Then left goes left and right goes right. The FRONT board (front wheels, both servos) is on the robot's left, the BACK board on its right.
+The same to scale, with every lead on its route and the length it needs:
+
+![Motor leads, power and servo leads, close-ups and a list of all ten leads](wiring_detail.png)
+
+Lay both boards on the ribs at the back with their sockets up, the chip below and **the power plug toward the front of the robot**. Then left goes left and right goes right. The FRONT board (front wheels, both servos) is on the robot's left, the BACK board on its right. Push each board 2 mm outward before you tie it, so 8 mm stay free between them: the plugs of two motor leads face each other there.
 
 | Board | Socket | Goes to |
 |---|---|---|
@@ -86,7 +90,7 @@ Lay both boards on the ribs at the back with their sockets up, the chip below an
 - **Servos** plug straight onto the pins with their own Dupont plugs. One on each side of the board: Bambu Lab allows 2 A for the servos of one side and 3 A for both sides, and a blocked MG90S takes about 0.7 to 1 A.
 - **Motors** can only be driven from M1 and M2. The black strips under the board hold the chip and carry its signals, which are far too weak for a motor; by the drawing their pins are about 2 mm apart, too close for Dupont plugs.
 - **Motor joints:** the motor's white plug is too big for M1 and M2 (SH1.0). Cut the two 100 mm SH1.0 motor cables in the middle: that gives exactly four leads. Cut each white plug off right behind the plug, so the motor lead stays long. Join the two with a two-pin Dupont pair (sockets on the board's side, pins on the motor's side, a turn of tape so it cannot shake loose), or solder and heat-shrink. Which wire goes to which does not matter: the set-up page can reverse a motor.
-- **Length:** the longest run, front right motor to M2, needs about 135 mm. Motor lead and half cable together give roughly 160 mm (read off photos). Lay all four out before you cut.
+- **Length:** the longest run, front right motor to M2, needs about 140 mm. Motor lead and half cable together give roughly 160 mm (read off photos). Lay all four out before you cut.
 - **Packs:** try the leads to the switches before you tie the packs. The front pack may sit up to 5 mm further forward if its lead needs room; beyond that its rear zip tie misses it.
 - **Do not hold a wheel or the phone still while it is powered.** A motor socket may give 1 A and the whole board 3 A; what these motors take when blocked has not been measured.
 
