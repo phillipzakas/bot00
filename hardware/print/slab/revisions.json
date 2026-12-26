@@ -38,5 +38,9 @@
  "slab_8_end_piece_and_strip": {
   "revision": 1,
   "sha256": "879635fa8f4e9fe5629a5018cdf29e2888b0bfd2cef9afbeb52ffbde3643c2c3"
+ },
+ "cover_5_middle_panel": {
+  "revision": 1,
+  "sha256": "ac2c40b97d3dd3f8aac7d389620f31442b8f649128489d50f02c4703d03f346f"
  }
 }

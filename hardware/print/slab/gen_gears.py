@@ -245,9 +245,26 @@ def hood():
     return s
 
 
+def middle():
+    """Closes the middle between hood and front deck, over servos and switches; no screws. Its front end reaches under the deck's back edge, its back end lies under the
+    hood's front wall, two pairs of ribs hold it between the servos' ends. Prints on its top face: every slope is 45 degrees or steeper."""
+    top, w, wide, t, b = 85.6, 27.6, 36.0, 1.2, 5.6                               # top face; half widths beside the servos and behind them; wall; bevel along the sides
+    def solid(d):
+        k = .414 * d
+        pts = [(-61.0, 50), (-61.0, top - d), (-2.5 - k, top - d), (3.8 - 1.25 * d, 79.3 - .3 * d), (15.4 - 1.12 * d, 56.0), (15.4 - 1.12 * d, 50)]
+        body = CrossSection([pts[::-1]]).extrude(198).rotate([90, 0, 0]).translate([0, 99, 0])
+        roof = lambda h, x0, x1: hull([(x, y, z) for x in (x0, x1) for y, z in ((-h + d, 50), (h - d, 50), (h - d, top - b - k), (-h + d, top - b - k), (h - b - k, top - d), (-h + b + k, top - d))])
+        return body ^ (roof(w, -61 - d, 30) + roof(wide, -61 - d, -35.0 - d)) - both(box(7.0 - d, 30, 22.6 - d, 99, 0, 67.4 + d))      # narrower between the side plates' two ribs
+    s = solid(0) - solid(t)
+    s -= box(-99, -35 - t, -99, 99, 0, 74) + box(-35 - t, -22.2, -99, 99, 0, 72) + box(-22.2, 1.4, -99, 99, 0, 79.4) + box(1.4, 99, -99, 99, 0, 56)      # above leads, servos and tray
+    for x in (-23.6, 1.6):                    # against both ends of the servos
+        s += both(box(x, x + t, 21.5, w - .1, 72, top)) ^ solid(.2)
+    return s - kit.rounded_rect(30, 20, 4).extrude(40).translate([-36, 0, 70])    # to reach both switches
+
+
 def new():
     p, b = post().translate([0, -SQ, 0]), big()
-    fix = {"post L": p, "cap L": cap(), "hood": hood()}
+    fix = {"post L": p, "cap L": cap(), "hood": hood(), "middle": middle()}
     fix.update({"post R": p.mirror([0, 1, 0]), "cap R": cap().mirror([0, 1, 0])})
     lift = {"cradle": cradle(), "gear L": b, "gear R": b.mirror([0, 1, 0]), **clips()}
     return fix, lift
@@ -267,7 +284,7 @@ def old():
 def plugs():
     """Room the plugs and leads at the boards need, boards 2 mm outward (README, "Wire it"). No cover may enter it."""
     r = {"motor plug": box(-68.5, -63.9, 33, 38, 66, 71.5), "motor lead": box(-66, -47, 33.2, 37.5, 66, 70), "servo plugs": box(-75, -66, 10, 27, 70, 96),
-         "servo lead": box(-66, -47, 9, 28, 76, 85), "power plug": box(-59.2, -47, 13.4, 23.6, 66, 78), "Dupont pair": box(-50, -47.2, 1.2, 28.6, 63, 69)}
+         "servo lead": box(-66, -47, 9, 28, 76, 84), "power plug": box(-59.2, -47, 13.4, 23.6, 66, 78), "Dupont pair": box(-50, -47.2, 1.2, 28.6, 63, 69)}
     return {n: both(m) for n, m in r.items()}
 
 
@@ -281,8 +298,8 @@ def check():
         v = (m ^ q).volume()
         if v > .3 and not (a.startswith("post") and b.startswith("servo") and v < 25):                                       # the servo pushes into its frame with no play drawn
             print("overlap", a, "/", b, round(v, 1), say(m ^ q)); ok = False
-    for (a, m), (b, q) in itertools.product(plugs().items(), {**A, "hood": F["hood"]}.items()):
-        if b.startswith(("hood", "nose", "tail", "panel")) and (m ^ q).volume() > .05:
+    for (a, m), (b, q) in itertools.product(plugs().items(), {**A, **F}.items()):
+        if b.startswith(("hood", "middle", "nose", "tail", "panel")) and (m ^ q).volume() > .05:
             print("in the way of a", a, ":", b, say(m ^ q)); ok = False
     H = {**A, **F}; worst = {}
     for a in range(0, DOWN + 1, 2):
@@ -336,7 +353,7 @@ def check():
     r = math.hypot(C(L)[0], C(L)[2]); t = W(L) * 9.81 * r / 1e6 * NP / NG
     print("lifted %.0f g, %.0f mm from the hinge; at the servos %.3f Nm = %.0f%% of two MG90S at 4.8 V (0.353)" % (W(L), r, t, t / .353 * 100))
     need = .8 * math.cos(math.pi / 4)
-    for look, drop in (("bare frame", ("hood", "nose", "tail", "panel")), ("full body", ("-",))):
+    for look, drop in (("bare frame", ("hood", "middle", "nose", "tail", "panel")), ("full body", ("-",))):
         for a in (ASLEEP, AWAKE, DOWN):
             E = {**{n: m for n, m in H.items() if not n.startswith(drop)}, **{n: place(m, a) for n, m in L.items()}, "gear sL": servo_gear(a), "gear sR": servo_gear(a).mirror([0, 1, 0])}
             q = C(E); lo, hi = kit._bounds(union(E.values())); hold = (OUT - SQ + 1.0 + .15 * WWID - abs(q[1])) / q[2]; an = lambda d: round(math.degrees(math.atan2(d, q[2])))      # wheels 1 mm from the plates, as measured
@@ -361,7 +378,8 @@ def plates():
             "slab_8_end_piece_and_strip": lay(end_piece(), [90, 0, 0]) + at(lay(strip(), [0, -90, 0]), 25, 0),
             "slab_4_servo_frames": at(lay(p, [90, 0, 0]), 0, 0) + at(lay(r(p), [-90, 0, 0]), 0, 50),
             "slab_5_gears": at(lay(b, [-90, 0, 0]), 0, 0) + at(lay(r(b), [90, 0, 0]), 45, 0) + at(lay(s, [-90, 0, 0]), 0, 60) + at(lay(r(s), [90, 0, 0]), 45, 60) + union([at(lay(cap(), [90, 0, 0]), 90, 5 + 15 * i) for i in range(3)]),
-            "cover_1_rear_hood": lay(hood(), [180, 0, 0])}
+            "cover_1_rear_hood": lay(hood(), [180, 0, 0]),
+            "cover_5_middle_panel": lay(middle(), [180, 0, 0])}
 
 
 if __name__ == "__main__":

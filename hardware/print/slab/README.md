@@ -14,7 +14,7 @@ from caliper photos, a few of them read off the picture; the horns were measured
 | Asleep / looking down / awake | 107 / 146 / 168 mm tall |
 | Body width, across the side plates | 74 mm |
 | Overall length x width | 183 x 173 mm; the phone sets the width |
-| Weight with phone | about 820 g bare, 870 g with all covers |
+| Weight with phone | about 820 g bare, 880 g with all covers |
 | Tips over at | 33 degrees or more, in every pose |
 | Pushed sideways, phone up | stands up to 0.58 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 24% of what two MG90S can push at 4.8 V |
@@ -42,6 +42,7 @@ different numbers. The folder holds only the newest of each; older ones are in t
 | 7 | `slab_8_end_piece_and_strip_R1.stl` | End piece for the iPhone 17 Pro Max, strip for the Moto, 5 g |
 | Only for an iPhone 14 | `slab_7_iphone_14_spacer_R2.stl` | Fills the space round the smaller phone, 12 g |
 | Later | `cover_1_rear_hood_R2.stl` | Rear hood over the boards, 23 g |
+| Later | `cover_5_middle_panel_R1.stl` | Panel over servos and switches, 10 g |
 
 The servo frames: **100% infill**. The gears: **5 walls, 50% infill**, so the teeth come out nearly solid. Print and try them before the cradle: the gears should turn
 freely by hand. Herringbone gears cannot be pushed into each other from the side: roll the pair together in your hand, then slide both on at once. If they bind, clean the first layer's edge off the teeth with a knife. Colours as drawn: frames and hood bone white, half gears and clips
@@ -147,13 +148,16 @@ All covers come off again. **Print them only after the bare frame drives and fli
 |---|---|---|---|
 | `cover_1_rear_hood_R2.stl`, 23 g | Rear hood over the boards | bone white | Two M3 x 8 screws from below at the back, through tray and tail |
 | `cover_4_body_nose_tail_sides_R3.stl`, 22 g | Front deck with nose, tail, two side panels. | black | Nose: two M3 x 8 from below. Tail: the hood's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+| `cover_5_middle_panel_R1.stl`, 10 g | Closes the middle over servos and switches, with an opening for both switches | black | No screws: deck and hood hold it down, the servos keep it from sliding |
 
 - Do not use older ones: hood R1 blocks the servo leads and tail R2 presses on the outer motor plugs. R1's deck also misses the groove for the lower clips.
-- There is no separate top panel: asleep, phone and cradle are the top. With the phone up, the middle with servos and switches is open.
+- Asleep, phone and cradle are the top. The middle panel shows when the phone is up; the robot works without it too.
+- The two servo leads run under the middle panel, along the sides of its opening, so that they do not hang in front of the switches.
 - When the tail goes on, lay the two outer motor leads above the low part of its side walls, clear of the wheels.
 - PETG, no supports. Use a brim for file 4: tail and side panels stand on edge.
-- Order: front deck, side panels, then tail and hood together.
-- The power switches sit under the phone, between hood and servos. Raise the phone to reach them.
+- Order, with the phone up: side panels; middle panel straight down between the servos; front deck over the panel's front end, from the front with its nose tilted up a little, two screws; tail from behind; hood from above, two screws. To take the middle panel out, take off hood and deck first.
+- Print the middle panel upside down, as it lies in the file: its flat top on the bed.
+- The power switches sit under the phone, 2 cm below the middle panel's opening. Raise the phone to reach them; use a pen if your finger is too wide.
 - The earlier design, phone face down on the bare servo horns with a top cover, lid and hatch, is in the git history (last in commit `3884489`).
 
 ## Drive

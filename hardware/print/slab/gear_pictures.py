@@ -15,7 +15,7 @@ sketch.LOOK["now"] = "studio"
 def scene(a, eyes=True, hide=(), body=True, parts=None):
     A, (F, L) = parts or PARTS
     s = t.servo_gear(a); E = {**A, **F, "sg L": s, "sg R": s.mirror([0, 1, 0]), **{n: place(m, a) for n, m in {**L, "phone": t.phone()}.items()}}
-    drop = tuple(hide) + (() if body else ("hood", "nose", "tail", "panel")) or ("-",)
+    drop = tuple(hide) + (() if body else ("hood", "middle", "nose", "tail", "panel")) or ("-",)
     r = [(m, R(n), False) for n, m in E.items() if not n.startswith(drop)]
     if eyes and "phone" not in hide:
         e = union([kit.rounded_rect(13, 24, 6.4).extrude(.6).rotate([90, 0, 90]).translate([t.BACK + 8.8, y, t.ZC + 1]) for y in (-20, 20)])
