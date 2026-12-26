@@ -66,7 +66,7 @@ First run, with the wheels off the floor:
 
 Not yet run on a chip: the logic was tested on a computer against a stand-in board (every servo write checked), but the timer that cuts a stalled program and the real servos' direction are only proven by the first run above.
 
-### Slab: mecanum wheels and a flipping phone
+### bot00 on mecanum wheels, with a phone that flips up
 
 Its programs are in their own repository: [bot00-slab](https://github.com/phillipzakas/bot00-slab).
 

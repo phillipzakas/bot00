@@ -14,4 +14,4 @@ No printer? Use the [cutout template](../cutout-template.html) at 100% on paper 
 
 Want wheels instead of legs? A first-draft four-wheel base is in [`wheels/`](wheels/).
 
-Other bodies: [bot00 Slab](https://github.com/phillipzakas/bot00-slab) (iPhone that flips up, four mecanum wheels), [Tacet Mini](tacet/README.md), [wheeled base](wheels/README.md).
+Other bodies: [bot00 on mecanum wheels](https://github.com/phillipzakas/bot00-slab) (a phone that flips up), [Tacet Mini](tacet/README.md), [wheeled base](wheels/README.md).

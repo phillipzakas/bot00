@@ -1,6 +1,6 @@
-# The Slab has moved
+# bot00 on mecanum wheels has moved
 
-Print files, wiring, build guide and chip programs of the bot00 Slab are now in their own repository:
+Print files, wiring, build guide and chip programs of this robot are now in their own repository:
 
 **https://github.com/phillipzakas/bot00-slab**
 
