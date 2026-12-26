@@ -12,8 +12,8 @@
   "sha256": "56e13c4012b6e93bc78f7ee918b7901f25e7051aa4911af701d587f75aae7a9e"
  },
  "cover_4_body_nose_tail_sides": {
-  "revision": 2,
-  "sha256": "7a50e8a4cfde6778d9ee675ad98dc6f08caaa5407c732e5ab8eced9c244f7657"
+  "revision": 3,
+  "sha256": "22890cf69dc7569be2f49539a07fb31279060e097ac78413d355bec54e6e1d9a"
  },
  "slab_4_servo_frames": {
   "revision": 3,
@@ -24,8 +24,8 @@
   "sha256": "037f4097fd34e2a5d1c051932b0534f948b691f1397ac6c38c479a805c660109"
  },
  "cover_1_rear_hood": {
-  "revision": 1,
-  "sha256": "39db627d825bb8df2fd9bb4c0746c1792631f2432eeb4cab4a25232a2eace596"
+  "revision": 2,
+  "sha256": "0cc1e6fc08f08a28dc3b5fa6b406df08ccf8bb59aea3864a8d443462d987c955"
  },
  "slab_6_clips": {
   "revision": 1,

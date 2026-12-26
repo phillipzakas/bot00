@@ -234,11 +234,11 @@ def hood():
         return hull([(x, y, z) for y in (-46 + d, 46 - d) for x, z in up] + [(x, y, min(z, 94 - d)) for y in (-54 + d, 54 - d) for x, z in up if z < 95])
     low = 72.3; top = g.TRAY + g.TRAY_T
     s = (solid(0) - solid(1.2)) ^ (box(-200, 0, -99, 99, low, 200) + box(-200, -90, -36.9, 36.9, gc.ZB, 200))
-    s -= box(-70, 0, -37, 37, 70, 76)                                             # over the boards' front ends
+    s -= box(-70, 0, -37, 37, 70, 86)                                             # over the boards' power plugs and the servo leads, which come in here
     for x, y in g.COVER_SCREWS[:2]:
         s += (cyl_z(x, y, top + .1, 101.5, 7.4, 40) + box(-92.5, x, y - 1, y + 1, gc.ZB, 101.5)) ^ (solid(.4) + box(-92.5, -80, -30, 30, top, 80))
         s -= cyl_z(x, y, 0, top + 12, 2.6, 24)
-    for x in (-81, -62):
+    for x in (-81, -73):                      # in front of these the tail's walls are cut down for the motor leads
         s += both(box(x, x + 1.4, 35.6, 60, low, 200)) ^ solid(.4)
     for i in range(6):
         s -= box(-82 + 4 * i, -80.4 + 4 * i, 6, 34, 95, 110)
@@ -264,6 +264,13 @@ def old():
     return A
 
 
+def plugs():
+    """Room the plugs and leads at the boards need, boards 2 mm outward (README, "Wire it"). No cover may enter it."""
+    r = {"motor plug": box(-68.5, -63.9, 33, 38, 66, 71.5), "motor lead": box(-66, -47, 33.2, 37.5, 66, 70), "servo plugs": box(-75, -66, 10, 27, 70, 96),
+         "servo lead": box(-66, -47, 9, 28, 76, 85), "power plug": box(-59.2, -47, 13.4, 23.6, 66, 78), "Dupont pair": box(-50, -47.2, 1.2, 28.6, 63, 69)}
+    return {n: both(m) for n, m in r.items()}
+
+
 def check():
     A = old(); F, L = new(); L = {**L, "phone": phone()}; ok = True
     say = lambda q: [[round(float(v), 1) for v in p] for p in kit._bounds(q)]
@@ -274,6 +281,9 @@ def check():
         v = (m ^ q).volume()
         if v > .3 and not (a.startswith("post") and b.startswith("servo") and v < 25):                                       # the servo pushes into its frame with no play drawn
             print("overlap", a, "/", b, round(v, 1), say(m ^ q)); ok = False
+    for (a, m), (b, q) in itertools.product(plugs().items(), {**A, "hood": F["hood"]}.items()):
+        if b.startswith(("hood", "nose", "tail", "panel")) and (m ^ q).volume() > .05:
+            print("in the way of a", a, ":", b, say(m ^ q)); ok = False
     H = {**A, **F}; worst = {}
     for a in range(0, DOWN + 1, 2):
         s = {"sg L": servo_gear(a)}; s["sg R"] = s["sg L"].mirror([0, 1, 0]); T = {n: place(m, a) for n, m in L.items()}

@@ -41,7 +41,7 @@ different numbers. The folder holds only the newest of each; older ones are in t
 | 6 | `slab_6_clips_R1.stl` | Five clips (one spare), 3 g |
 | 7 | `slab_8_end_piece_and_strip_R1.stl` | End piece for the iPhone 17 Pro Max, strip for the Moto, 5 g |
 | Only for an iPhone 14 | `slab_7_iphone_14_spacer_R2.stl` | Fills the space round the smaller phone, 12 g |
-| Later | `cover_1_rear_hood_R1.stl` | Rear hood over the boards, 24 g |
+| Later | `cover_1_rear_hood_R2.stl` | Rear hood over the boards, 23 g |
 
 The servo frames: **100% infill**. The gears: **5 walls, 50% infill**, so the teeth come out nearly solid. Print and try them before the cradle: the gears should turn
 freely by hand. Herringbone gears cannot be pushed into each other from the side: roll the pair together in your hand, then slide both on at once. If they bind, clean the first layer's edge off the teeth with a knife. Colours as drawn: frames and hood bone white, half gears and clips
@@ -139,13 +139,18 @@ The charging port stays open on the robot's right.
 
 ## Covers
 
+![Asleep, awake from behind, without the phone, and the covers lifted off](covers.png)
+
 All covers come off again. **Print them only after the bare frame drives and flips well:** they hide the wiring. Drawn and checked on a computer, not printed yet.
 
 | File | What it is | Colour | Held by |
 |---|---|---|---|
-| `cover_1_rear_hood_R1.stl`, 24 g | Rear hood over the boards | bone white | Two M3 x 8 screws from below at the back, through tray and tail |
-| `cover_4_body_nose_tail_sides_R2.stl`, 22 g | Front deck with nose, tail, two side panels. R1's deck does not fit: the lower clips need the new groove | black | Nose: two M3 x 8 from below. Tail: the hood's two screws. Panels hook over the side plates; a bit of tape stops rattling |
+| `cover_1_rear_hood_R2.stl`, 23 g | Rear hood over the boards | bone white | Two M3 x 8 screws from below at the back, through tray and tail |
+| `cover_4_body_nose_tail_sides_R3.stl`, 22 g | Front deck with nose, tail, two side panels. | black | Nose: two M3 x 8 from below. Tail: the hood's two screws. Panels hook over the side plates; a bit of tape stops rattling |
 
+- Do not use older ones: hood R1 blocks the servo leads and tail R2 presses on the outer motor plugs. R1's deck also misses the groove for the lower clips.
+- There is no separate top panel: asleep, phone and cradle are the top. With the phone up, the middle with servos and switches is open.
+- When the tail goes on, lay the two outer motor leads above the low part of its side walls, clear of the wheels.
 - PETG, no supports. Use a brim for file 4: tail and side panels stand on edge.
 - Order: front deck, side panels, then tail and hood together.
 - The power switches sit under the phone, between hood and servos. Raise the phone to reach them.

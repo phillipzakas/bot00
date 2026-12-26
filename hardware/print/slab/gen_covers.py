@@ -120,6 +120,7 @@ def tail():
     for x, y in g.COVER_SCREWS[:2]:
         s -= cyl_z(x, y, 0, 99, 3.4, 24) + box(X0 - 1, -80, y - 4.8, y + 4.8, top, TRAY + TRAY_T + .3) + cyl_z(x, y, TRAY, 99, 8.4, 40)
     s -= box(-84.6, -81, -36.3, 36.3, TRAY, TRAY + TRAY_T + g.RIBS[0] + .4)                          # the tray's back rib is wider than the rest
+    s -= both(box(-71, 0, 30, 50, 65.5, 99))                                                         # the outer motor plugs and their leads bulge out here, just above the wheels; open to the front, so that it prints
     for z in (36.0, 39.0, 42.0):
         s -= box(X0 - 9, X0 + .5, -26, 26, z, z + .9)
     return s
