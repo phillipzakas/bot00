@@ -3,7 +3,7 @@
 > **bot00** is a fork of [GrowBot](https://github.com/britcruise9/GrowBot) by Art of the Problem. It runs on its own server at bot.container23.com, with your own model keys. See [DEPLOY.md](DEPLOY.md) to host it, and [server/](server/) for the server and robot relay.
 
 bot00 is an AI creature that lives in your phone and grows up from its own experiences.
-This repo is the brain: a web app that runs in the browser of a phone, tablet or computer. It listens, talks, shows its eyes and remembers what it sees.
+**bot00's brain now lives in [bot00-brain](https://github.com/phillipzakas/bot00-brain)**, written from scratch under the MIT license. This repo is the earlier version, based on GrowBot and under its noncommercial license: a web app that runs in the browser of a phone, tablet or computer.
 Give it a body and it can move, too. bot00's own body is a small printed robot on four mecanum wheels, in [bot00-slab](https://github.com/phillipzakas/bot00-slab). The two-servo body from the original project is still covered here.
 
 See both parts at a glance: [bot00 v.00](https://claude.ai/artifact/DHYWDtBvmKABHPZKV7ca2j).
