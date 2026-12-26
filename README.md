@@ -3,7 +3,10 @@
 > **bot00** is a fork of [GrowBot](https://github.com/britcruise9/GrowBot) by Art of the Problem. It runs on its own server at bot.container23.com, with your own model keys. See [DEPLOY.md](DEPLOY.md) to host it, and [server/](server/) for the server and robot relay.
 
 bot00 is an AI creature that lives in your phone and grows up from its own experiences.
-Put the phone on a small robot body (a Pico, two servos, AA batteries) and it can sense, move and remember the world around it.
+This repo is the brain: a web app that runs in the browser of a phone, tablet or computer. It listens, talks, shows its eyes and remembers what it sees.
+Give it a body and it can move, too. bot00's own body is a small printed robot on four mecanum wheels, in [bot00-slab](https://github.com/phillipzakas/bot00-slab). The two-servo body from the original project is still covered here.
+
+See both parts at a glance: [bot00 v.00](https://claude.ai/artifact/DHYWDtBvmKABHPZKV7ca2j).
 
 Try it at [bot.container23.com](https://bot.container23.com) · [Launch video](https://www.youtube.com/watch?v=mIfmUHiMN3U)
 
@@ -11,7 +14,8 @@ Try it at [bot.container23.com](https://bot.container23.com) · [Launch video](h
 
 | folder | what it is |
 |---|---|
-| **[app/](app/)** | A read-only copy of browser code bot.container23.com serves, including remembered images ([visual-memory.js](app/v3/visual-memory.js)). For reading and borrowing. The full app needs the bot00 server, which is not in this repo, but you can [run it on localhost](#run-it-on-localhost) with a local model. |
+| **[app/](app/)** | A read-only copy of browser code bot.container23.com serves, including remembered images ([visual-memory.js](app/v3/visual-memory.js)). For reading and borrowing. The full app needs the bot00 server in [server/](server/); [DEPLOY.md](DEPLOY.md) sets it up. You can also [run the app on localhost](#run-it-on-localhost) with a local model. |
+| **[server/](server/)** | bot00's own server: it serves the app, calls the AI model with your key, makes the voice and links the phone to the robot. |
 | **[firmware/](firmware/)** | The chip software for the Pico 2 W. The same files the build guide installs. |
 | **[policies/](policies/)** | The six moves the robot runs today, byte for byte the files bot.container23.com serves. |
 | **[train/](train/)** | The walk kit: check, tune, train and score a walk with `gb.py`. |
@@ -73,7 +77,7 @@ The server URL has to match the address you opened. Opened http://localhost:8080
 
 [local-server.mjs](local-server.mjs) serves app/ and passes `/local-llm/v1/` on to Ollama at 127.0.0.1:11434. The proxy only accepts this page. It refuses requests from other websites, and it does not pass on Ollama's other routes, such as downloading or deleting models.
 
-Not in this repo: the live app's server side (API keys, credits, accounts). So on localhost the ears (speech-to-text) and the robot voice are off, and you type to chat. The app's own DIY card still says his ears ride the cloud. On localhost they do not, so ignore that line. You can set `WHISPER_URL` to your own speech-to-text server, but that is untested.
+This small local server leaves out what the full one in [server/](server/) does. So on localhost the ears (speech-to-text) and the robot voice are off, and you type to chat. The app's own DIY card still says his ears ride the cloud. On localhost they do not, so ignore that line. You can set `WHISPER_URL` to your own speech-to-text server, but that is untested.
 
 The page still reaches two outside sites: an analytics script that counts the visit, and Google Fonts.
 
