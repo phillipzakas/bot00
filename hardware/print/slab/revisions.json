@@ -16,8 +16,8 @@
   "sha256": "7a50e8a4cfde6778d9ee675ad98dc6f08caaa5407c732e5ab8eced9c244f7657"
  },
  "slab_4_servo_frames": {
-  "revision": 2,
-  "sha256": "730ef9819e8e24c790fe1ae6bdacf9826f64247d0ea6894ac847b426c9574a4e"
+  "revision": 3,
+  "sha256": "cd5998fd4d616546eea43aeaa83278f6c67971417212f06fb9af57173a2081cc"
  },
  "slab_5_gears": {
   "revision": 2,

@@ -110,19 +110,24 @@ def cap():
     return cyl_y(PX, PZ, GY1 + FLOAT + .05, GY1 + FLOAT + 1.65, CAP, 48) - cyl_y(PX, PZ, 0, 99, 3.4, 24)
 
 
+THICK = 6.5                                   # the hinge arm's thickness next to the servo gear; round the pin it is 7.6
+
+
 def post():
-    """Left servo frame with the hinge pin, as it sits on the drawn side plate; replaces gen_slab.frame(). Same two M3 x 10 screws."""
+    """Left servo frame with the hinge pin, as it sits on the drawn side plate; replaces gen_slab.frame(). Same two M3 x 10 screws.
+    One solid block carries the pin and runs into the servo's shelf; a steel screw goes through the whole pin, because printed layers are weakest exactly there."""
     w = SQ; c = HX - g.SV_OFF; y1 = GY0 - FLOAT + w                                  # the frame sits w further in than drawn, so everything here stands w further out
+    pr = lambda pts, y0, y: CrossSection([pts]).extrude(y - y0).rotate([90, 0, 0]).translate([0, y, 0])
+    boss = [(PX + 4.8 * math.cos(math.radians(q)), PZ + 4.8 * math.sin(math.radians(q))) for q in range(-30, 121, 6)]
     s = g.frame()
-    s += pill([cyl_y(PX, PZ, OUT, y1, 9.6, 48), box(12, 15, OUT, y1, 74, 80)]) + hull([(x, y, z) for y in (OUT, OUT + 5) for x, z in ((8.6, 80.5), (15, 80), (15, 60), (8.6, 58))])
-    s += hull([(x, y, z) for y in (OUT, OUT + 5) for x, z in ((14, 60), (14, 66), (PX - 3, PZ - 2), (PX + 3, PZ - 4), (22, 72))])
+    s += pr([(29.6, 76.5), *boss, (12.0, 80.0), (9.0, 80.0), (6.0, 82.4), (c - 19.0, 82.4), (c - 22.8, 66.0), (c - 22.8, 57.0), (c - 20.5, 55.4), (9.4, 55.4), (12.2, 57.6), (12.6, 63.2), (24.5, 63.2), (28.5, 69.0)], OUT, y1)      # a beam all round the servo, over both frame screws
     s += box(c - 19.6, c - 16.0, OUT, OUT + 5, 70, PZ + PAN - .4)                 # the sleeping cradle rests on this
     s -= box(c + g.POCKET[0], c + g.POCKET[1], 0, 99, HZ + g.POCKET[2], HZ + g.POCKET[3])
-    s -= cyl_y(HX, HZ, OUT + 5.01, 99, 2 * (RP + M + .8), 64)
+    s -= cyl_y(HX, HZ, OUT + THICK, 99, 2 * (RP + M + .8), 64)
     s += cyl_y(PX, PZ, OUT, GY1 + FLOAT + w, PIN, 48)
-    s -= cyl_y(PX, PZ, OUT + 1, 99, 2.7, 24)                                      # M3 x 10 or longer through the cap; it also stiffens the pin
+    s -= cyl_y(PX, PZ, 0, 99, 2.7, 24) + cyl_y(PX, PZ, OUT + 5, 99, 3.3, 24)      # the long screw bites only behind the pin, so that it pulls the pin's layers together
     for x, z in g.FRAME:
-        s -= cyl_y(x, z, 0, 99, 3.4, 24) + cyl_y(x, z, OUT + 2, 99, 6.6, 32)
+        s -= cyl_y(x, z, 0, 99, 3.4, 24) + cyl_y(x, z, OUT + 4, 99, 6.6, 32)                             # 4 mm under the heads; the screws still bite 6 mm
     for x in (c - g.SV_SCREW, c + g.SV_SCREW):
         s -= cyl_y(x, HZ, 0, 99, 1.7, 16)
     return s

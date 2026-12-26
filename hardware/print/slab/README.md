@@ -35,7 +35,7 @@ different numbers. The folder holds only the newest of each; older ones are in t
 |---|---|---|
 | 1 | `slab_1_left_side_R9.stl` | Left side plate and a plain servo frame, 22 g |
 | 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, a plain servo frame and the tray, 48 g. R11 is fine too: only the tray's two square posts changed |
-| 3 | `slab_4_servo_frames_R2.stl` | Two servo frames with the hinge pins, 11 g. They replace the plain ones of files 1 and 2 |
+| 3 | `slab_4_servo_frames_R3.stl` | Two servo frames with the hinge pins, 23 g, **solid (100% infill)**. They replace the plain ones of files 1 and 2, and R2, whose arm was too weak beside the front screw ([old and new](servo_frame_R3.png)) |
 | 4 | `slab_5_gears_R2.stl` | Two servo gears, two half gears, three caps (one spare), 33 g. Herringbone teeth, 10 mm wide |
 | 5 | `slab_3_phone_cradle_R13.stl` | Cradle, 45 g. For the Moto G Power 5G (2024) and the iPhone 17 Pro Max |
 | 6 | `slab_6_clips_R1.stl` | Five clips (one spare), 3 g |
@@ -43,7 +43,7 @@ different numbers. The folder holds only the newest of each; older ones are in t
 | Only for an iPhone 14 | `slab_7_iphone_14_spacer_R2.stl` | Fills the space round the smaller phone, 12 g |
 | Later | `cover_1_rear_hood_R1.stl` | Rear hood over the boards, 24 g |
 
-Files 3 and 4: **5 walls, 50% infill**, so pins and teeth come out nearly solid. Print and try them before the cradle: the gears should turn
+The servo frames: **100% infill**. The gears: **5 walls, 50% infill**, so the teeth come out nearly solid. Print and try them before the cradle: the gears should turn
 freely by hand. Herringbone gears cannot be pushed into each other from the side: roll the pair together in your hand, then slide both on at once. If they bind, clean the first layer's edge off the teeth with a knife. Colours as drawn: frames and hood bone white, half gears and clips
 dark wine red, servo gears silver, cradle and body black. Split a file into objects in the slicer to give its parts different colours.
 
@@ -60,7 +60,7 @@ Try in the left side plate:
 - From the Hiwonder kit: 4 motors in their gear housings, with their leads, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts, plus 4 M3 x 19 screws with locking nuts for the motors' end tabs. The metal frame is not used
 - From CyberBrick: 2 receiver boards, each with its chip, 2 battery packs (7.4 V), 2 switches, the charger, and leads with the small two-pin SH1.0 plug
 - 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
-- 12 M3 x 10 screws (6 tray, 4 servo frames, 2 hinge caps), 8 M3 x 8 screws (4 clips, 4 covers), 4 M3 x 6 screws (cradle), 4 thin screws for the horns: 6 to 8 mm long, no thicker than 2.2 mm, thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
+- 10 M3 x 10 screws (6 tray, 4 servo frames), 2 M3 x 20 screws (hinge pins; M3 x 25 with a locking nut on the inside is stronger still), 8 M3 x 8 screws (4 clips, 4 covers), 4 M3 x 6 screws (cradle), 4 thin screws for the horns: 6 to 8 mm long, no thicker than 2.2 mm, thin zip ties, up to 2.5 mm wide (four of them at least 120 mm long), thin felt or foam tape
 
 **No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
 wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
@@ -92,7 +92,7 @@ the red and black battery wires as they are.
 5. Fit the wheels so that, **seen from above, the rollers of all four point toward the middle** (an X), as in [this picture](wheels.png). The two wheels on one side are never the same kind.
 6. Lay a one-armed horn into the pocket on the back of each servo gear, hub and all, and fix it with two thin screws from the front, through the gear into the horn. The pocket turns the gear; the screws only keep it on. The horn's holes are 1 mm: widen those two with the screw or a pin first.
 7. Stand the robot on a box with the wheels free. Switch both boards on, join the Wi-Fi `bot00` (password `wakeywakey`), open `http://192.168.4.1/setup` and follow both steps on that page. At **Awake** the servo gears' long arms point straight down. Do this with the servo gears alone, only pushed on, no screw yet.
-8. Still at Awake, pull one servo gear off again. Hold it and its half gear together with **the two dots side by side**, the long arm straight down, the half gear's foot up and toward the middle. Slide **both on at once**: servo gear onto the same notch of the servo, half gear onto its pin. Put the servo's own small screw through the hole in the servo gear, then the cap and an M3 x 10 screw on the pin, only snug: the half gear must turn freely and can move about half a millimetre sideways. Then the other side. Both sides must match, or the servos fight each other.
+8. Still at Awake, pull one servo gear off again. Hold it and its half gear together with **the two dots side by side**, the long arm straight down, the half gear's foot up and toward the middle. Slide **both on at once**: servo gear onto the same notch of the servo, half gear onto its pin. Put the servo's own small screw through the hole in the servo gear, then the cap and an M3 x 20 screw through the whole pin. It bites behind the pin and presses its printed layers together: tighten it firmly, but stop before the plastic gives. The half gear must still turn freely and can move about half a millimetre sideways. Then the other side. Both sides must match, or the servos fight each other.
 9. Hold the cradle against the two feet, screen side to the front, charging opening on the robot's right, and put four M3 x 6 screws in from the front, no longer ones: they would touch the servo towers ([picture of steps 6 to 9](gear_mount.png)). The holes are 1.6 mm longer sideways, so nothing needs force.
 10. Screw the four clips on with M3 x 8 screws, loosely, wide end free. Stick thin felt under them. Press Asleep **without the phone**: the cradle should come to lie on the two small posts behind the servos, without buzzing.
 
