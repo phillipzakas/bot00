@@ -22,7 +22,7 @@ TWO_BOARDS = CHIP == "c3"
 # Two signal pins per motor. CyberBrick pins are the ones in Bambu Lab's own bbl/motors.py and bbl/servos.py.
 if TWO_BOARDS:
     MOTORS = {"fl": (4, 5), "fr": (6, 7)} if ROLE != "back" else {"bl": (4, 5), "br": (6, 7)}     # sockets M1 and M2
-    SERVO_LEFT, SERVO_RIGHT = 3, 2                                                                  # sockets S1 and S2
+    SERVO_LEFT, SERVO_RIGHT = 1, 3    # sockets S3 and S1: on opposite sides of the board, because each side may give its servos only 2 A
     MIN_DUTY, MAX_DUTY = 0.22, 0.70   # the motors are rated 6 V; a full pack gives 8.4 V: never above 70%
 elif CHIP == "s3":
     MOTORS = {"fl": (4, 5), "fr": (6, 7), "bl": (15, 16), "br": (17, 18)}
