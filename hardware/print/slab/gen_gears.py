@@ -24,8 +24,8 @@ ZC = LOW + 39                                 # middle of the phone
 SEAT_Y = 50.2                                 # the horn screws' heads sit about 4.4 mm outside the horn, in holes that widen at 45 degrees: they print without a ceiling
 FOOT = 4.0                                    # the half gear's foot under the cradle
 SCREWS = ((31.0, 15.0), (31.0, 27.0))         # M3 x 6 from the phone's side through the cradle into the foot; longer ones would touch the servo towers
-SINK = 4.6                                    # their heads lie this deep: a Galaxy's lowest camera sits above them
-PL = 82.7                                     # the pocket's half length: 165.4 mm, for phones up to 164.4 (Galaxy A16 and A17)
+SINK = 4.6                                    # their heads lie this deep
+PL = 84.2                                     # the pocket's half length: 168.4 mm, for the 167.2 of the Moto G Power 5G (2024)
 PEG = 42.8                                    # the clips' screws, this far above and below the pocket's middle
 CLIPS = ((50, 1), (-50, 1), (28, -1), (-28, -1))                                 # y; upper or lower edge. The lower pair passes between the front wheels
 REACH, CLIP_T = 16.0, 3.0                     # a clip's length from its screw (10 mm longer than up to R11) and thickness; 10.6 wide (3 mm wider)
@@ -128,18 +128,21 @@ def post():
     return s
 
 
+IP, MOTO, MG = 163.4, "Moto G Power 5G 2024", (167.22, 76.44)                    # the iPhone 17 Pro Max's length; the Moto's length and width
+
+
 def phone(which="iPhone 17 Pro Max"):
     """In the cradle's axes, lying against the lower wall, camera end at the left."""
     if which == "iPhone 17 Pro Max":
-        return g.phone().translate([BACK + 2.0, 0, LOW - g.PZ - .4])
-    # length, width, thickness; camera: from the top end, from the lower long edge, height. Sizes as published; the cameras' places are read off pictures
-    l, w, t, (y0, y1, z0, z1, h) = {"iPhone 14": (146.7, 71.5, 7.8, (4, 41, 4, 41, 3.4)), "Galaxy A": (164.4, 77.9, 7.9, (5, 60, 4, 25, 2.3))}[which]
+        return g.phone().translate([BACK + 2.0, PL - .2 - IP / 2, LOW - g.PZ - .4])
+    # length, width, thickness; camera: from the top end, from the lower long edge, height. Sizes as published. The Moto's camera block is read off the owner's photo, its height is a guess on the high side
+    l, w, t, (y0, y1, z0, z1, h) = {"iPhone 14": (146.7, 71.5, 7.8, (4, 41, 4, 41, 3.4)), MOTO: (*MG, 8.5, (1, 47.5, 1.2, 33, 3.2))}[which]
     lo, end = ZC - g.PH / 2 + .1, PL - .2
-    s = kit.rounded_rect(l, w, 11).extrude(t).rotate([90, 0, 90]).translate([BACK, end - l / 2, lo + w / 2])
-    return s + box(BACK - h, BACK + 1, end - y1, end - y0, lo + z0, lo + z1)
+    s = kit.rounded_rect(l, w, 10).extrude(t).rotate([90, 0, 90]).translate([BACK, end - l / 2, lo + w / 2])
+    return s + kit.rounded_rect(y1 - y0, z1 - z0, 8).extrude(h + 1).rotate([90, 0, 90]).translate([BACK - h, end - (y0 + y1) / 2, lo + (z0 + z1) / 2])
 
 
-FIT = {"iPhone 17 Pro Max": (82, 82), "Galaxy A": (82, 82), "iPhone 14": (0, 82)}      # how far the upper and lower clips are turned toward the middle; 0 points straight at the phone
+FIT = {"iPhone 17 Pro Max": (82, 82), MOTO: (65, 82), "iPhone 14": (0, 82)}      # how far the upper and lower clips are turned toward the middle; 0 points straight at the phone
 
 
 def slab(lx, ly, r, a, b):                    # rounded plate across the phone, from x = a to b
@@ -170,7 +173,8 @@ def cradle():
     s -= pocket ^ box(BACK, TOP + .25, -99, 99, lo, lo + g.PH)
     for y, e in CLIPS:
         s -= cyl_x(y, ZC + e * PEG, TOP - 8, TOP + 2, 2.7, 24)
-    s -= box(BACK - 2.6, BACK + 1, 22.5, 41, lo + 3, 24)                         # a Galaxy's column of cameras reaches this far in
+    # the Moto's camera block fills this corner almost to the phone's edges: a deeper bed there, with 1.2 mm of sloping wall left outside it
+    s -= slab(2 * (PL - .5), g.PH - 1.0, 7.5, BACK - 3.8, BACK + .1) ^ box(0, 99, 34, 99, lo, lo + 35) ^ pill([q(4.7, PAN + FLOOR, PAN + FLOOR + .02), q(1.7, PAN + 4.6, BACK + 1)])
     for y, z in SCREWS:
         for e in (1, -1):                     # a little room sideways: the frame's width decides
             s -= pill([cyl_x(e * y + d, z, 0, 99, 3.4, 24) for d in (-.8, .8)]) + pill([cyl_x(e * y + d, z, BACK - SINK, 99, 6.2, 32) for d in (-.8, .8)])
@@ -196,6 +200,26 @@ def spacer():
     s = box(BACK, x1, y0, 0, lo + 71.9, top - .2) + box(BACK, x1, y0, y1, 44, top - .2) + box(BACK, x1, y0, y1, lo + .2, 19) + box(BACK, BACK + .8, y0, y1, 18, 45)
     s -= cyl_x(y1, lo + 71.9, 0, 99, 5, 24)                                       # room for the phone's corner
     return s ^ slab(2 * PL - .4, g.PH - .4, 7.8, 0, 99)
+
+
+def end_piece():
+    """Stops an iPhone 17 Pro Max from sliding in the longer pocket. A tongue under the phone holds the piece in place; charging port and loudspeakers stay free."""
+    lo, top = ZC - g.PH / 2, ZC + g.PH / 2; y0, y1 = -PL + .2, PL - .2 - IP - .2
+    s = union([])
+    for z0, z1 in ((lo + .2, ZC - 21), (ZC + 21, top - .2)):
+        s += box(BACK + .05, BACK + 8.2, y0, y1, z0, z1)
+        a, b = max(z0, lo + 6), min(z1, top - 6)
+        s += hull([(x, y, z) for z in (a, b) for x, y in ((BACK - .25, -PL + 3.65), (BACK - 2.4, -PL + 5.8), (BACK - 2.4, -69), (BACK - .25, -69))]) + box(BACK - .5, BACK + .1, -PL + 3.65, y1, a, b)
+    return (s + box(BACK + .05, BACK + .7, y0, y1, ZC - 22, ZC + 22)) ^ slab(2 * PL - .4, g.PH - .4, 7.8, 0, 99)
+
+
+def strip():
+    """Fills the 2 mm above the narrower Moto. The upper clips hold it down."""
+    top = ZC + g.PH / 2
+    return box(BACK + .05, BACK + 8.2, -58, 58, ZC - g.PH / 2 + .1 + MG[1] + .15, top - .1)
+
+
+EXTRA = {"iPhone 17 Pro Max": end_piece, MOTO: strip, "iPhone 14": spacer}         # the piece that goes in with each phone
 
 
 def hood():
@@ -261,7 +285,7 @@ def check():
     print("horn in its pocket, awake, pointing straight down: overlap %.2f" % v); ok = ok and v < .3
     lo = ZC - g.PH / 2; c0 = L["cradle"]
     for which, turned in FIT.items():             # each phone: does it lie in the cradle, and do the clips hold it?
-        q = phone(which); hit = (q ^ c0).volume() + ((q ^ spacer()).volume() + (spacer() ^ c0).volume() if which == "iPhone 14" else 0)
+        q = phone(which); hit = (q ^ c0).volume() + (q ^ EXTRA[which]()).volume() + (EXTRA[which]() ^ c0).volume()
         b = kit._bounds(q); edge = {1: float(b[1][2]), -1: float(b[0][2])}
         over = []; free = []
         for y, e in CLIPS:
@@ -319,6 +343,7 @@ def plates():
     return {"slab_3_phone_cradle": c,
             "slab_6_clips": union([at(k, 24 * (i % 3), 15 * (i // 3)) for i in range(5)]),                                      # one spare
             "slab_7_iphone_14_spacer": lay(spacer(), [0, -90, 0]),
+            "slab_8_end_piece_and_strip": lay(end_piece(), [90, 0, 0]) + at(lay(strip(), [0, -90, 0]), 25, 0),
             "slab_4_servo_frames": at(lay(p, [90, 0, 0]), 0, 0) + at(lay(r(p), [-90, 0, 0]), 0, 50),
             "slab_5_gears": at(lay(b, [-90, 0, 0]), 0, 0) + at(lay(r(b), [90, 0, 0]), 45, 0) + at(lay(s, [-90, 0, 0]), 0, 60) + at(lay(r(s), [90, 0, 0]), 45, 60) + union([at(lay(cap(), [90, 0, 0]), 90, 5 + 15 * i) for i in range(3)]),
             "cover_1_rear_hood": lay(hood(), [180, 0, 0])}

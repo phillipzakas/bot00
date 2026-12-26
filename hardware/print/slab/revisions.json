@@ -8,8 +8,8 @@
   "sha256": "4d939da87643e76a56fbfb8b37587c955e9e7a83dc661bf80332377c5ca655e0"
  },
  "slab_3_phone_cradle": {
-  "revision": 12,
-  "sha256": "bfe41ff90508044362e71948280502359168fd69a8256d4f4ac93b55b8535bb0"
+  "revision": 13,
+  "sha256": "56e13c4012b6e93bc78f7ee918b7901f25e7051aa4911af701d587f75aae7a9e"
  },
  "cover_4_body_nose_tail_sides": {
   "revision": 2,
@@ -32,7 +32,11 @@
   "sha256": "acc22e4be65ae11f1de63b7ff57da2983e306648a9af631e7e44a254bc5243c8"
  },
  "slab_7_iphone_14_spacer": {
+  "revision": 2,
+  "sha256": "de7367b87673b963104293627f42e4e6d89eaa34297c55f06f5956a1dd41a9d8"
+ },
+ "slab_8_end_piece_and_strip": {
   "revision": 1,
-  "sha256": "ac64c60ff2fb084de421ae59dfc248d3144aa165966bf210327bc64538812434"
+  "sha256": "879635fa8f4e9fe5629a5018cdf29e2888b0bfd2cef9afbeb52ffbde3643c2c3"
  }
 }

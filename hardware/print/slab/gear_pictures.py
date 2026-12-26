@@ -60,12 +60,12 @@ def steps():
 
 
 def phones():
-    """The same cradle with three phones, seen from the front."""
+    """The same cradle with three phones and the piece each one needs, seen from the front."""
     c = lambda h: sketch.rgb(h); (F, L) = PARTS[1]; v = []; lie = lambda m: m.rotate([0, -90, 0])
     screw = lambda y, e: g.cyl_x(y, t.ZC + e * t.PEG, t.TOP + 3.3, t.TOP + 5.3, 5.5, 24)
-    for n, title in (("iPhone 17 Pro Max", "iPhone 17 Pro Max: clips turned sideways"), ("Galaxy A", "Galaxy A (A17 drawn): clips turned sideways"), ("iPhone 14", "iPhone 14: with its spacer, upper clips straight")):
+    for n, title in (("iPhone 17 Pro Max", "iPhone 17 Pro Max: with its end piece"), (t.MOTO, "Moto G Power 5G (2024): with the strip above it"), ("iPhone 14", "iPhone 14: with its spacer, upper clips straight")):
         r = [(lie(L["cradle"]), c("#55585d"), False), (lie(t.phone(n)), c("#0b0b0d"), False)] + [(lie(m), c(WINE), False) for m in t.clips(n).values()] + [(lie(screw(y, e)), c(SILVER), False) for y, e in t.CLIPS]
-        v.append((r + ([(lie(t.spacer()), c("#c9452c"), False)] if n == "iPhone 14" else []), 0, 62, title, {}))
+        v.append((r + [(lie(t.EXTRA[n]()), c("#c9452c"), False)], 0, 62, title, {}))
     sheet("phones.png", v, w=900, h=470, cols=1, size=28)
 
 

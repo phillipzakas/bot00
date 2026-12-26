@@ -13,10 +13,10 @@ from caliper photos, a few of them read off the picture; the horns were measured
 |---|---|
 | Asleep / looking down / awake | 107 / 146 / 168 mm tall |
 | Body width, across the side plates | 74 mm |
-| Overall length x width | 183 x 170 mm; the phone sets the width |
+| Overall length x width | 183 x 173 mm; the phone sets the width |
 | Weight with phone | about 820 g bare, 870 g with all covers |
 | Tips over at | 33 degrees or more, in every pose |
-| Pushed sideways, phone up | stands up to 0.59 g; locked wheels on rubber can pull about 0.57 g |
+| Pushed sideways, phone up | stands up to 0.58 g; locked wheels on rubber can pull about 0.57 g |
 | Load on the flip servos | 24% of what two MG90S can push at 4.8 V |
 | Play of the phone in the gears | about 1 degree each way |
 | Most loaded spot, a servo stalled | about 7 MPa in the half gear's foot; PETG gives way at about 25 across its layers |
@@ -37,9 +37,10 @@ different numbers. The folder holds only the newest of each; older ones are in t
 | 2 | `slab_2_right_side_and_tray_R12.stl` | Right side plate, a plain servo frame and the tray, 48 g. R11 is fine too: only the tray's two square posts changed |
 | 3 | `slab_4_servo_frames_R2.stl` | Two servo frames with the hinge pins, 11 g. They replace the plain ones of files 1 and 2 |
 | 4 | `slab_5_gears_R2.stl` | Two servo gears, two half gears, three caps (one spare), 33 g. Herringbone teeth, 10 mm wide |
-| 5 | `slab_3_phone_cradle_R12.stl` | Cradle, 45 g |
+| 5 | `slab_3_phone_cradle_R13.stl` | Cradle, 45 g. For the Moto G Power 5G (2024) and the iPhone 17 Pro Max |
 | 6 | `slab_6_clips_R1.stl` | Five clips (one spare), 3 g |
-| Only for an iPhone 14 | `slab_7_iphone_14_spacer_R1.stl` | Fills the space round the smaller phone, 11 g |
+| 7 | `slab_8_end_piece_and_strip_R1.stl` | End piece for the iPhone 17 Pro Max, strip for the Moto, 5 g |
+| Only for an iPhone 14 | `slab_7_iphone_14_spacer_R2.stl` | Fills the space round the smaller phone, 12 g |
 | Later | `cover_1_rear_hood_R1.stl` | Rear hood over the boards, 24 g |
 
 Files 3 and 4: **5 walls, 50% infill**, so pins and teeth come out nearly solid. Print and try them before the cradle: the gears should turn
@@ -99,22 +100,22 @@ the red and black battery wires as they are.
 
 ## Put the phone in
 
-![The cradle with an iPhone 17 Pro Max, a Galaxy A and an iPhone 14](phones.png)
+![The cradle with an iPhone 17 Pro Max, a Moto G Power 5G and an iPhone 14](phones.png)
 
 1. Asleep, all four clips turned away from the pocket.
-2. Lay the phone in, screen up, camera end on the robot's left, against the lower wall.
-3. Turn the clips over the glass and tighten their screws a little. Tug the phone gently before the first flip.
+2. Put in the piece that belongs to the phone (table).
+3. Lay the phone in, screen up, camera end on the robot's left, against the lower wall.
+4. Turn the clips over the glass and tighten their screws a little. Tug the phone gently before the first flip.
 
-| Phone, without a case | Clips | Also needed |
-|---|---|---|
-| iPhone 17 Pro Max | all four turned sideways, toward the middle | felt |
-| Galaxy A15, A16, A17, A25, A26, A35, A36, A55, A56 | the same | about 1 mm of foam or felt under each clip, because these phones are 0.4 to 1.4 mm thinner |
-| iPhone 14 | upper two straight down, lower two sideways | the spacer, and about 1 mm of foam or felt under each clip |
+| Phone, without a case | Piece | Upper clips | Under the clips |
+|---|---|---|---|
+| Moto G Power 5G (2024) | strip, on edge between the phone and the upper wall, after the phone | turned about 65 degrees toward the middle | felt, 0.5 mm |
+| iPhone 17 Pro Max | end piece at the charging end, tongues under the phone, before the phone | turned sideways, toward the middle | felt, 0.3 mm |
+| iPhone 14 | spacer (file 7), before the phone | straight down | foam, about 1 mm |
 
-- Turn the lower clips **toward the middle**, never outward: looking down, they would touch the front wheels.
-- Sideways a clip covers about 3 to 4 mm of the glass, straight about 14 mm on a big phone.
-- Not for phones longer than 165 mm, such as the Galaxy A05s (168) and A07 (167.4).
-- Sizes are the published ones, and where a Galaxy's cameras sit was read off pictures. Only the iPhone 17 Pro Max has been checked in more detail. Try your phone in the empty cradle before the first flip: it must lie flat without rocking.
+- The lower clips are always turned sideways **toward the middle**, never outward: looking down, they would touch the front wheels.
+- Sideways a clip covers about 3 to 5 mm of the glass.
+- Sizes are the published ones. The Moto's camera block is read off a photo and its height is assumed (up to 3.8 mm fits). Try the phone in the empty cradle before the first flip: it must lie flat without rocking.
 
 The charging port stays open on the robot's right.
 
